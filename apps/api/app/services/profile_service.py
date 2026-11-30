@@ -63,6 +63,15 @@ def role_for(db: Session, user_id: str) -> str:
     return "admin" if "admin" in roles else "member"
 
 
+def roles_for(db: Session, user_id: str) -> list[str]:
+    found = list(db.scalars(select(UserRole.role).where(UserRole.user_id == user_id)).all())
+    if not found:
+        return ["member"]
+    if "admin" not in found and "member" not in found:
+        found.append("member")
+    return sorted(set(found))
+
+
 def provision_profile(db: Session, user_id: str, claims: dict) -> Profile:
     if _closed(db, user_id):
         raise problem(403, "account_closed", "This account is closed.")
@@ -157,7 +166,7 @@ def list_consents(db: Session, user_id: str) -> list[PrivacyConsent]:
 
 
 def record_consent(db: Session, user_id: str, body: ConsentIn) -> PrivacyConsent:
-    if body.consent_status == "withdrawn" and body.consent_type != "optional_processing":
+    if body.consent_status == "withdrawn" and body.consent_type not in {"optional_processing", "ai_education"}:
         raise problem(403, "consent_required", "Required agreements are withdrawn by requesting account deletion.")
     now = _now()
     row = PrivacyConsent(
@@ -218,7 +227,8 @@ def export_account(db: Session, user_id: str, email: str | None) -> dict:
     return {
         "included": ["profile", "preferences", "consents", "deletion_request"],
         "not_included": [
-            "Cycle logs, symptom notes, and chat messages stay in the separate health database and are not part of this export."
+            "Cycle logs, symptom notes, and chat messages stay in the separate health database and are not part of this export.",
+            "Assistant messages are encrypted and are not included in this export.",
         ],
         "profile": {
             "id": user_id,
@@ -266,6 +276,9 @@ def process_deletion(db: Session, actor_id: str, request_id: str) -> DeletionReq
             "The identity provider is not configured, so this request stays open.",
         )
     user_id = row.user_id
+    from app.services.education_service import delete_owned_education
+
+    delete_owned_education(db, user_id)
     db.query(PrivacyConsent).filter(PrivacyConsent.user_id == user_id).delete()
     db.query(UserPreference).filter(UserPreference.user_id == user_id).delete()
     db.query(UserRole).filter(UserRole.user_id == user_id).delete()

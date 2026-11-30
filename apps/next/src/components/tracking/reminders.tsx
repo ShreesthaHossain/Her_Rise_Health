@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { accountFetch } from "@/lib/api/account";
 import type { ReminderItem } from "@/lib/tracking";
-import { EmptyNote, LoadingNote, Notice, Panel, SaveError, fieldClass, useTrackingCopy } from "./ui";
+import { EmptyNote, LoadingNote, PageHeading, Panel, SaveError, fieldClass, useTrackingCopy } from "./ui";
 
 export function ReminderSchedule({
   frequency,
@@ -127,11 +127,7 @@ export function RemindersPage() {
 
   return (
     <div className="grid gap-4 pb-8">
-      <div>
-        <h2 className="text-3xl">{t.reminderTitle}</h2>
-        <p className="mt-2 text-sm text-muted">{t.reminderLede}</p>
-      </div>
-      <Notice>{t.reminderLede}</Notice>
+      <PageHeading title={t.reminderTitle} lede={t.reminderLede} />
       {loading && <LoadingNote text={t.loading} />}
       <SaveError message={error} />
       <div className="grid gap-4 lg:grid-cols-2">

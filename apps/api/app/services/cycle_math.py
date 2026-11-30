@@ -22,10 +22,24 @@ def period_durations(spans: list[tuple[date, date | None]]) -> list[int]:
     return durations
 
 
-def ranges_overlap(start: date, end: date | None, other_start: date, other_end: date | None) -> bool:
-    own_end = end or start
-    their_end = other_end or other_start
+def ranges_overlap(
+    start: date,
+    end: date | None,
+    other_start: date,
+    other_end: date | None,
+    today: date | None = None,
+) -> bool:
+    own_end = _span_end(start, end, today)
+    their_end = _span_end(other_start, other_end, today)
     return start <= their_end and other_start <= own_end
+
+
+def _span_end(start: date, end: date | None, today: date | None) -> date:
+    if end is not None:
+        return end
+    if today is not None and today >= start:
+        return today
+    return start
 
 
 def summarize_cycles(spans: list[tuple[date, date | None]], today: date) -> dict:

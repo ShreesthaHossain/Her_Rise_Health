@@ -19,6 +19,7 @@ def _out(identity: Identity) -> ProfileOut:
         timezone=profile.timezone,
         onboarding_completed=profile.onboarding_completed,
         role=identity.role,
+        roles=identity.roles or ["member"],
     )
 
 

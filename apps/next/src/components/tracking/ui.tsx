@@ -8,12 +8,37 @@ export function useTrackingCopy() {
   return trackingCopy[locale];
 }
 
-export const fieldClass = "h-11 w-full rounded-2xl border border-line bg-ivory px-3 text-sm outline-none";
+export const fieldClass = "h-11 w-full rounded-2xl border border-line bg-ivory/80 px-3 text-sm outline-none";
 
-export function Panel({ title, children }: { title: string; children: React.ReactNode }) {
+export function PageHeading({ title, lede }: { title: string; lede?: string }) {
   return (
-    <section className="rounded-3xl bg-surface p-5 shadow-sm ring-1 ring-line">
-      <h2 className="text-lg">{title}</h2>
+    <div>
+      <h1 className="text-3xl tracking-tight md:text-4xl">{title}</h1>
+      {lede && <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted">{lede}</p>}
+    </div>
+  );
+}
+
+export function MetricStrip({ items }: { items: { label: string; value: string | number }[] }) {
+  return (
+    <dl className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      {items.map((item) => (
+        <div key={item.label} className="rounded-[1.4rem] bg-surface px-4 py-4 shadow-[0_18px_40px_-32px_rgba(76,29,149,0.7)] ring-1 ring-white/80">
+          <dt className="text-xs text-muted">{item.label}</dt>
+          <dd className="mt-2 text-2xl tracking-tight text-plum">{item.value}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+export function Panel({ title, tone = "plain", children }: { title: string; tone?: "plain" | "gradient"; children: React.ReactNode }) {
+  const skin = tone === "gradient"
+    ? "bg-gradient-to-b from-soft-blue via-soft-lavender to-soft-pink text-ink"
+    : "bg-surface shadow-[0_18px_40px_-32px_rgba(76,29,149,0.7)] ring-1 ring-white/80";
+  return (
+    <section className={`rounded-[1.6rem] p-5 ${skin}`}>
+      <h2 className="text-base font-medium">{title}</h2>
       <div className="mt-4">{children}</div>
     </section>
   );

@@ -1,6 +1,7 @@
+import logging
 from collections.abc import Generator
 
-from sqlalchemy import create_engine, event
+from sqlalchemy import create_engine, event, text
 from sqlalchemy.orm import Session, sessionmaker
 
 from app.core.config import settings
@@ -20,8 +21,8 @@ def account_engine():
     global _engine, _session_factory
     url = _require_url()
     if _engine is None:
-        connect_args = {"check_same_thread": False} if url.startswith("sqlite") else {}
-        _engine = create_engine(url, connect_args=connect_args)
+        connect_args = {"check_same_thread": False} if url.startswith("sqlite") else {"connect_timeout": 10}
+        _engine = create_engine(url, connect_args=connect_args, pool_pre_ping=not url.startswith("sqlite"))
         if url.startswith("sqlite"):
 
             @event.listens_for(_engine, "connect")
@@ -32,6 +33,18 @@ def account_engine():
 
         _session_factory = sessionmaker(bind=_engine, autoflush=False, expire_on_commit=False)
     return _engine
+
+
+def probe_account_database() -> None:
+    log = logging.getLogger("uvicorn.error")
+    try:
+        with account_engine().connect() as connection:
+            connection.execute(text("select 1"))
+    except Exception as exc:
+        message = str(exc).splitlines()[0][:180]
+        log.warning("Account database is not reachable: %s", message)
+        return
+    log.info("Account database is reachable.")
 
 
 def open_account_session() -> Session:

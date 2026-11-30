@@ -22,6 +22,30 @@ export function eachDate(start: string, end: string) {
   return days;
 }
 
+export function periodDays(start: string, end: string | null, today: string) {
+  const close = end ?? (today && today >= start ? today : start);
+  return eachDate(start, close);
+}
+
+const openPeriodKey = "herrise-open-period";
+
+export function rememberOpenPeriod(period: { start: string; end: string | null } | null) {
+  if (typeof localStorage === "undefined") return;
+  if (!period) localStorage.removeItem(openPeriodKey);
+  else localStorage.setItem(openPeriodKey, JSON.stringify(period));
+}
+
+export function readOpenPeriod() {
+  if (typeof localStorage === "undefined") return null;
+  try {
+    const parsed = JSON.parse(localStorage.getItem(openPeriodKey) ?? "") as { start?: string; end?: string | null };
+    if (!parsed.start) return null;
+    return { start: parsed.start, end: parsed.end ?? null };
+  } catch {
+    return null;
+  }
+}
+
 export function monthCells(year: number, month: number) {
   const first = new Date(year, month, 1);
   const start = new Date(year, month, 1 - first.getDay());

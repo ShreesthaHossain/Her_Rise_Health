@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { accountFetch } from "@/lib/api/account";
 import { dhakaToday, type WellnessItem } from "@/lib/tracking";
-import { EmptyNote, LoadingNote, Notice, Panel, SaveError, fieldClass, useTrackingCopy } from "./ui";
+import { EmptyNote, LoadingNote, PageHeading, Panel, SaveError, fieldClass, useTrackingCopy } from "./ui";
 
 const moods = ["very_low", "low", "neutral", "good", "very_good"] as const;
 
@@ -91,7 +91,10 @@ export function WellnessTrendChart({ items }: { items: WellnessItem[] }) {
 
 export function DailyCheckIn({ onSaved }: { onSaved: () => Promise<void> }) {
   const t = useTrackingCopy();
-  const [date, setDate] = useState(dhakaToday());
+  const [date, setDate] = useState("");
+  useEffect(() => {
+    setDate((current) => current || dhakaToday());
+  }, []);
   const [mood, setMood] = useState("neutral");
   const [hours, setHours] = useState("");
   const [quality, setQuality] = useState("");
@@ -156,11 +159,7 @@ export function WellnessTracker() {
 
   return (
     <div className="grid gap-4 pb-8">
-      <div>
-        <h2 className="text-3xl">{t.wellnessTitle}</h2>
-        <p className="mt-2 text-sm text-muted">{t.wellnessLede}</p>
-      </div>
-      <Notice>{t.wellnessLede}</Notice>
+      <PageHeading title={t.wellnessTitle} lede={t.wellnessLede} />
       {loading && <LoadingNote text={t.loading} />}
       <SaveError message={error} />
       <div className="grid gap-4 lg:grid-cols-2">

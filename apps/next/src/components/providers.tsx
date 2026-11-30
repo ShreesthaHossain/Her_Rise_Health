@@ -19,6 +19,15 @@ export function useLocale() {
   return useContext(LocaleContext);
 }
 
+export function useMountedLocale() {
+  const value = useLocale();
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    setReady(true);
+  }, []);
+  return { ...value, locale: ready ? value.locale : "bn" };
+}
+
 export function useTheme() {
   return useContext(ThemeContext);
 }

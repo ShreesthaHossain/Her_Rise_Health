@@ -1,12 +1,14 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { addDays, eachDate, monthCells } from "./tracking-dates.ts";
+import { addDays, eachDate, monthCells, periodDays } from "./tracking-dates.ts";
 import { trackingCopy } from "./tracking-copy.ts";
 
 test("calendar dates stay on local calendar days", () => {
   assert.equal(addDays("2026-11-01", 4), "2026-11-05");
   assert.deepEqual(eachDate("2026-11-01", "2026-11-03"), ["2026-11-01", "2026-11-02", "2026-11-03"]);
   assert.deepEqual(eachDate("2026-11-05", "2026-11-01"), []);
+  assert.deepEqual(periodDays("2026-11-20", null, "2026-11-22"), ["2026-11-20", "2026-11-21", "2026-11-22"]);
+  assert.deepEqual(periodDays("2026-11-20", "2026-11-21", "2026-11-26"), ["2026-11-20", "2026-11-21"]);
 });
 
 test("November 2026 starts on Sunday", () => {

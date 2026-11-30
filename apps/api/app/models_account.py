@@ -2,7 +2,7 @@ import json
 from datetime import datetime
 from uuid import uuid4
 
-from sqlalchemy import Boolean, DateTime, String, Text, UniqueConstraint, func
+from sqlalchemy import Boolean, DateTime, String, Text, UniqueConstraint, Uuid, func
 from sqlalchemy.dialects.postgresql import ARRAY
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 from sqlalchemy.types import TypeDecorator
@@ -38,10 +38,14 @@ class AccountBase(DeclarativeBase):
     pass
 
 
+# Postgres stores these ids as uuid. as_uuid=False keeps Python strings so SQLite tests stay unchanged.
+AccountUuid = Uuid(as_uuid=False)
+
+
 class Profile(AccountBase):
     __tablename__ = "profiles"
 
-    id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    id: Mapped[str] = mapped_column(AccountUuid, primary_key=True)
     display_name: Mapped[str] = mapped_column(String(80), default="")
     preferred_language: Mapped[str] = mapped_column(String(8), default="bn")
     timezone: Mapped[str] = mapped_column(String(40), default="Asia/Dhaka")
@@ -53,8 +57,8 @@ class Profile(AccountBase):
 class UserPreference(AccountBase):
     __tablename__ = "user_preferences"
 
-    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=lambda: str(uuid4()))
-    user_id: Mapped[str] = mapped_column(String(36), unique=True, index=True)
+    id: Mapped[str] = mapped_column(AccountUuid, primary_key=True, default=lambda: str(uuid4()))
+    user_id: Mapped[str] = mapped_column(AccountUuid, unique=True, index=True)
     theme: Mapped[str] = mapped_column(String(16), default="light")
     notifications_enabled: Mapped[bool] = mapped_column(Boolean, default=False)
     health_interests: Mapped[list] = mapped_column(StringList, default=list)
@@ -65,8 +69,8 @@ class UserPreference(AccountBase):
 class PrivacyConsent(AccountBase):
     __tablename__ = "consent_records"
 
-    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=lambda: str(uuid4()))
-    user_id: Mapped[str] = mapped_column(String(36), index=True)
+    id: Mapped[str] = mapped_column(AccountUuid, primary_key=True, default=lambda: str(uuid4()))
+    user_id: Mapped[str] = mapped_column(AccountUuid, index=True)
     consent_type: Mapped[str] = mapped_column(String(40))
     policy_version: Mapped[str] = mapped_column(String(40))
     consent_status: Mapped[str] = mapped_column(String(20))
@@ -78,8 +82,8 @@ class UserRole(AccountBase):
     __tablename__ = "user_roles"
     __table_args__ = (UniqueConstraint("user_id", "role", name="user_roles_unique"),)
 
-    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=lambda: str(uuid4()))
-    user_id: Mapped[str] = mapped_column(String(36), index=True)
+    id: Mapped[str] = mapped_column(AccountUuid, primary_key=True, default=lambda: str(uuid4()))
+    user_id: Mapped[str] = mapped_column(AccountUuid, index=True)
     role: Mapped[str] = mapped_column(String(20))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
@@ -87,8 +91,8 @@ class UserRole(AccountBase):
 class DeletionRequest(AccountBase):
     __tablename__ = "account_deletion_requests"
 
-    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=lambda: str(uuid4()))
-    user_id: Mapped[str] = mapped_column(String(36), index=True)
+    id: Mapped[str] = mapped_column(AccountUuid, primary_key=True, default=lambda: str(uuid4()))
+    user_id: Mapped[str] = mapped_column(AccountUuid, index=True)
     request_status: Mapped[str] = mapped_column(String(20), default="requested")
     requested_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     completed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
@@ -97,9 +101,9 @@ class DeletionRequest(AccountBase):
 class AuditLog(AccountBase):
     __tablename__ = "audit_logs"
 
-    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=lambda: str(uuid4()))
-    actor_id: Mapped[str | None] = mapped_column(String(36), nullable=True, index=True)
+    id: Mapped[str] = mapped_column(AccountUuid, primary_key=True, default=lambda: str(uuid4()))
+    actor_id: Mapped[str | None] = mapped_column(AccountUuid, nullable=True, index=True)
     action: Mapped[str] = mapped_column(String(80))
     resource_type: Mapped[str] = mapped_column(String(40))
-    resource_id: Mapped[str | None] = mapped_column(String(36), nullable=True)
+    resource_id: Mapped[str | None] = mapped_column(Text, nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())

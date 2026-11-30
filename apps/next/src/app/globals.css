@@ -1,21 +1,32 @@
 @import "tailwindcss";
 
 :root {
-  --ivory: #f9f5f1;
-  --plum: #4c1d95;
-  --violet: #9f78d2;
-  --rose: #eca5c9;
-  --mint: #d7eee8;
-  --ink: #241b35;
-  --muted: #5c516e;
-  --line: #e9e0ef;
-  --surface: #ffffff;
-  --background: var(--ivory);
-  --foreground: var(--ink);
+  --background: #f7f3fa;
+  --foreground: #241b35;
   --card: #ffffff;
-  --primary: var(--plum);
-  --primary-foreground: #f9f5f1;
-  --ring: var(--violet);
+  --card-foreground: #241b35;
+  --primary: #843a91;
+  --primary-foreground: #ffffff;
+  --secondary: #f3eaf6;
+  --secondary-foreground: #51345c;
+  --muted-foreground: #766b82;
+  --accent: #e8a5ca;
+  --accent-foreground: #321a36;
+  --border: #eadff0;
+  --input: #eadff0;
+  --ring: #843a91;
+  --soft-blue: #baccf1;
+  --soft-pink: #e8a5ca;
+  --soft-lavender: #eadcf2;
+  --ivory: #f7f3fa;
+  --plum: var(--primary);
+  --violet: var(--accent);
+  --rose: var(--soft-pink);
+  --mint: #d7eee8;
+  --ink: var(--foreground);
+  --muted: var(--muted-foreground);
+  --line: var(--border);
+  --surface: var(--card);
 }
 
 .dark {
@@ -33,6 +44,10 @@
   --card: #241b35;
   --primary: #c4b5fd;
   --primary-foreground: #1a1424;
+  --card-foreground: #f6f1ea;
+  --soft-blue: #24324f;
+  --soft-pink: #4a3148;
+  --soft-lavender: #342845;
 }
 
 @theme inline {
@@ -48,8 +63,12 @@
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
+  --color-soft-blue: var(--soft-blue);
+  --color-soft-pink: var(--soft-pink);
+  --color-soft-lavender: var(--soft-lavender);
   --font-sans: var(--font-body);
   --font-heading: var(--font-display);
   --font-bangla: var(--font-bn);
@@ -106,6 +125,19 @@ body {
     opacity: 1;
     transform: none;
   }
+}
+
+.dashboard-canvas {
+  background:
+    radial-gradient(880px 420px at 0% 0%, color-mix(in srgb, var(--soft-lavender) 80%, white), transparent 60%),
+    radial-gradient(720px 380px at 100% 8%, color-mix(in srgb, var(--soft-pink) 70%, white), transparent 55%),
+    var(--background);
+}
+
+.dark .dashboard-canvas {
+  background:
+    radial-gradient(720px 420px at 0% 0%, color-mix(in srgb, var(--plum) 18%, transparent), transparent 60%),
+    var(--background);
 }
 
 .eyebrow {

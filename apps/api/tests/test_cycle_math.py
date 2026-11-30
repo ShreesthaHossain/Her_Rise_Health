@@ -36,6 +36,8 @@ def test_estimate_is_a_window_not_a_single_day():
 def test_overlap_detects_shared_days_and_ignores_a_gap():
     assert ranges_overlap(date(2026, 1, 1), date(2026, 1, 5), date(2026, 1, 5), date(2026, 1, 6))
     assert not ranges_overlap(date(2026, 1, 1), date(2026, 1, 4), date(2026, 1, 5), date(2026, 1, 8))
+    assert ranges_overlap(date(2026, 11, 20), None, date(2026, 11, 24), date(2026, 11, 24), date(2026, 11, 26))
+    assert not ranges_overlap(date(2026, 11, 20), None, date(2026, 11, 27), date(2026, 11, 28), date(2026, 11, 26))
 
 
 def test_weekly_reminder_uses_the_weekday_only():

@@ -1,5 +1,9 @@
+"use client";
+
 import Link from "next/link";
+import { useState } from "react";
 import type { UseFormRegisterReturn } from "react-hook-form";
+import { Eye, EyeOff } from "lucide-react";
 import { Mark } from "@/components/ui";
 
 export function AuthShell({
@@ -42,20 +46,35 @@ export function TextField({
   registration: UseFormRegisterReturn;
   autoComplete?: string;
 }) {
+  const [visible, setVisible] = useState(false);
+  const isPassword = type === "password";
   return (
     <div className="grid gap-1.5">
       <label htmlFor={id} className="text-sm text-muted">
         {label}
       </label>
+      <div className="relative">
       <input
         id={id}
-        type={type}
+        type={isPassword && visible ? "text" : type}
         autoComplete={autoComplete}
         aria-invalid={Boolean(error)}
         aria-describedby={error ? `${id}-error` : undefined}
-        className="h-12 rounded-2xl border border-line bg-ivory px-3 text-sm outline-none"
+        className={`h-12 w-full rounded-2xl border border-line bg-ivory px-3 text-sm outline-none ${isPassword ? "pr-12" : ""}`}
         {...registration}
       />
+      {isPassword && (
+        <button
+          type="button"
+          className="absolute top-1/2 right-2 grid size-10 -translate-y-1/2 place-items-center text-muted"
+          aria-pressed={visible}
+          aria-label={visible ? "Hide password" : "View password"}
+          onClick={() => setVisible((value) => !value)}
+        >
+          {visible ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+        </button>
+      )}
+      </div>
       {error && (
         <p id={`${id}-error`} className="text-sm text-[#6e2e3c]">
           {error}

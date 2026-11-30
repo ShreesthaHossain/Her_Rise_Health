@@ -8,7 +8,6 @@ from app.account_db import get_account_db
 from app.dependencies.auth import Identity, get_identity
 from app.schemas_tracking import (
     CyclePatch,
-    CycleWrite,
     ReminderPatch,
     ReminderWrite,
     ReportRequest,
@@ -25,70 +24,6 @@ router = APIRouter(tags=["tracking"])
 def _private(response: Response) -> None:
     response.headers["Cache-Control"] = "no-store"
     response.headers["Pragma"] = "no-cache"
-
-
-@router.get("/cycles")
-def read_cycles(
-    response: Response,
-    db: Session = Depends(get_account_db),
-    identity: Identity = Depends(get_identity),
-    limit: int = Query(default=50, ge=1, le=100),
-    offset: int = Query(default=0, ge=0),
-) -> dict:
-    _private(response)
-    return tracking.list_cycles(db, identity.user_id, limit, offset)
-
-
-@router.post("/cycles", status_code=201)
-def add_cycle(
-    body: CycleWrite,
-    response: Response,
-    db: Session = Depends(get_account_db),
-    identity: Identity = Depends(get_identity),
-) -> dict:
-    _private(response)
-    return tracking.create_cycle(db, identity.user_id, body)
-
-
-@router.delete("/cycles/{cycle_id}", status_code=204)
-def remove_cycle(
-    cycle_id: str,
-    response: Response,
-    db: Session = Depends(get_account_db),
-    identity: Identity = Depends(get_identity),
-) -> Response:
-    _private(response)
-    tracking.delete_cycle(db, identity.user_id, cycle_id)
-    return Response(status_code=204)
-
-
-@router.get("/symptoms")
-def read_symptoms(
-    response: Response,
-    db: Session = Depends(get_account_db),
-    identity: Identity = Depends(get_identity),
-    limit: int = Query(default=50, ge=1, le=100),
-    offset: int = Query(default=0, ge=0),
-    category: str | None = None,
-    start: date | None = None,
-    end: date | None = None,
-    q: str | None = None,
-    sort: str = "recorded_date",
-    direction: str = "desc",
-) -> dict:
-    _private(response)
-    return tracking.list_symptoms(
-        db,
-        identity.user_id,
-        limit=limit,
-        offset=offset,
-        category=category,
-        start=start,
-        end=end,
-        query=q,
-        sort=sort if sort in {"recorded_date", "severity"} else "recorded_date",
-        direction=direction if direction in {"asc", "desc"} else "desc",
-    )
 
 
 @router.get("/cycles/summary")

@@ -60,7 +60,7 @@ def _reject_overlap(db: Session, user_id: str, start: date, end: date | None, ig
             continue
         if row.period_start == start:
             raise problem(409, "duplicate_start", "A period with this start date is already saved.")
-        if ranges_overlap(start, end, row.period_start, row.period_end):
+        if ranges_overlap(start, end, row.period_start, row.period_end, dhaka_today()):
             raise problem(409, "overlap", "This period overlaps a record already saved on this account.")
 
 

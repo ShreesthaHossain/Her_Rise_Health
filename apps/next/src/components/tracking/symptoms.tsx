@@ -1,10 +1,11 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { Bar, BarChart, CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { accountFetch } from "@/lib/api/account";
 import { dhakaToday, type CycleItem, type SymptomItem } from "@/lib/tracking";
-import { EmptyNote, LoadingNote, Notice, Panel, SaveError, fieldClass, useTrackingCopy } from "./ui";
+import { EmptyNote, LoadingNote, Notice, PageHeading, Panel, SaveError, fieldClass, useTrackingCopy } from "./ui";
 
 const categories = ["menstrual_cramps", "headache", "fatigue", "abdominal_discomfort", "nausea", "mood_changes", "sleep", "other"] as const;
 
@@ -59,7 +60,7 @@ export function SymptomFrequencyChart({ rows }: { rows: { category: string; coun
           <XAxis dataKey="name" tick={{ fontSize: 11 }} interval={0} angle={-20} height={50} />
           <YAxis allowDecimals={false} />
           <Tooltip />
-          <Bar dataKey="count" fill="#4C1D95" radius={8} />
+          <Bar dataKey="count" fill="#c4b5fd" radius={10} />
         </BarChart>
       </ResponsiveContainer>
     </div>
@@ -86,7 +87,10 @@ export function SymptomTrendChart({ points }: { points: { recorded_date: string;
 
 export function SymptomEntryForm({ cycles, onSaved }: { cycles: CycleItem[]; onSaved: () => Promise<void> }) {
   const t = useTrackingCopy();
-  const [date, setDate] = useState(dhakaToday());
+  const [date, setDate] = useState("");
+  useEffect(() => {
+    setDate((current) => current || dhakaToday());
+  }, []);
   const [category, setCategory] = useState<string>(categories[0]);
   const [severity, setSeverity] = useState(3);
   const [duration, setDuration] = useState("");
@@ -147,11 +151,12 @@ export function SymptomHistory({ items, onDelete }: { items: SymptomItem[]; onDe
 
 export function SymptomJournal() {
   const t = useTrackingCopy();
+  const params = useSearchParams();
   const [items, setItems] = useState<SymptomItem[]>([]);
   const [trends, setTrends] = useState<Trends | null>(null);
   const [cycles, setCycles] = useState<CycleItem[]>([]);
   const [category, setCategory] = useState("");
-  const [query, setQuery] = useState("");
+  const [query, setQuery] = useState(() => params.get("q") ?? "");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -177,16 +182,16 @@ export function SymptomJournal() {
     }
   }
 
+  const q = params.get("q") ?? "";
+
   useEffect(() => {
-    void load();
-  }, []);
+    setQuery(q);
+    void load(category, q);
+  }, [q]);
 
   return (
     <div className="grid gap-4 pb-8">
-      <div>
-        <h2 className="text-3xl">{t.symptomTitle}</h2>
-        <p className="mt-2 text-sm text-muted">{t.symptomLede}</p>
-      </div>
+      <PageHeading title={t.symptomTitle} lede={t.symptomLede} />
       <Notice>{trends?.safety.message ?? t.safety}</Notice>
       {loading && <LoadingNote text={t.loading} />}
       <SaveError message={error} />

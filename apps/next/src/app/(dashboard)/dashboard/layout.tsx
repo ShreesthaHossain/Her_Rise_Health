@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { connection } from "next/server";
 import { redirect } from "next/navigation";
 import { DashboardShell } from "@/components/dashboard-shell";
 import { createClient, supabaseConfigured } from "@/lib/supabase/server";
@@ -12,6 +13,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 }
 
 async function DashboardGate({ children }: { children: React.ReactNode }) {
+  await connection();
   if (!supabaseConfigured()) redirect("/login?error=config&next=/dashboard");
   const supabase = await createClient();
   const { data } = await supabase.auth.getUser();

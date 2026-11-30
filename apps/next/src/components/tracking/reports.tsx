@@ -3,7 +3,8 @@
 import { useState } from "react";
 import { accountFetch } from "@/lib/api/account";
 import { trackingDownload } from "@/lib/tracking";
-import { Notice, Panel, SaveError, fieldClass, useTrackingCopy } from "./ui";
+import { TrackingInsights } from "./overview";
+import { Notice, PageHeading, Panel, SaveError, fieldClass, useTrackingCopy } from "./ui";
 
 type Report = {
   start: string;
@@ -99,10 +100,7 @@ export function ReportsPage() {
 
   return (
     <div className="grid gap-4 pb-8 print:block">
-      <div>
-        <h2 className="text-3xl">{t.reportTitle}</h2>
-        <p className="mt-2 text-sm text-muted">{t.reportLede}</p>
-      </div>
+      <PageHeading title={t.reportTitle} lede={t.reportLede} />
       <Panel title={t.kind}>
         <label className="mb-3 grid gap-1 text-sm">
           <span className="text-muted">{t.kind}</span>
@@ -134,6 +132,7 @@ export function ReportsPage() {
         <ReportSummary report={report} />
         <div className="mt-4"><ReportCharts report={report} /></div>
       </Panel>
+      <TrackingInsights />
       <ReportExportButton body={body} />
       <p className="text-xs text-muted">{t.printNote}</p>
     </div>
