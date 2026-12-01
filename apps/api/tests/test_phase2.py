@@ -90,12 +90,18 @@ def test_rs256_token_is_checked_against_jwks(client: TestClient, monkeypatch):
         def get_signing_key_from_jwt(self, _token: str) -> FakeKey:
             return FakeKey()
 
+    from app.core.supabase_jwt import _jwks_client
+
+    _jwks_client.cache_clear()
     monkeypatch.setattr("app.core.supabase_jwt.PyJWKClient", FakeClient)
     monkeypatch.setattr(settings, "supabase_jwks_url", "https://example.test/.well-known/jwks.json")
-    response = client.get("/api/v1/users/me", headers={"Authorization": f"Bearer {token}"})
-    assert response.status_code == 200
-    assert response.json()["email"] == "rsa@example.com"
-    monkeypatch.setattr(settings, "supabase_jwks_url", "")
+    try:
+        response = client.get("/api/v1/users/me", headers={"Authorization": f"Bearer {token}"})
+        assert response.status_code == 200
+        assert response.json()["email"] == "rsa@example.com"
+    finally:
+        _jwks_client.cache_clear()
+        monkeypatch.setattr(settings, "supabase_jwks_url", "")
 
 
 def test_profile_is_private_and_provisioned_once(client: TestClient):
