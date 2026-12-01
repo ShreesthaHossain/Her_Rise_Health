@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Hind_Siliguri, Inter, Plus_Jakarta_Sans } from "next/font/google";
+import { DM_Serif_Display, Hind_Siliguri, Plus_Jakarta_Sans } from "next/font/google";
 import { Providers } from "@/components/providers";
 import "./globals.css";
 
@@ -8,9 +8,15 @@ const display = Plus_Jakarta_Sans({
   variable: "--font-display",
 });
 
-const body = Inter({
+const body = Plus_Jakarta_Sans({
   subsets: ["latin"],
   variable: "--font-body",
+});
+
+const editorial = DM_Serif_Display({
+  subsets: ["latin"],
+  weight: "400",
+  variable: "--font-editorial",
 });
 
 const bangla = Hind_Siliguri({
@@ -26,7 +32,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="bn" className={`${display.variable} ${body.variable} ${bangla.variable} h-full antialiased`}>
+    <html lang="bn" className={`${display.variable} ${body.variable} ${editorial.variable} ${bangla.variable} h-full antialiased`}>
       <body className="min-h-full text-ink">
         <Providers>{children}</Providers>
       </body>

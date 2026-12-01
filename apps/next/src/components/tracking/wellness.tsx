@@ -56,13 +56,19 @@ export function EnergySlider({ value, onChange }: { value: number; onChange: (va
   return <label className="grid gap-1 text-sm"><span className="text-muted">{t.energy}: {value}</span><input type="range" min={1} max={5} value={value} onChange={(event) => onChange(Number(event.target.value))} /></label>;
 }
 
-export function WellnessCalendar({ items }: { items: WellnessItem[] }) {
+export function WellnessCalendar({ items, onEdit, onDelete }: { items: WellnessItem[]; onEdit: (item: WellnessItem) => void; onDelete: (id: string) => void }) {
   const t = useTrackingCopy();
   if (items.length === 0) return <EmptyNote text={t.empty} />;
   return (
     <ul className="grid gap-2">
       {items.map((item) => (
-        <li key={item.id} className="rounded-2xl bg-ivory px-3 py-2 text-sm">{item.recorded_date} · {moodText(t, item.mood)} · {t.sleepHours} {item.sleep_hours ?? "—"}</li>
+        <li key={item.id} className="flex items-center justify-between gap-2 rounded-2xl bg-ivory px-3 py-2 text-sm">
+          <span>{item.recorded_date} · {moodText(t, item.mood)} · {t.sleepHours} {item.sleep_hours ?? "—"}</span>
+          <span className="flex shrink-0 gap-3">
+            <button type="button" className="text-plum" onClick={() => onEdit(item)}>{t.edit}</button>
+            <button type="button" className="text-[#6e2e3c]" onClick={() => onDelete(item.id)}>{t.remove}</button>
+          </span>
+        </li>
       ))}
     </ul>
   );
@@ -89,7 +95,7 @@ export function WellnessTrendChart({ items }: { items: WellnessItem[] }) {
   );
 }
 
-export function DailyCheckIn({ onSaved }: { onSaved: () => Promise<void> }) {
+export function DailyCheckIn({ items = [], editing, onSaved, onCancel }: { items?: WellnessItem[]; editing?: WellnessItem | null; onSaved: () => Promise<void>; onCancel?: () => void }) {
   const t = useTrackingCopy();
   const [date, setDate] = useState("");
   useEffect(() => {
@@ -102,24 +108,37 @@ export function DailyCheckIn({ onSaved }: { onSaved: () => Promise<void> }) {
   const [energy, setEnergy] = useState(3);
   const [notes, setNotes] = useState("");
   const [error, setError] = useState("");
+  useEffect(() => {
+    if (!editing) return;
+    setDate(editing.recorded_date);
+    setMood(editing.mood);
+    setHours(editing.sleep_hours == null ? "" : String(editing.sleep_hours));
+    setQuality(editing.sleep_quality == null ? "" : String(editing.sleep_quality));
+    setStress(editing.stress_level);
+    setEnergy(editing.energy_level);
+    setNotes(editing.notes ?? "");
+  }, [editing]);
   return (
     <form
       className="grid gap-3"
       onSubmit={(event) => {
         event.preventDefault();
         setError("");
-        void accountFetch("/wellness", {
-          method: "POST",
-          body: JSON.stringify({
-            recorded_date: date,
-            mood,
-            sleep_hours: hours ? Number(hours) : null,
-            sleep_quality: quality ? Number(quality) : null,
-            stress_level: stress,
-            energy_level: energy,
-            notes: notes || null,
-          }),
-        }).then(() => onSaved()).catch((reason: unknown) => setError(reason instanceof Error ? reason.message : "Error"));
+        const sameDay = items.find((item) => item.recorded_date === date);
+        const target = editing ?? sameDay;
+        const body = {
+          recorded_date: date,
+          mood,
+          sleep_hours: hours ? Number(hours) : null,
+          sleep_quality: quality ? Number(quality) : null,
+          stress_level: stress,
+          energy_level: energy,
+          notes: notes || null,
+        };
+        const request = target
+          ? accountFetch(`/wellness/${target.id}`, { method: "PATCH", body: JSON.stringify(body) })
+          : accountFetch("/wellness", { method: "POST", body: JSON.stringify(body) });
+        void request.then(() => onSaved()).catch((reason: unknown) => setError(reason instanceof Error ? reason.message : "Error"));
       }}
     >
       <label className="grid gap-1 text-sm"><span className="text-muted">{t.date}</span><input className={fieldClass} type="date" required value={date} onChange={(event) => setDate(event.target.value)} /></label>
@@ -129,7 +148,10 @@ export function DailyCheckIn({ onSaved }: { onSaved: () => Promise<void> }) {
       <EnergySlider value={energy} onChange={setEnergy} />
       <label className="grid gap-1 text-sm"><span className="text-muted">{t.notes}</span><textarea className="min-h-20 rounded-2xl border border-line bg-ivory px-3 py-2 text-sm" value={notes} onChange={(event) => setNotes(event.target.value)} /></label>
       <SaveError message={error} />
-      <button className="h-11 rounded-full bg-plum px-5 text-sm text-white" type="submit">{t.save}</button>
+      <div className="flex gap-2">
+        <button className="h-11 rounded-full bg-plum px-5 text-sm text-white" type="submit">{editing ? t.edit : t.save}</button>
+        {editing && onCancel && <button className="h-11 rounded-full px-4 text-sm" type="button" onClick={onCancel}>{t.cancel}</button>}
+      </div>
     </form>
   );
 }
@@ -139,6 +161,7 @@ export function WellnessTracker() {
   const [items, setItems] = useState<WellnessItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [editing, setEditing] = useState<WellnessItem | null>(null);
 
   async function load() {
     setLoading(true);
@@ -163,8 +186,29 @@ export function WellnessTracker() {
       {loading && <LoadingNote text={t.loading} />}
       <SaveError message={error} />
       <div className="grid gap-4 lg:grid-cols-2">
-        <Panel title={t.checkIn}><DailyCheckIn onSaved={load} /></Panel>
-        <Panel title={t.week}><WellnessCalendar items={[...items].reverse()} /></Panel>
+        <Panel title={editing ? t.edit : t.checkIn}>
+          <DailyCheckIn
+            items={items}
+            editing={editing}
+            onSaved={async () => {
+              setEditing(null);
+              await load();
+            }}
+            onCancel={() => setEditing(null)}
+          />
+        </Panel>
+        <Panel title={t.week}>
+          <WellnessCalendar
+            items={[...items].reverse()}
+            onEdit={setEditing}
+            onDelete={(id) => {
+              void accountFetch(`/wellness/${id}`, { method: "DELETE" }).then(() => {
+                if (editing?.id === id) setEditing(null);
+                return load();
+              }).catch((reason: unknown) => setError(reason instanceof Error ? reason.message : "Error"));
+            }}
+          />
+        </Panel>
       </div>
       <Panel title={t.sleepTrend}><WellnessTrendChart items={items} /></Panel>
     </div>

@@ -13,7 +13,8 @@ export const fieldClass = "h-11 w-full rounded-2xl border border-line bg-ivory/8
 export function PageHeading({ title, lede }: { title: string; lede?: string }) {
   return (
     <div>
-      <h1 className="text-3xl tracking-tight md:text-4xl">{title}</h1>
+      <p className="eyebrow">HerRise</p>
+      <h1 className="mt-2 text-3xl tracking-tight text-ink md:text-4xl">{title}</h1>
       {lede && <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted">{lede}</p>}
     </div>
   );
@@ -23,7 +24,7 @@ export function MetricStrip({ items }: { items: { label: string; value: string |
   return (
     <dl className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
       {items.map((item) => (
-        <div key={item.label} className="rounded-[1.4rem] bg-surface px-4 py-4 shadow-[0_18px_40px_-32px_rgba(76,29,149,0.7)] ring-1 ring-white/80">
+        <div key={item.label} className="rounded-[1.4rem] bg-surface px-4 py-4 ring-1 ring-line">
           <dt className="text-xs text-muted">{item.label}</dt>
           <dd className="mt-2 text-2xl tracking-tight text-plum">{item.value}</dd>
         </div>
@@ -34,8 +35,8 @@ export function MetricStrip({ items }: { items: { label: string; value: string |
 
 export function Panel({ title, tone = "plain", children }: { title: string; tone?: "plain" | "gradient"; children: React.ReactNode }) {
   const skin = tone === "gradient"
-    ? "bg-gradient-to-b from-soft-blue via-soft-lavender to-soft-pink text-ink"
-    : "bg-surface shadow-[0_18px_40px_-32px_rgba(76,29,149,0.7)] ring-1 ring-white/80";
+    ? "bg-secondary text-ink ring-1 ring-line"
+    : "bg-surface ring-1 ring-line";
   return (
     <section className={`rounded-[1.6rem] p-5 ${skin}`}>
       <h2 className="text-base font-medium">{title}</h2>

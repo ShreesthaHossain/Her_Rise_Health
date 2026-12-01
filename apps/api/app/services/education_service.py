@@ -57,6 +57,30 @@ TOPICS = (
     "general_womens_health",
     "healthcare_access",
 )
+TOPIC_LABELS = {
+    "menstrual_health": ("Menstrual health", "মাসিক স্বাস্থ্য"),
+    "pcos_awareness": ("PMOS and PCOS", "পিএমওএস ও পিসিওএস"),
+    "anemia_awareness": ("Anaemia", "রক্তশূন্যতা"),
+    "reproductive_health": ("Reproductive health", "প্রজনন স্বাস্থ্য"),
+    "breast_health": ("Breast health", "স্তন স্বাস্থ্য"),
+    "nutrition": ("Nutrition", "পুষ্টি"),
+    "mental_wellness": ("Mental wellbeing", "মানসিক সুস্থতা"),
+    "pregnancy_education": ("Pregnancy education", "গর্ভকালীন শিক্ষা"),
+    "general_womens_health": ("General wellbeing", "সাধারণ সুস্থতা"),
+    "healthcare_access": ("Healthcare access", "সেবা পাওয়া"),
+}
+SEARCH_SYNONYMS = (
+    ("pcos", "pmos", "polycystic", "পিসিওএস", "পিএমওএস"),
+    ("period", "menstrual", "menstruation", "cycle", "মাসিক", "পিরিয়ড"),
+    ("anemia", "anaemia", "iron", "রক্তশূন্যতা"),
+    ("cramp", "pain", "ব্যথা"),
+    ("uti", "urinary", "মূত্র"),
+    ("endometriosis", "এন্ডোমেট্রিওসিস"),
+    ("hpv", "cervical", "জরায়ুমুখ"),
+    ("pregnancy", "prenatal", "গর্ভ"),
+    ("menopause", "মেনোপজ"),
+    ("contraception", "birth control", "গর্ভনিরোধ"),
+)
 DIVISIONS = ("Barishal", "Chattogram", "Dhaka", "Khulna", "Mymensingh", "Rajshahi", "Rangpur", "Sylhet")
 SPECIALTIES = ("gynecology", "obstetrics", "general_medicine", "nutrition", "mental_health", "other")
 
@@ -629,17 +653,52 @@ def _sources(db: Session, article_id: str) -> list[dict]:
     ]
 
 
+def search_terms(query: str) -> list[str]:
+    raw = query.strip()
+    if not raw:
+        return []
+    folded = raw.casefold()
+    terms = {folded}
+    for group in SEARCH_SYNONYMS:
+        keys = [item.casefold() for item in group]
+        if any(key in folded or (len(folded) >= 3 and folded in key) for key in keys):
+            terms.update(keys)
+    return list(terms)
+
+
+def _other_slug(slug: str) -> str | None:
+    if slug.startswith("en-"):
+        return "bn-" + slug[3:]
+    if slug.startswith("bn-"):
+        return "en-" + slug[3:]
+    return None
+
+
 def list_articles(db: Session, q: str, topic: str, language: str, limit: int, offset: int) -> dict:
-    stmt = select(HealthArticle).where(HealthArticle.review_status == "published")
+    filters = [HealthArticle.review_status == "published"]
     if topic:
-        stmt = stmt.where(HealthArticle.topic == topic)
+        if topic not in TOPICS:
+            return {"items": [], "limit": limit, "offset": offset, "total": 0}
+        filters.append(HealthArticle.topic == topic)
     if language in ("bn", "en"):
-        stmt = stmt.where(HealthArticle.language == language)
-    if q.strip():
-        like = f"%{q.strip()}%"
-        stmt = stmt.where(or_(HealthArticle.title.ilike(like), HealthArticle.summary.ilike(like)))
-    rows = db.scalars(stmt.order_by(HealthArticle.published_at.desc()).limit(limit).offset(offset)).all()
-    return {"items": [_article_card(row) for row in rows], "limit": limit, "offset": offset}
+        filters.append(HealthArticle.language == language)
+    terms = search_terms(q)
+    if terms:
+        filters.append(
+            or_(
+                *[
+                    column.ilike(f"%{term}%")
+                    for term in terms
+                    for column in (HealthArticle.title, HealthArticle.summary, HealthArticle.content)
+                ]
+            )
+        )
+    stmt = select(HealthArticle).where(*filters)
+    total = db.scalar(select(func.count()).select_from(stmt.subquery())) or 0
+    rows = db.scalars(
+        stmt.order_by(HealthArticle.published_at.desc(), HealthArticle.slug.asc()).limit(limit).offset(offset)
+    ).all()
+    return {"items": [_article_card(row) for row in rows], "limit": limit, "offset": offset, "total": int(total)}
 
 
 def article_categories(db: Session) -> list[dict]:
@@ -649,7 +708,15 @@ def article_categories(db: Session) -> list[dict]:
         .group_by(HealthArticle.topic)
     ).all()
     counts = {topic: count for topic, count in rows}
-    return [{"topic": topic, "published_count": int(counts.get(topic, 0))} for topic in TOPICS]
+    return [
+        {
+            "topic": topic,
+            "title_en": TOPIC_LABELS[topic][0],
+            "title_bn": TOPIC_LABELS[topic][1],
+            "published_count": int(counts.get(topic, 0)),
+        }
+        for topic in TOPICS
+    ]
 
 
 def read_article(db: Session, slug: str) -> dict:
@@ -661,18 +728,32 @@ def read_article(db: Session, slug: str) -> dict:
         .where(
             HealthArticle.review_status == "published",
             HealthArticle.topic == row.topic,
+            HealthArticle.language == row.language,
             HealthArticle.id != row.id,
         )
         .limit(3)
     ).all()
+    pair = _other_slug(row.slug)
+    other = (
+        db.scalar(
+            select(HealthArticle.slug).where(
+                HealthArticle.slug == pair,
+                HealthArticle.review_status == "published",
+            )
+        )
+        if pair
+        else None
+    )
     return {
         **_article_card(row),
         "content": row.content,
         "sources": _sources(db, row.id),
         "related": [_article_card(item) for item in related],
+        "other_language_slug": other,
         "disclaimer": safety.DISCLAIMER_EN if row.language == "en" else safety.DISCLAIMER_BN,
         "reviewer_name": None,
         "clinician_reviewed_rules": safety.CLINICIAN_REVIEWED,
+        "source_check": "The source link was stored with this educational note. A clinician has not reviewed it, and this seed did not re-check the page.",
     }
 
 

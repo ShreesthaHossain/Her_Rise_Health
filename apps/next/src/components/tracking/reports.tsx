@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { accountFetch } from "@/lib/api/account";
 import { trackingDownload } from "@/lib/tracking";
 import { TrackingInsights } from "./overview";
@@ -97,6 +97,16 @@ export function ReportsPage() {
   const [report, setReport] = useState<Report | null>(null);
   const [error, setError] = useState("");
   const body = range === "custom" ? { kind, start, end } : { kind, range_days: Number(range) };
+
+  useEffect(() => {
+    if (range === "custom" && (!start || !end)) return;
+    const params = new URLSearchParams({ kind });
+    if (range === "custom") {
+      params.set("start", start);
+      params.set("end", end);
+    } else params.set("range_days", range);
+    void accountFetch<Report>(`/reports/summary?${params.toString()}`).then(setReport).catch((reason: unknown) => setError(reason instanceof Error ? reason.message : "Error"));
+  }, [kind, range, start, end]);
 
   return (
     <div className="grid gap-4 pb-8 print:block">

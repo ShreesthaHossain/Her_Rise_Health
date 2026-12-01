@@ -26,6 +26,7 @@ export type CycleSummary = {
   };
   prediction_note: string | null;
   disclaimer: string;
+  phase?: import("./tracking-dates").CyclePhase | null;
 };
 
 export type SymptomItem = {
@@ -87,4 +88,5 @@ export async function trackingDownload(path: string, body: unknown) {
   URL.revokeObjectURL(url);
 }
 
-export { addDays, dhakaToday, eachDate, monthCells, periodDays, readOpenPeriod, rememberOpenPeriod } from "./tracking-dates";
+export { addDays, chanceOn, dhakaToday, eachDate, monthCells, periodDays, phaseOn, phaseTone, readOpenPeriod, rememberOpenPeriod } from "./tracking-dates";
+export type { ChanceId, CyclePhase, PhaseId } from "./tracking-dates";

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Bell, BookOpen, CalendarDays, Home, MessageCircle, Moon, Search, Sun, UserRound } from "lucide-react";
+import { Bell, CalendarDays, Moon, Plus, Search, Sparkles, Stethoscope, Sun, UserRound } from "lucide-react";
 import { useCopy, useLocale, useTheme } from "@/components/providers";
 import { Mark } from "@/components/ui";
 import { accountFetch, type AccountProfile } from "@/lib/api/account";
@@ -16,18 +16,18 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
   const { locale, setLocale } = useLocale();
   const labels = trackingCopy[locale];
   const items = [
-    { href: "/dashboard", label: labels.navHome, icon: Home, exact: true },
-    { href: "/dashboard/period-tracker", label: labels.navCycle, icon: CalendarDays, exact: false },
-    { href: "/dashboard/ai-assistant", label: labels.navAssistant, icon: MessageCircle, exact: false },
-    { href: "/dashboard/health-library", label: labels.navLearn, icon: BookOpen, exact: false },
-    { href: "/dashboard/profile", label: labels.navProfile, icon: UserRound, exact: false },
+    { href: "/dashboard", label: labels.navToday, icon: Sparkles, exact: true, center: false },
+    { href: "/dashboard/period-tracker", label: labels.navCalendar, icon: CalendarDays, exact: false, center: false },
+    { href: "/dashboard/symptoms", label: labels.navTrack, icon: Plus, exact: false, center: true },
+    { href: "/dashboard/doctors", label: labels.navDoctors, icon: Stethoscope, exact: false, center: false },
+    { href: "/dashboard/profile", label: labels.navMine, icon: UserRound, exact: false, center: false },
   ];
   const more = [
-    ["/dashboard/symptoms", labels.navSymptoms],
     ["/dashboard/mental-wellness", labels.navWellness],
+    ["/dashboard/health-library", labels.navLearn],
+    ["/dashboard/ai-assistant", labels.navAssistant],
     ["/dashboard/health-reports", labels.navReports],
     ["/dashboard/reminders", labels.navReminders],
-    ["/dashboard/doctors", labels.findCare],
     ["/dashboard/settings", labels.navSettings],
     ["/dashboard/privacy", t.privacy],
   ] as const;
@@ -57,17 +57,16 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
   }
 
   const initial = (name.trim().charAt(0) || "H").toUpperCase();
-  const activeIndex = items.findIndex((item) => (item.exact ? path === item.href : path.startsWith(item.href)));
 
   return (
-    <div className="dashboard-canvas min-h-screen p-3 md:p-6">
-      <div className="mx-auto flex min-h-[calc(100vh-2.5rem)] max-w-[1500px] flex-col rounded-[2rem] bg-card text-card-foreground shadow-[0_24px_60px_-36px_rgba(139,49,153,0.35)] ring-1 ring-white/80">
-        <header className="flex flex-wrap items-center gap-3 px-4 py-4 md:px-6">
-          <Link href="/dashboard" className="flex items-center gap-2 text-plum">
-            <Mark className="size-9" />
-            <span className="font-heading text-lg">{t.brand}</span>
+    <div className="dashboard-canvas min-h-screen">
+      <div className="mx-auto flex min-h-screen max-w-[1440px] flex-col text-card-foreground lg:my-4 lg:min-h-[calc(100vh-2rem)]">
+        <header className="sticky top-0 z-20 flex flex-wrap items-center gap-x-2 gap-y-2 border-b border-line bg-card/80 px-3 py-2 backdrop-blur-md sm:px-4 md:px-8">
+          <Link href="/dashboard" className="flex min-w-0 items-center gap-2 text-plum">
+            <Mark className="size-8 shrink-0" />
+            <span className="hidden truncate text-base font-medium tracking-tight sm:inline">{t.brand}</span>
           </Link>
-          <nav className="hidden items-center gap-1 lg:flex" aria-label={labels.navHome}>
+          <nav className="hidden min-w-0 items-center lg:flex" aria-label={labels.navHome}>
             {items.map((item) => {
               const active = item.exact ? path === item.href : path.startsWith(item.href);
               return (
@@ -75,7 +74,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
                   key={item.href}
                   href={item.href}
                   aria-current={active ? "page" : undefined}
-                  className={`inline-flex h-11 items-center rounded-full px-4 text-sm ${active ? "bg-plum text-white" : "text-muted hover:bg-ivory"}`}
+                  className={`inline-flex h-11 items-center border-b-2 px-2 text-sm xl:px-3 ${active ? "border-plum text-plum" : "border-transparent text-muted hover:text-ink"}`}
                 >
                   {item.label}
                 </Link>
@@ -83,7 +82,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
             })}
           </nav>
           <form
-            className="relative hidden w-full md:order-none md:ml-auto md:block md:w-56"
+            className="relative hidden min-w-0 md:order-none md:ml-auto md:block md:w-44 lg:w-56"
             onSubmit={(event) => {
               event.preventDefault();
               const q = String(new FormData(event.currentTarget).get("q") ?? "").trim();
@@ -95,13 +94,13 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
               name="q"
               aria-label={labels.search}
               placeholder={labels.search}
-              className="h-11 w-full rounded-full border border-line bg-ivory/80 pr-3 pl-9 text-sm outline-none"
+              className="h-11 w-full rounded-xl border border-line bg-ivory pr-3 pl-9 text-sm outline-none"
             />
           </form>
-          <div className="ml-auto flex items-center gap-1 md:ml-0">
+          <div className="ml-auto flex shrink-0 items-center">
             <button
               type="button"
-              className="inline-flex h-11 items-center rounded-full px-3 text-sm text-plum"
+              className="inline-flex h-11 items-center rounded-full px-2 text-sm text-plum sm:px-3"
               onClick={() => {
                 const next = locale === "bn" ? "en" : "bn";
                 setLocale(next);
@@ -131,19 +130,9 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
             </details>
           </div>
         </header>
-        <div className="px-4 pt-2 pb-28 md:px-6 md:pb-8">{children}</div>
+        <div className="px-4 pt-6 pb-32 md:px-8">{children}</div>
       </div>
-      <nav className="fixed inset-x-3 bottom-3 z-30 grid grid-cols-5 gap-1 rounded-[1.4rem] bg-card p-1 shadow-[0_18px_40px_-24px_rgba(36,27,53,0.45)] ring-1 ring-line lg:hidden" aria-label={labels.navHome}>
-        {activeIndex >= 0 && (
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute top-1 bottom-1 left-1 rounded-2xl bg-plum motion-safe:transition-transform motion-safe:duration-300 motion-safe:ease-[cubic-bezier(0.22,1,0.36,1)]"
-            style={{
-              width: "calc((100% - 1.5rem) / 5)",
-              transform: `translateX(calc(${activeIndex} * (100% + 0.25rem)))`,
-            }}
-          />
-        )}
+      <nav className="fixed inset-x-3 bottom-3 z-30 mx-auto grid max-w-md grid-cols-5 rounded-[2rem] border border-line bg-card px-1 pt-2 pb-[max(0.55rem,env(safe-area-inset-bottom))] text-ink shadow-[0_16px_40px_-24px_rgba(67,38,63,0.45)]" aria-label={labels.navToday}>
         {items.map((item) => {
           const active = item.exact ? path === item.href : path.startsWith(item.href);
           const Icon = item.icon;
@@ -152,9 +141,15 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
               key={item.href}
               href={item.href}
               aria-current={active ? "page" : undefined}
-              className={`relative z-10 flex min-h-11 flex-col items-center justify-center gap-0.5 rounded-2xl px-1 text-[11px] leading-tight motion-safe:transition-colors motion-safe:duration-300 ${active ? "text-white" : "text-muted"}`}
+              className={`flex min-h-12 flex-col items-center justify-end gap-0.5 rounded-full px-1 pb-1 text-[10px] leading-tight ${active ? "text-plum" : "text-muted"}`}
             >
-              <Icon className="size-5" aria-hidden="true" />
+              {item.center ? (
+                <span className="grid size-12 -mt-5 place-items-center rounded-full bg-plum text-primary-foreground">
+                  <Icon className="size-5" aria-hidden="true" />
+                </span>
+              ) : (
+                <Icon className="size-5" aria-hidden="true" />
+              )}
               <span className="max-w-full truncate">{item.label}</span>
             </Link>
           );

@@ -3,14 +3,12 @@ import type { ReactNode } from "react";
 export function Mark({ className = "size-10" }: { className?: string }) {
   return (
     <svg viewBox="0 0 48 48" className={className} aria-hidden>
-      <circle cx="24" cy="24" r="22" fill="none" stroke="currentColor" strokeWidth="1.25" />
-      <path
-        d="M24 34c0-8 6-10 6-16a6 6 0 1 0-12 0c0 6 6 8 6 16Z"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.25"
-      />
-      <path d="M24 22c2 2 5 2 7 0" fill="none" stroke="currentColor" strokeWidth="1.25" />
+      <circle cx="24" cy="24" r="22" fill="none" stroke="currentColor" strokeWidth="1.15" />
+      <path d="M24 8.5c2.4 4 2.4 7.2 0 10.4-2.4-3.2-2.4-6.4 0-10.4Z" fill="none" stroke="currentColor" strokeWidth="1.15" />
+      <path d="M24 29.1c2.4 4 2.4 7.2 0 10.4-2.4-3.2-2.4-6.4 0-10.4Z" fill="none" stroke="currentColor" strokeWidth="1.15" />
+      <path d="M8.5 24c4-2.4 7.2-2.4 10.4 0-3.2 2.4-6.4 2.4-10.4 0Z" fill="none" stroke="currentColor" strokeWidth="1.15" />
+      <path d="M29.1 24c4-2.4 7.2-2.4 10.4 0-3.2 2.4-6.4 2.4-10.4 0Z" fill="none" stroke="currentColor" strokeWidth="1.15" />
+      <circle cx="24" cy="24" r="1.5" fill="currentColor" stroke="none" />
     </svg>
   );
 }

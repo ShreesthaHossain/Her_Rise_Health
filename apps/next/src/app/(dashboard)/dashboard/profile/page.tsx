@@ -78,7 +78,7 @@ export default function ProfilePage() {
       {saved && <Status tone="success" title={saved}>The dashboard greeting uses this display name.</Status>}
       {!profile && !error && <div className="h-40 animate-pulse rounded-3xl bg-line/70" />}
       {profile && (
-        <form onSubmit={form.handleSubmit(onSubmit)} className="grid gap-4 rounded-[1.6rem] bg-surface p-6 shadow-[0_18px_40px_-32px_rgba(76,29,149,0.7)] ring-1 ring-white/80">
+        <form onSubmit={form.handleSubmit(onSubmit)} className="grid gap-4 rounded-[1.6rem] bg-surface p-6 ring-1 ring-line">
           <label className="grid gap-1.5 text-sm">
             Display name
             <input className="h-12 rounded-2xl border border-line bg-ivory px-3" {...form.register("displayName")} />
@@ -105,7 +105,7 @@ export default function ProfilePage() {
         </form>
       )}
       <form
-        className="grid gap-3 rounded-[1.6rem] bg-surface p-6 shadow-[0_18px_40px_-32px_rgba(76,29,149,0.7)] ring-1 ring-white/80"
+        className="grid gap-3 rounded-[1.6rem] bg-surface p-6 ring-1 ring-line"
         onSubmit={(event) => {
           event.preventDefault();
           void changeEmail();

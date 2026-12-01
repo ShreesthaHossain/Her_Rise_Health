@@ -258,7 +258,7 @@ export function HealthAssistant() {
   );
 
   return (
-    <section className="rounded-[1.8rem] bg-card p-4 shadow-[0_18px_40px_-32px_rgba(139,49,153,0.45)] ring-1 ring-white/80 md:p-6">
+    <section className="rounded-[1.8rem] bg-surface p-4 ring-1 ring-line md:p-6">
       <header className="flex flex-wrap items-center gap-3 border-b border-line pb-4">
         <Mark className="size-10 text-plum" />
         <div className="min-w-0 flex-1">
@@ -280,7 +280,7 @@ export function HealthAssistant() {
       </div>
       <div className="mt-4 grid gap-4 md:grid-cols-[14rem_1fr]">
         {sidebar}
-        <div className="rounded-[1.6rem] bg-gradient-to-b from-soft-lavender/80 via-[#f7eef8] to-soft-pink/50 p-4">
+        <div className="rounded-[1.6rem] bg-secondary p-4">
           <div className="grid min-h-72 gap-3">
             {messages.length === 0 && (
               <div className="grid gap-2">
@@ -318,6 +318,11 @@ export function HealthAssistant() {
                             </a>
                           ) : (
                             <span className="rounded-full bg-ivory px-3 py-1 text-xs">{citation.title}</span>
+                          )}
+                          {citation.document_id && /^(en|bn)-[a-z0-9-]+$/.test(citation.document_id) && (
+                            <Link href={`/health-library/${citation.document_id}`} className="ml-2 text-xs text-plum underline">
+                              {locale === "bn" ? "নোট পড়ুন" : "Read the note"}
+                            </Link>
                           )}
                         </li>
                       ))}

@@ -22,6 +22,55 @@ export function eachDate(start: string, end: string) {
   return days;
 }
 
+export type PhaseId = "unlogged" | "menstrual" | "follicular" | "ovulation" | "luteal" | "due";
+
+export type ChanceId = "lower" | "higher" | "highest" | "unplaced";
+
+export type CycleChance = {
+  id: ChanceId;
+  window_start: string | null;
+  window_end: string | null;
+};
+
+export type CyclePhase = {
+  id: PhaseId;
+  estimated: boolean;
+  cycle_start: string | null;
+  bleed_end: string | null;
+  ovulation_date: string | null;
+  next_period_date: string | null;
+  chance?: CycleChance | null;
+};
+
+export function chanceOn(day: string, phase: CyclePhase | null | undefined): ChanceId | null {
+  const chance = phase?.chance;
+  if (!chance?.window_start || !chance.window_end) return null;
+  if (phase?.next_period_date && day >= phase.next_period_date) return null;
+  if (day === chance.window_end) return "highest";
+  if (day >= chance.window_start && day < chance.window_end) return "higher";
+  return null;
+}
+
+export function phaseTone(id: PhaseId | null) {
+  if (id === "follicular") return "bg-[#d7eee8]";
+  if (id === "ovulation") return "bg-[#f3e4f6] ring-2 ring-plum";
+  if (id === "luteal") return "bg-[#f8d5e8]";
+  return "";
+}
+
+export function phaseOn(day: string, phase: CyclePhase | null | undefined, today = ""): PhaseId | null {
+  if (!phase?.cycle_start || !phase.bleed_end || day < phase.cycle_start) return null;
+  if (day <= phase.bleed_end) return "menstrual";
+  if (!phase.ovulation_date || !phase.next_period_date) {
+    if (phase.id === "follicular" && today && day > phase.bleed_end && day <= today) return "follicular";
+    return null;
+  }
+  if (day >= phase.next_period_date) return null;
+  if (day < phase.ovulation_date) return "follicular";
+  if (day === phase.ovulation_date) return "ovulation";
+  return "luteal";
+}
+
 export function periodDays(start: string, end: string | null, today: string) {
   const close = end ?? (today && today >= start ? today : start);
   return eachDate(start, close);

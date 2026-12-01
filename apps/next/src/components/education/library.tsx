@@ -2,108 +2,200 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { accountFetch } from "@/lib/api/account";
 import { publicEducation, type ArticleCard } from "@/lib/education";
 import { useMountedLocale } from "@/components/providers";
 
+type Category = { topic: string; title_en: string; title_bn: string; published_count: number };
+type Page = { items: ArticleCard[]; total: number; limit: number; offset: number };
+
 export function LibraryBrowser({ detailBase }: { detailBase: string }) {
   const { locale } = useMountedLocale();
+  const params = useSearchParams();
   const [query, setQuery] = useState("");
+  const [debounced, setDebounced] = useState("");
   const [topic, setTopic] = useState("");
   const [items, setItems] = useState<ArticleCard[] | null>(null);
+  const [total, setTotal] = useState(0);
   const [failed, setFailed] = useState(false);
-  const [topics, setTopics] = useState<{ topic: string; published_count: number }[]>([]);
+  const [topics, setTopics] = useState<Category[]>([]);
   const [message, setMessage] = useState("");
-  const title = locale === "bn" ? "স্বাস্থ্য লাইব্রেরি" : "Health library";
-  const lede = locale === "bn"
-    ? "শুধু প্রকাশিত লেখা এখানে আসে। নাম বা পরিসংখ্যান বানানো হয় না।"
-    : "Only published articles appear here. Names and statistics are not invented.";
+  const bn = locale === "bn";
+  const copy = bn
+    ? {
+        title: "নিজের শরীর বুঝুন। সুস্থতার দায়িত্ব নিন।",
+        lede: "বাংলা ও ইংরেজিতে সহজ স্বাস্থ্য শিক্ষা। এখানে শুধু প্রকাশিত নোট। একটি নোট রোগ নির্ণয় নয়, এবং কোনো চিকিৎসক এগুলো রিভিউ করেননি।",
+        search: "খুঁজুন",
+        clear: "মুছুন",
+        all: "সব বিষয়",
+        empty: "এই খোঁজে কোনো প্রকাশিত নোট নেই।",
+        error: "লাইব্রেরি এখন লোড হয়নি।",
+        loading: "লোড হচ্ছে…",
+        read: "পড়ুন",
+        save: "সেভ",
+        more: "আরও দেখুন",
+        saved: "সেভ হয়েছে।",
+        signIn: "সেভ করতে প্রবেশ করুন।",
+        minutes: "মিনিট",
+        note: "বিষয়ের নাম রোগের নাম নয়।",
+      }
+    : {
+        title: "Understand your body. Own your wellbeing.",
+        lede: "Reliable, plain-language women's health education, in Bangla and English. Only published notes are listed. A note is not a diagnosis, and a clinician has not reviewed these pages.",
+        search: "Search",
+        clear: "Clear",
+        all: "All topics",
+        empty: "No published note matches this search.",
+        error: "The library could not be loaded.",
+        loading: "Loading…",
+        read: "Read",
+        save: "Save",
+        more: "Load more",
+        saved: "Saved.",
+        signIn: "Sign in to save an article.",
+        minutes: "min",
+        note: "Category names are not diagnoses.",
+      };
+
+  useEffect(() => {
+    setTopic(params.get("topic") ?? "");
+  }, [params]);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => setDebounced(query), 300);
+    return () => window.clearTimeout(timer);
+  }, [query]);
 
   useEffect(() => {
     let active = true;
-    const params = new URLSearchParams();
-    if (query.trim()) params.set("q", query.trim());
-    if (topic) params.set("topic", topic);
-    params.set("language", locale);
-    publicEducation<{ items: ArticleCard[] }>(`/education/articles?${params.toString()}`).then((page) => {
+    setItems(null);
+    const search = new URLSearchParams();
+    if (debounced.trim()) search.set("q", debounced.trim());
+    if (topic) search.set("topic", topic);
+    search.set("language", locale);
+    search.set("limit", "12");
+    publicEducation<Page>(`/education/articles?${search.toString()}`).then((page) => {
       if (!active) return;
       setFailed(page === null);
       setItems(page?.items ?? []);
+      setTotal(page?.total ?? 0);
     });
-    publicEducation<{ topic: string; published_count: number }[]>("/education/articles/categories").then((rows) => {
+    publicEducation<Category[]>("/education/articles/categories").then((rows) => {
       if (active && rows) setTopics(rows);
     });
     return () => {
       active = false;
     };
-  }, [query, topic, locale]);
+  }, [debounced, topic, locale]);
+
+  async function loadMore() {
+    const search = new URLSearchParams();
+    if (debounced.trim()) search.set("q", debounced.trim());
+    if (topic) search.set("topic", topic);
+    search.set("language", locale);
+    search.set("limit", "12");
+    search.set("offset", String(items?.length ?? 0));
+    const page = await publicEducation<Page>(`/education/articles?${search.toString()}`);
+    if (!page) {
+      setFailed(true);
+      return;
+    }
+    setItems((current) => [...(current ?? []), ...page.items]);
+    setTotal(page.total);
+  }
 
   async function bookmark(id: string) {
     try {
       await accountFetch("/bookmarks", { method: "POST", body: JSON.stringify({ article_id: id }) });
-      setMessage(locale === "bn" ? "সেভ হয়েছে।" : "Saved.");
+      setMessage(copy.saved);
     } catch (caught) {
-      setMessage(caught instanceof Error ? caught.message : "The article could not be saved.");
+      const text = caught instanceof Error ? caught.message : "";
+      setMessage(text === "Sign in required." ? copy.signIn : text || copy.signIn);
     }
   }
 
   return (
-    <section className="grid gap-5">
-      <div>
-        <h1 className="font-heading text-3xl">{title}</h1>
-        <p className="mt-2 max-w-2xl text-sm text-muted">{lede}</p>
+    <section className="mx-auto grid min-w-0 max-w-6xl gap-8">
+      <div className="max-w-2xl">
+        <h1 className="editorial text-[clamp(2.2rem,4vw,3.6rem)] text-ink">{copy.title}</h1>
+        <p className="mt-4 text-base leading-relaxed text-muted">{copy.lede}</p>
       </div>
-      <div className="flex flex-wrap gap-2">
+      <form className="flex min-w-0 flex-wrap gap-2" onSubmit={(event) => event.preventDefault()} role="search">
         <input
           value={query}
           onChange={(event) => setQuery(event.target.value)}
-          placeholder={locale === "bn" ? "খুঁজুন" : "Search"}
-          className="h-11 rounded-full border border-line bg-card px-4 text-sm"
-          aria-label={locale === "bn" ? "খুঁজুন" : "Search articles"}
+          placeholder={bn ? "পিসিওএস, মাসিকের ব্যথা" : "PCOS, period pain"}
+          className="h-12 min-w-0 flex-1 rounded-xl border border-line bg-surface px-4 text-sm"
+          aria-label={copy.search}
         />
-        <select value={topic} onChange={(event) => setTopic(event.target.value)} className="h-11 rounded-full border border-line bg-card px-3 text-sm" aria-label="Topic">
-          <option value="">{locale === "bn" ? "সব বিষয়" : "All topics"}</option>
+        {query && (
+          <button type="button" className="h-12 rounded-xl border border-line px-4 text-sm" onClick={() => setQuery("")}>
+            {copy.clear}
+          </button>
+        )}
+      </form>
+      <div className="min-w-0">
+        <p className="text-xs text-muted">{copy.note}</p>
+        <div className="mt-3 flex max-w-full gap-2 overflow-x-auto pb-1">
+          <button type="button" className={`h-11 shrink-0 rounded-full border px-4 text-sm ${topic === "" ? "border-plum bg-plum text-primary-foreground" : "border-line bg-surface"}`} onClick={() => setTopic("")}>
+            {copy.all}
+          </button>
           {topics.map((item) => (
-            <option key={item.topic} value={item.topic}>
-              {item.topic} ({item.published_count})
-            </option>
+            <button
+              key={item.topic}
+              type="button"
+              className={`h-11 shrink-0 rounded-full border px-4 text-sm ${topic === item.topic ? "border-plum bg-plum text-primary-foreground" : "border-line bg-surface"}`}
+              onClick={() => setTopic(item.topic)}
+            >
+              {bn ? item.title_bn : item.title_en} ({item.published_count})
+            </button>
           ))}
-        </select>
+        </div>
       </div>
       {failed ? (
-        <p className="rounded-[1.6rem] bg-card p-5 text-sm text-muted ring-1 ring-white/80">
-          {locale === "bn" ? "লাইব্রেরি এখন লোড হয়নি।" : "The library could not be loaded."}
-        </p>
+        <p className="rounded-2xl border border-line bg-surface p-5 text-sm text-muted">{copy.error}</p>
       ) : items === null ? (
-        <p className="text-sm text-muted">{locale === "bn" ? "লোড হচ্ছে…" : "Loading…"}</p>
+        <p className="text-sm text-muted">{copy.loading}</p>
       ) : items.length === 0 ? (
-        <p className="rounded-[1.6rem] bg-card p-5 text-sm text-muted ring-1 ring-white/80">
-          {locale === "bn" ? "এই ফিল্টারে কোনো প্রকাশিত লেখা নেই।" : "No published article matches this filter."}
-        </p>
+        <p className="rounded-2xl border border-dashed border-line bg-surface p-8 text-sm text-muted">{copy.empty}</p>
       ) : (
         <div className="grid gap-4 md:grid-cols-2">
           {items.map((article) => (
-            <article key={article.id} className="rounded-[1.6rem] bg-card p-5 ring-1 ring-white/80">
-              <p className="text-xs text-plum">{article.topic}</p>
-              <h2 className="mt-2 text-xl">{article.title}</h2>
-              <p className="mt-2 text-sm leading-relaxed text-muted">{article.summary}</p>
+            <article key={article.id} className="flex flex-col rounded-[1.5rem] border border-line bg-surface p-6">
+              <p className="text-xs tracking-[0.12em] text-plum uppercase">{article.topic.replaceAll("_", " ")}</p>
+              <h2 className="mt-3 text-xl tracking-tight">{article.title}</h2>
+              <p className="mt-2 flex-1 text-sm leading-relaxed text-muted">{article.summary}</p>
               <p className="mt-3 text-xs text-muted">
-                {article.language} · {article.reading_minutes} min
-                {article.reviewed_at ? ` · ${article.reviewed_at.slice(0, 10)}` : ""}
+                {article.language === "bn" ? "বাংলা" : "English"} · {article.reading_minutes} {copy.minutes}
               </p>
-              <div className="mt-4 flex gap-3 text-sm">
-                <Link href={`${detailBase}/${article.slug}`} className="rounded-full bg-plum px-4 py-2 text-white">
-                  {locale === "bn" ? "পড়ুন" : "Read"}
+              <div className="mt-5 flex gap-3 text-sm">
+                <Link href={`${detailBase}/${article.slug}`} className="inline-flex h-11 items-center rounded-xl bg-plum px-4 text-primary-foreground">
+                  {copy.read}
                 </Link>
-                <button type="button" className="rounded-full bg-ivory px-4 py-2" onClick={() => void bookmark(article.id)}>
-                  {locale === "bn" ? "সেভ" : "Save"}
+                <button type="button" className="inline-flex h-11 items-center rounded-xl border border-line px-4" onClick={() => void bookmark(article.id)}>
+                  {copy.save}
                 </button>
               </div>
             </article>
           ))}
         </div>
       )}
-      {message && <p className="text-sm text-muted">{message}</p>}
+      {items && items.length < total && (
+        <button type="button" className="h-11 justify-self-start rounded-xl border border-line px-4 text-sm" onClick={() => void loadMore()}>
+          {copy.more}
+        </button>
+      )}
+      {message && (
+        <p className="text-sm text-muted">
+          {message}{" "}
+          {message === copy.signIn && (
+            <Link href="/login" className="text-plum underline">
+              {bn ? "প্রবেশ" : "Sign in"}
+            </Link>
+          )}
+        </p>
+      )}
     </section>
   );
 }

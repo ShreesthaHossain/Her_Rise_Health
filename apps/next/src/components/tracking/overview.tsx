@@ -5,7 +5,9 @@ import { useEffect, useMemo, useState } from "react";
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis } from "recharts";
 import { useCopy, useLocale } from "@/components/providers";
 import { accountFetch, type AccountProfile } from "@/lib/api/account";
-import { addDays, dhakaToday, eachDate, monthCells, periodDays, readOpenPeriod, rememberOpenPeriod, type CycleItem, type CycleSummary, type ReminderItem, type WellnessItem } from "@/lib/tracking";
+import { publicEducation, type ArticleCard, type ProviderCard } from "@/lib/education";
+import { addDays, chanceOn, dhakaToday, eachDate, monthCells, periodDays, phaseOn, phaseTone, readOpenPeriod, rememberOpenPeriod, type CycleItem, type CycleSummary, type ReminderItem, type WellnessItem } from "@/lib/tracking";
+import { CyclePhaseCard } from "./period";
 import { moodText } from "./wellness";
 import { EmptyNote, ExampleFrame, LoadingNote, Panel, SaveError, useTrackingCopy } from "./ui";
 
@@ -25,6 +27,7 @@ function monthTitle(cursor: string, locale: "bn" | "en") {
 
 export function QuickActions() {
   const t = useTrackingCopy();
+  const { locale } = useLocale();
   const links = [
     ["/dashboard/period-tracker", t.logPeriod],
     ["/dashboard/symptoms", t.addSymptom],
@@ -37,6 +40,9 @@ export function QuickActions() {
       {links.map(([href, label], index) => (
         <Link key={href} href={href} className={`rounded-full px-4 py-2 text-sm ${index === 0 ? "bg-plum text-white" : "bg-ivory text-ink"}`}>{label}</Link>
       ))}
+      <Link href={`/health-library/${locale === "bn" ? "bn-stress" : "en-stress"}`} className="rounded-full bg-ivory px-4 py-2 text-sm text-ink">
+        {locale === "bn" ? "চাপ ও ঘুম পড়ুন" : "Read about stress and sleep"}
+      </Link>
     </div>
   );
 }
@@ -163,11 +169,12 @@ function CycleBoard({ items, summary }: { items: CycleItem[]; summary: CycleSumm
   }, [summary]);
 
   return (
-    <section className="flex h-full flex-col rounded-[1.6rem] bg-gradient-to-b from-soft-blue via-soft-lavender to-soft-pink p-5 text-ink">
+    <section className="flex h-full flex-col rounded-2xl border border-line bg-secondary/60 p-5 text-ink">
       <div className="flex items-center justify-between">
         <h2 className="text-base font-medium">{locale === "bn" ? "আমার চক্র" : "My Cycle"}</h2>
         <Link href="/dashboard/period-tracker" className="text-sm text-plum">{t.logPeriod}</Link>
       </div>
+      <div className="mt-4"><CyclePhaseCard summary={summary} /></div>
       <div className="mt-4 flex items-center justify-between text-sm">
         <button type="button" aria-label={t.month} className="grid size-8 place-items-center rounded-full bg-white/70" onClick={() => cursor && setCursor(shiftMonth(cursor, -1))}>‹</button>
         <p>{cursor ? monthTitle(cursor, locale) : t.loading}</p>
@@ -180,11 +187,13 @@ function CycleBoard({ items, summary }: { items: CycleItem[]; summary: CycleSumm
         {cells.map((cell) => {
           const saved = recorded.has(cell.key);
           const guess = !saved && estimated.has(cell.key);
+          const phaseDay = !saved && !guess ? phaseOn(cell.key, summary?.phase, today) : null;
+          const chanceDay = chanceOn(cell.key, summary?.phase);
           return (
             <span
               key={cell.key}
-              className={`grid h-7 place-items-center rounded-full ${saved ? "bg-white font-semibold text-plum" : guess ? "ring-1 ring-white/80" : ""} ${cell.inMonth ? "" : "opacity-40"}`}
-              title={saved ? t.recorded : guess ? t.estimated : undefined}
+              className={`grid h-7 place-items-center rounded-full ${saved ? "bg-white font-semibold text-plum" : guess ? "ring-1 ring-white/80" : phaseTone(phaseDay)} ${chanceDay ? "shadow-[inset_0_-3px_0_#E8A5CA]" : ""} ${cell.inMonth ? "" : "opacity-40"}`}
+              title={saved ? t.recorded : guess ? t.estimated : chanceDay === "highest" ? t.chanceHighest : chanceDay === "higher" ? t.chanceHigher : phaseDay && phaseDay !== "menstrual" ? phaseDay : undefined}
             >
               {cell.label}
             </span>
@@ -301,6 +310,9 @@ export function DashboardHome({ view = "home" }: { view?: "home" | "insights" } 
   const [reminders, setReminders] = useState<ReminderItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [reloadKey, setReloadKey] = useState(0);
+  const [articles, setArticles] = useState<ArticleCard[]>([]);
+  const [helpline, setHelpline] = useState<ProviderCard | null>(null);
   const [range, setRange] = useState<RangeKey>("month");
   const [today, setToday] = useState("");
   const [hello, setHello] = useState<string>(copy.welcome);
@@ -343,7 +355,20 @@ export function DashboardHome({ view = "home" }: { view?: "home" | "insights" } 
     return () => {
       active = false;
     };
-  }, []);
+  }, [reloadKey]);
+
+  useEffect(() => {
+    let active = true;
+    publicEducation<{ items: ArticleCard[] }>(`/education/articles?language=${locale}&limit=4`).then((page) => {
+      if (active) setArticles(page?.items ?? []);
+    });
+    publicEducation<{ items: ProviderCard[] }>("/providers").then((page) => {
+      if (active) setHelpline(page?.items?.[0] ?? null);
+    });
+    return () => {
+      active = false;
+    };
+  }, [locale]);
 
   const inRange = (iso: string) => !today || (iso >= rangeStart(today, range) && iso <= today);
   const rangedCycles = cycles.filter((item) => inRange(item.period_start));
@@ -374,44 +399,104 @@ export function DashboardHome({ view = "home" }: { view?: "home" | "insights" } 
   const todayNotes = reminders.filter((item) => item.enabled && item.on_todays_list);
 
   const todayCheck = wellness.find((item) => item.recorded_date === today);
-  const recent = activity.slice(0, 3);
+
+  const phone = helpline?.phone?.replace(/[^\d+]/g, "") ?? "";
+  const emptyAccount = !loading && !error && cycles.length === 0 && wellness.length === 0 && symptomPoints.length === 0;
+  const dateLabel = today
+    ? new Intl.DateTimeFormat(locale === "bn" ? "bn-BD" : "en-GB", { dateStyle: "full", timeZone: "Asia/Dhaka" }).format(new Date(`${today}T12:00:00+06:00`))
+    : "";
+
+  const phase = summary?.phase;
+  const nextDate = phase?.next_period_date ?? null;
+  const ovulationDate = phase?.ovulation_date ?? null;
+  const daysLeft = today && nextDate ? daysBetween(today, nextDate) : null;
+  const ovulationLeft = today && ovulationDate ? daysBetween(today, ovulationDate) : null;
+  const cycleDay = summary?.current_cycle_day ?? null;
+  const chanceId = phase?.chance?.id ?? "unplaced";
+  const chanceLine = chanceId === "highest"
+    ? (locale === "bn" ? "লেখা তারিখ অনুযায়ী সম্ভাবনা সবচেয়ে বেশি" : "Highest chance from your logged dates")
+    : chanceId === "higher"
+      ? (locale === "bn" ? "লেখা তারিখ অনুযায়ী সম্ভাবনা একটু বেশি" : "A higher chance from your logged dates")
+      : chanceId === "lower"
+        ? (locale === "bn" ? "লেখা তারিখ অনুযায়ী সম্ভাবনা কম" : "Lower chance from your logged dates")
+        : (locale === "bn" ? "সম্ভাবনা এখনো বসানো হয়নি" : "Chance not placed from your dates yet");
+  const heroKicker = daysLeft != null
+    ? (locale === "bn" ? "আনুমানিক পরের মাসিক" : "Estimated next period")
+    : cycleDay
+      ? (locale === "bn" ? "চক্রের দিন" : "Cycle day")
+      : (locale === "bn" ? "আজ" : "Today");
+  const heroValue = daysLeft != null && daysLeft > 0
+    ? (locale === "bn" ? `${daysLeft} দিন বাকি` : `${daysLeft} ${daysLeft === 1 ? "day" : "days"} left`)
+    : daysLeft === 0
+      ? (locale === "bn" ? "আজকের কাছাকাছি" : "Around today")
+      : cycleDay
+        ? String(cycleDay)
+        : (locale === "bn" ? "শুরু করুন" : "Start here");
+  const cardArticles = articles.slice(0, 2);
 
   if (view === "home") {
     return (
-      <div className="mx-auto grid max-w-3xl gap-5">
-        <header>
-          <h1 className="text-[1.75rem] tracking-tight md:text-[2rem]">{hello}{name ? `, ${name}` : ""}</h1>
-          <p className="mt-2 max-w-xl text-sm leading-relaxed text-muted">{locale === "bn" ? "আজ একটি কাজই যথেষ্ট: আপনার চক্র দেখুন বা লিখুন।" : "One clear step for today: check or log your cycle."}</p>
-          <p className="mt-3 text-sm">
-            <Link href="/dashboard/privacy" className="font-medium text-plum underline decoration-plum/40 underline-offset-4">{t.privacyLine}</Link>
+      <div className="mx-auto grid w-full max-w-5xl gap-4 lg:grid-cols-2 lg:items-start">
+        <section className="rounded-[1.6rem] bg-panel px-5 py-6 text-panel-foreground sm:px-7">
+          <p className="text-sm text-panel-foreground/80">{chanceLine}</p>
+          <p className="mt-1 text-xs text-panel-foreground/70">{hello}{name ? `, ${name}` : ""}{dateLabel ? ` · ${dateLabel}` : ""}</p>
+          <p className="mt-6 text-sm text-panel-foreground/80">{heroKicker}</p>
+          <h1 className="mt-1 text-[clamp(2.2rem,6vw,3.4rem)] leading-none tracking-tight">{heroValue}</h1>
+          {ovulationLeft != null && ovulationLeft >= 0 && (
+            <p className="mt-3 text-sm text-panel-foreground/80">
+              {locale === "bn" ? `আনুমানিক ডিম্বস্ফুটন: ${ovulationLeft} দিন বাকি` : `Estimated ovulation: ${ovulationLeft} ${ovulationLeft === 1 ? "day" : "days"} left`}
+            </p>
+          )}
+          {daysLeft == null && (
+            <p className="mt-3 max-w-sm text-sm leading-relaxed text-panel-foreground/75">{cycleDay ? (locale === "bn" ? "পরের মাসিকের আনুমানিক তারিখের জন্য আরও কয়েকটি চক্র লাগবে।" : "A next-period estimate needs a few more logged cycles.") : t.emptyPeriod}</p>
+          )}
+          <Link href="/dashboard/period-tracker" className="mt-6 inline-flex h-11 items-center rounded-full bg-rose px-6 text-sm font-medium text-paper-ink">{t.logPeriod}</Link>
+          {loading && <p className="mt-4 text-sm text-primary-foreground/80">{t.loading}</p>}
+          {error && (
+            <div className="mt-4 grid gap-3">
+              <p className="text-sm">{error}</p>
+              <button type="button" className="h-11 w-fit rounded-full bg-panel-foreground/15 px-4 text-sm" onClick={() => { setLoading(true); setError(""); setReloadKey((value) => value + 1); }}>
+                {locale === "bn" ? "আবার চেষ্টা" : "Retry"}
+              </button>
+            </div>
+          )}
+        </section>
+        <div className="grid content-start gap-3">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-2 xl:grid-cols-3">
+            <Link href="/dashboard/period-tracker" className="grid min-h-36 content-between rounded-[1.6rem] bg-surface p-4 text-ink ring-1 ring-line">
+              <span className="text-xs font-medium tracking-wide text-muted">{locale === "bn" ? "চক্রের দিন" : "Cycle day"}</span>
+              <span className="grid size-16 place-items-center justify-self-center rounded-full bg-ivory text-3xl font-medium text-plum ring-4 ring-rose">{cycleDay ?? "—"}</span>
+            </Link>
+            {cardArticles.map((article) => (
+              <Link key={article.id} href={`/health-library/${article.slug}`} className="grid min-h-36 min-w-0 content-between rounded-[1.6rem] bg-surface p-4 text-ink ring-1 ring-line">
+                <span className="text-sm leading-snug font-medium">{article.title}</span>
+                <span className="text-xs text-muted">{article.reading_minutes} {locale === "bn" ? "মিনিট" : "min"}</span>
+              </Link>
+            ))}
+            {cardArticles.length === 0 && !loading && (
+              <Link href="/dashboard/health-library" className="grid min-h-36 content-between rounded-[1.6rem] bg-surface p-4 text-ink ring-1 ring-line">
+                <span className="text-sm font-medium">{locale === "bn" ? "স্বাস্থ্য নোট" : "Health notes"}</span>
+                <span className="text-xs text-muted">{locale === "bn" ? "লাইব্রেরি খুলুন" : "Open the library"}</span>
+              </Link>
+            )}
+          </div>
+          <section className="rounded-[1.6rem] bg-secondary p-4 text-ink sm:p-5">
+            <h2 className="text-lg font-medium">{locale === "bn" ? "আজ কেমন লাগছে?" : "How are you feeling today?"}</h2>
+            <p className="mt-1 max-w-md text-sm text-muted">{todayCheck ? `${moodText(t, todayCheck.mood)} · ${t.sleepHours} ${todayCheck.sleep_hours ?? "—"}` : t.emptyCheckIn}</p>
+            <div className="mt-4 flex flex-wrap gap-2">
+              <Link href="/dashboard/symptoms" className="inline-flex h-11 items-center rounded-full bg-plum px-4 text-sm text-primary-foreground">{t.addSymptom}</Link>
+              <Link href="/dashboard/mental-wellness" className="inline-flex h-11 items-center rounded-full border border-line bg-surface px-4 text-sm">{t.checkIn}</Link>
+            </div>
+          </section>
+          {emptyAccount && (
+            <p className="text-sm text-muted">{locale === "bn" ? "আপনার যাত্রা এখান থেকে শুরু।" : "Your journey starts here."}</p>
+          )}
+          <p className="text-xs leading-relaxed text-muted">
+            {helpline && phone ? <a href={`tel:${phone}`} className="text-plum underline">{helpline.name} · {helpline.phone}</a> : <Link href="/dashboard/doctors" className="text-plum underline">{t.findCare}</Link>}
+            {" · "}
+            <Link href="/dashboard/privacy" className="text-plum underline">{t.privacyLine}</Link>
           </p>
-        </header>
-        {loading && <LoadingNote text={t.loading} />}
-        <SaveError message={error} />
-        <CycleBoard items={cycles} summary={summary} />
-        <section className="rounded-[1.4rem] bg-card p-5 shadow-[0_18px_40px_-32px_rgba(36,27,53,0.35)] ring-1 ring-line">
-          <h2 className="text-base font-medium">{t.checkIn}</h2>
-          {todayCheck ? (
-            <p className="mt-3 text-sm leading-relaxed">{moodText(t, todayCheck.mood)} · {t.sleepHours} {todayCheck.sleep_hours ?? "—"}</p>
-          ) : (
-            <p className="mt-3 text-sm leading-relaxed text-muted">{t.emptyCheckIn}</p>
-          )}
-          <Link href="/dashboard/mental-wellness" className="mt-4 inline-flex h-11 items-center rounded-full bg-plum px-5 text-sm text-white">{t.checkIn}</Link>
-        </section>
-        <div className="grid gap-3 sm:grid-cols-2">
-          <Link href="/dashboard/ai-assistant" className="flex min-h-11 items-center rounded-[1.4rem] bg-soft-pink/35 px-4 py-4 text-sm font-medium ring-1 ring-white/80">{t.navAssistant}</Link>
-          <Link href="/dashboard/doctors" className="flex min-h-11 items-center rounded-[1.4rem] bg-soft-blue/50 px-4 py-4 text-sm font-medium ring-1 ring-white/80">{t.findCare}</Link>
         </div>
-        <section className="rounded-[1.4rem] bg-card p-5 ring-1 ring-line">
-          <h2 className="text-base font-medium">{t.history}</h2>
-          {recent.length === 0 && todayNotes.length === 0 ? <div className="mt-4"><EmptyNote text={t.empty} /></div> : (
-            <ul className="mt-4 grid gap-2 text-sm">
-              {todayNotes.slice(0, 2).map((item) => <li key={item.id} className="rounded-2xl bg-ivory px-3 py-3">{item.title}</li>)}
-              {recent.map((item) => <li key={item.id} className="flex justify-between gap-3 rounded-2xl bg-ivory px-3 py-3"><span>{item.label}</span><span className="text-muted">{shortDate(item.date, locale)}</span></li>)}
-            </ul>
-          )}
-          <Link href="/dashboard/health-reports" className="mt-4 inline-flex h-11 items-center text-sm font-medium text-plum">{t.seeCharts}</Link>
-        </section>
       </div>
     );
   }
@@ -473,7 +558,7 @@ export function DashboardHome({ view = "home" }: { view?: "home" | "insights" } 
           ["/dashboard/ai-assistant", locale === "bn" ? "জিজ্ঞাসা" : "Ask AI", false],
           ["/dashboard/doctors", locale === "bn" ? "সেবা খুঁজুন" : "Find care", false],
         ] as const).map(([href, label, soon]) => (
-          <Link key={href} href={href} className="rounded-[1.4rem] bg-card px-4 py-4 text-sm shadow-[0_18px_40px_-32px_rgba(139,49,153,0.45)] ring-1 ring-white/80 hover:bg-ivory">
+          <Link key={href} href={href} className="rounded-[1.4rem] bg-surface px-4 py-4 text-sm ring-1 ring-line hover:bg-ivory">
             <span className="block font-medium">{label}</span>
             {soon && <span className="mt-1 block text-xs text-muted">{locale === "bn" ? "শীঘ্রই আসছে" : "Coming soon"}</span>}
           </Link>

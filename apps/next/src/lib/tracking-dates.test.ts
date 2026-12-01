@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { addDays, eachDate, monthCells, periodDays } from "./tracking-dates.ts";
+import { addDays, chanceOn, eachDate, monthCells, periodDays, phaseOn, type CyclePhase } from "./tracking-dates.ts";
 import { trackingCopy } from "./tracking-copy.ts";
 
 test("calendar dates stay on local calendar days", () => {
@@ -18,6 +18,42 @@ test("November 2026 starts on Sunday", () => {
   assert.equal(cells[0].inMonth, true);
   assert.equal(cells[30].key, "2026-12-01");
   assert.equal(cells[30].inMonth, false);
+});
+
+test("phase days follow the logged bleed and the estimated ovulation day", () => {
+  const phase: CyclePhase = {
+    id: "follicular",
+    estimated: true,
+    cycle_start: "2026-03-26",
+    bleed_end: "2026-03-29",
+    ovulation_date: "2026-04-09",
+    next_period_date: "2026-04-23",
+  };
+  assert.equal(phaseOn("2026-03-26", phase), "menstrual");
+  assert.equal(phaseOn("2026-04-02", phase), "follicular");
+  assert.equal(phaseOn("2026-04-09", phase), "ovulation");
+  assert.equal(phaseOn("2026-04-10", phase), "luteal");
+  assert.equal(phaseOn("2026-04-23", phase), null);
+  const early: CyclePhase = { ...phase, id: "follicular", estimated: false, cycle_start: "2026-11-24", bleed_end: "2026-11-26", ovulation_date: null, next_period_date: null };
+  assert.equal(phaseOn("2026-11-30", early, "2026-11-30"), "follicular");
+  assert.equal(phaseOn("2026-12-01", early, "2026-11-30"), null);
+});
+
+test("higher pregnancy chance covers the five days before the estimated ovulation day", () => {
+  const phase: CyclePhase = {
+    id: "ovulation",
+    estimated: true,
+    cycle_start: "2026-03-26",
+    bleed_end: "2026-03-29",
+    ovulation_date: "2026-04-09",
+    next_period_date: "2026-04-23",
+    chance: { id: "highest", window_start: "2026-04-04", window_end: "2026-04-09" },
+  };
+  assert.equal(chanceOn("2026-04-03", phase), null);
+  assert.equal(chanceOn("2026-04-04", phase), "higher");
+  assert.equal(chanceOn("2026-04-09", phase), "highest");
+  assert.equal(chanceOn("2026-04-10", phase), null);
+  assert.equal(chanceOn("2026-04-23", phase), null);
 });
 
 test("Bangla copy covers every English tracking label", () => {

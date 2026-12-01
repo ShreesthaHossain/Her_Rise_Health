@@ -62,7 +62,7 @@ export default function SettingsPage() {
       {error && <Status tone="error" title="Settings unavailable">{error}</Status>}
       {saved && <Status tone="success" title={saved}>Theme and interests stay on your account.</Status>}
       {!loading && (
-        <div className="grid gap-4 rounded-[1.6rem] bg-surface p-6 shadow-[0_18px_40px_-32px_rgba(76,29,149,0.7)] ring-1 ring-white/80">
+        <div className="grid gap-4 rounded-[1.6rem] bg-surface p-6 ring-1 ring-line">
           <label className="grid gap-1.5 text-sm">
             Theme
             <select className="h-12 rounded-2xl border border-line bg-ivory px-3" value={theme} onChange={(event) => setThemeValue(event.target.value as "light" | "dark")}>

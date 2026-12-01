@@ -1,12 +1,99 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { useLocale } from "@/components/providers";
 import { accountFetch } from "@/lib/api/account";
-import { dhakaToday, eachDate, monthCells, periodDays, readOpenPeriod, rememberOpenPeriod, trackingDownload, type CycleItem, type CycleSummary } from "@/lib/tracking";
+import { chanceOn, dhakaToday, eachDate, monthCells, periodDays, phaseOn, phaseTone, readOpenPeriod, rememberOpenPeriod, trackingDownload, type ChanceId, type CycleItem, type CyclePhase, type CycleSummary, type PhaseId } from "@/lib/tracking";
 import { EmptyNote, LoadingNote, MetricStrip, Notice, PageHeading, Panel, SaveError, fieldClass, useTrackingCopy } from "./ui";
 
 type Page = { items: CycleItem[]; total: number };
+
+const phaseOrder = ["menstrual", "follicular", "ovulation", "luteal"] as const;
+
+function phaseLabel(id: PhaseId, t: ReturnType<typeof useTrackingCopy>) {
+  if (id === "menstrual") return t.phaseMenstrual;
+  if (id === "follicular") return t.phaseFollicular;
+  if (id === "ovulation") return t.phaseOvulation;
+  if (id === "luteal") return t.phaseLuteal;
+  if (id === "due") return t.phaseDue;
+  return t.phaseUnlogged;
+}
+
+const chanceOrder = ["lower", "higher", "highest"] as const;
+
+function chanceLabel(id: ChanceId, t: ReturnType<typeof useTrackingCopy>) {
+  if (id === "lower") return t.chanceLower;
+  if (id === "higher") return t.chanceHigher;
+  if (id === "highest") return t.chanceHighest;
+  return t.chanceUnplaced;
+}
+
+function chanceNote(phase: CyclePhase | null | undefined, t: ReturnType<typeof useTrackingCopy>) {
+  const chance = phase?.chance?.id ?? "unplaced";
+  if (!phase || phase.id === "unlogged") return t.chanceUnloggedNote;
+  if (chance === "highest") return t.chanceHighestNote;
+  if (chance === "higher") return t.chanceHigherNote;
+  if (chance === "lower" && phase.id === "menstrual" && !phase.ovulation_date) return t.chanceMenstrualNote;
+  if (chance === "lower") return t.chanceLowerNote;
+  if (phase.id === "due") return t.chanceDueNote;
+  return t.chanceEarlyNote;
+}
+
+function phaseNote(phase: CyclePhase | null | undefined, t: ReturnType<typeof useTrackingCopy>) {
+  if (!phase || phase.id === "unlogged") return t.phaseUnloggedNote;
+  if (phase.id === "menstrual") return t.phaseMenstrualNote;
+  if (phase.id === "due") return t.phaseDueNote;
+  if (phase.id === "ovulation") return t.phaseOvulationNote;
+  if (phase.id === "luteal") return t.phaseLutealNote;
+  return phase.ovulation_date ? t.phaseFollicularNote : t.phaseEarlyNote;
+}
+
+export function CyclePhaseCard({ summary, detailed = false }: { summary: CycleSummary | null; detailed?: boolean }) {
+  const t = useTrackingCopy();
+  if (!summary) return null;
+  const phase = summary.phase;
+  const id = phase?.id ?? "unlogged";
+  const chanceId = phase?.chance?.id ?? "unplaced";
+  const about = {
+    menstrual: t.phaseMenstrualAbout,
+    follicular: t.phaseFollicularAbout,
+    ovulation: t.phaseOvulationAbout,
+    luteal: t.phaseLutealAbout,
+  };
+  return (
+    <div className="rounded-2xl bg-white/75 p-4 text-ink">
+      <p className="text-xs text-muted">{t.phaseToday}</p>
+      <p className="mt-1 text-xl tracking-tight">{phaseLabel(id, t)}</p>
+      <p className="mt-1 text-sm leading-relaxed text-muted">{phaseNote(phase, t)}</p>
+      <div className="mt-3 rounded-2xl bg-white/80 px-3 py-2">
+        <p className="text-xs text-muted">{t.chanceToday}</p>
+        <p className="mt-1 text-base">{chanceLabel(chanceId, t)}</p>
+        <p className="mt-1 text-xs leading-relaxed text-muted">{chanceNote(phase, t)}</p>
+        <div className="mt-2 grid grid-cols-3 gap-1 text-center text-[11px]">
+          {chanceOrder.map((item) => (
+            <span key={item} className={`rounded-full px-1 py-1 ${chanceId === item ? "bg-plum text-white" : "bg-white text-muted"}`}>{chanceLabel(item, t)}</span>
+          ))}
+        </div>
+      </div>
+      <div className="mt-3 grid grid-cols-4 gap-1 text-center text-[11px]">
+        {phaseOrder.map((item) => (
+          <span key={item} className={`rounded-full px-1 py-1 ${id === item ? "bg-plum text-white" : "bg-white/70 text-muted"}`}>{phaseLabel(item, t)}</span>
+        ))}
+      </div>
+      {detailed && (
+        <div className="mt-4 grid gap-2">
+          <p className="text-xs font-medium">{t.phaseLearn}</p>
+          {phaseOrder.map((item) => (
+            <p key={item} className="text-xs leading-relaxed text-muted"><span className="text-ink">{phaseLabel(item, t)}. </span>{about[item]}</p>
+          ))}
+          <p className="text-xs leading-relaxed text-muted">{t.phaseEstimate}</p>
+          <p className="text-xs leading-relaxed text-muted">{t.chanceAbout}</p>
+        </div>
+      )}
+    </div>
+  );
+}
 
 export function CyclePredictionNotice({ summary }: { summary: CycleSummary | null }) {
   const t = useTrackingCopy();
@@ -204,6 +291,8 @@ export function CycleCalendar({
           const isEnd = Boolean(draftEnd) && cell.key === draftEnd;
           const isRecorded = recorded.has(cell.key);
           const isEstimated = estimated.has(cell.key);
+          const phaseDay = !inDraft && !isRecorded && !isEstimated ? phaseOn(cell.key, summary?.phase, today) : null;
+          const chanceDay = chanceOn(cell.key, summary?.phase);
           const rowStart = index % 7 === 0;
           const rowEnd = index % 7 === 6;
           const closeKey = draftEnd || today;
@@ -215,9 +304,9 @@ export function CycleCalendar({
               <button
                 type="button"
                 onClick={() => onDay(cell.key)}
-                className={`mx-auto grid size-11 place-items-center rounded-full text-sm transition active:scale-90 ${isStart || isEnd ? "bg-plum font-semibold text-white shadow-sm" : isRecorded ? "bg-white font-semibold text-plum" : isEstimated ? "bg-white/50" : "bg-white/30"} ${cell.key === today && !isStart && !isEnd ? "ring-2 ring-plum" : ""}`}
+                className={`mx-auto grid size-11 place-items-center rounded-full text-sm transition active:scale-90 ${isStart || isEnd ? "bg-plum font-semibold text-white shadow-sm" : isRecorded ? "bg-white font-semibold text-plum" : isEstimated ? "bg-white/50" : phaseTone(phaseDay) || "bg-white/30"} ${chanceDay ? "shadow-[inset_0_-3px_0_#E8A5CA]" : ""} ${cell.key === today && !isStart && !isEnd ? "ring-2 ring-plum" : ""}`}
                 aria-pressed={inDraft || isRecorded}
-                aria-label={isStart ? `${cell.key} ${t.start}` : isEnd ? `${cell.key} ${t.end}` : cell.key}
+                aria-label={`${isStart ? `${cell.key} ${t.start}` : isEnd ? `${cell.key} ${t.end}` : phaseDay && phaseDay !== "menstrual" ? `${cell.key} ${phaseLabel(phaseDay, t)}` : cell.key}${chanceDay === "highest" ? ` ${t.chanceHighest}` : chanceDay === "higher" ? ` ${t.chanceHigher}` : ""}`}
               >
                 {cell.label}
               </button>
@@ -229,6 +318,19 @@ export function CycleCalendar({
         <span className="inline-flex items-center gap-2"><i className="size-3 rounded-full bg-plum" />{t.marked}</span>
         <span className="inline-flex items-center gap-2"><i className="size-3 rounded-full bg-white ring-1 ring-plum" />{t.recorded}</span>
         <span className="inline-flex items-center gap-2"><i className="size-3 rounded-full bg-white/70" />{t.estimated}</span>
+        {summary?.phase?.id === "follicular" && !summary.phase.ovulation_date && (
+          <span className="inline-flex items-center gap-2"><i className="size-3 rounded-full bg-[#d7eee8]" />{t.phaseFollicular}</span>
+        )}
+        {summary?.phase?.chance?.window_start && (
+          <span className="inline-flex items-center gap-2"><i className="h-3 w-3 border-b-2 border-[#E8A5CA]" />{t.chanceHigher}</span>
+        )}
+        {summary?.phase?.ovulation_date && (
+          <>
+            <span className="inline-flex items-center gap-2"><i className="size-3 rounded-full bg-[#d7eee8]" />{t.phaseFollicular}</span>
+            <span className="inline-flex items-center gap-2"><i className="size-3 rounded-full bg-[#f3e4f6] ring-1 ring-plum" />{t.phaseOvulation}</span>
+            <span className="inline-flex items-center gap-2"><i className="size-3 rounded-full bg-[#f8d5e8]" />{t.phaseLuteal}</span>
+          </>
+        )}
       </div>
       <div className="sticky bottom-24 z-20 mt-4 flex flex-wrap items-center gap-2 rounded-2xl bg-card/95 py-2 lg:static">
         <button type="button" className="h-11 flex-1 rounded-full bg-plum px-5 text-sm text-white disabled:opacity-50" disabled={!draftStart || saving} onClick={onSave}>
@@ -265,6 +367,7 @@ export function CycleHistoryList({ items, onEdit, onDelete }: { items: CycleItem
 
 export function PeriodTracker() {
   const t = useTrackingCopy();
+  const { locale } = useLocale();
   const [items, setItems] = useState<CycleItem[]>([]);
   const [summary, setSummary] = useState<CycleSummary | null>(null);
   const [loading, setLoading] = useState(true);
@@ -421,6 +524,10 @@ export function PeriodTracker() {
   return (
     <div className="grid gap-4 pb-8">
       <PageHeading title={t.periodTitle} lede={t.periodLede} />
+      <Link href={`/health-library/${locale === "bn" ? "bn-irregular" : "en-irregular"}`} className="text-sm text-plum">
+        {locale === "bn" ? "অনিয়মিত মাসিক সম্পর্কে পড়ুন" : "Learn about irregular periods"}
+      </Link>
+      <CyclePhaseCard summary={summary} detailed />
       {loading && <LoadingNote text={t.loading} />}
       <SaveError message={error} />
       <CyclePredictionNotice summary={summary} />

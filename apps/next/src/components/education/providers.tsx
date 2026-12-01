@@ -28,6 +28,13 @@ export function ProviderDirectory({ detailBase }: { detailBase: string }) {
         view: "বিস্তারিত",
         verified: "যাচাই করা",
         phone: "ফোন নেই",
+        qualification: "ডিগ্রি",
+        location: "চেম্বার",
+        appointmentNumber: "নম্বর",
+        appointment: "দিন",
+        notListed: "নেই",
+        noChamber: "আলাদা চেম্বারের ঠিকানা নেই। উপরের ঠিকানাটি প্রকাশিত সেবার জায়গা।",
+        callToAsk: "এই নম্বরে যোগাযোগ করুন। আলাদা অ্যাপয়েন্টমেন্ট ডেস্ক প্রকাশিত নয়।",
       }
     : {
         title: "Find healthcare",
@@ -40,6 +47,13 @@ export function ProviderDirectory({ detailBase }: { detailBase: string }) {
         view: "View details",
         verified: "Verified",
         phone: "No phone listed",
+        qualification: "Degree",
+        location: "Chamber",
+        appointmentNumber: "Number",
+        appointment: "Days",
+        notListed: "Not listed",
+        noChamber: "No private chamber is listed. The address above is the published service location.",
+        callToAsk: "Call this published number. A separate appointment desk is not listed.",
       };
 
   useEffect(() => {
@@ -64,6 +78,9 @@ export function ProviderDirectory({ detailBase }: { detailBase: string }) {
       <div>
         <h1 className="font-heading text-3xl">{copy.title}</h1>
         <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted">{copy.lede}</p>
+        <Link href={`/health-library/${locale === "bn" ? "bn-care" : "en-care"}`} className="mt-3 inline-block text-sm text-plum">
+          {locale === "bn" ? "স্বাস্থ্যসেবা সফরের আগে পড়ুন" : "Prepare for a healthcare visit"}
+        </Link>
       </div>
       <div className="flex flex-wrap gap-2">
         <select value={division} onChange={(event) => setDivision(event.target.value)} className="h-11 rounded-full border border-line bg-card px-3 text-sm" aria-label={copy.allDivisions}>
@@ -94,15 +111,19 @@ export function ProviderDirectory({ detailBase }: { detailBase: string }) {
       ) : (
         <div className="grid gap-4 md:grid-cols-2">
           {items.map((provider) => (
-            <article key={provider.id} className="rounded-[1.6rem] bg-card p-5 ring-1 ring-white/80">
-              <p className="text-xs text-plum">{copy.verified}{provider.verified_at ? ` · ${provider.verified_at.slice(0, 10)}` : ""}</p>
-              <h2 className="mt-2 text-xl">{provider.name}</h2>
-              <p className="mt-1 text-sm text-muted">{[provider.profession, provider.specialty, provider.facility_name].filter(Boolean).join(" · ")}</p>
-              <p className="mt-2 text-sm">{[provider.area, provider.district, provider.division].filter(Boolean).join(", ")}</p>
-              <p className="mt-1 text-sm text-muted">{provider.phone || copy.phone}</p>
-              <Link href={`${detailBase}/${provider.id}`} className="mt-4 inline-flex rounded-full bg-plum px-4 py-2 text-sm text-white">
-                {copy.view}
-              </Link>
+            <article key={provider.id} className="rounded-[1.6rem] bg-card p-4 ring-1 ring-line">
+              <h2 className="text-lg">
+                <Link href={`${detailBase}/${provider.id}`} className="hover:text-plum">{provider.name}</Link>
+              </h2>
+              <dl className="mt-2 grid gap-1 text-sm">
+                <div className="flex gap-2"><dt className="text-muted">{copy.qualification}</dt><dd>{provider.profession || copy.notListed}</dd></div>
+                <div className="flex gap-2"><dt className="text-muted">{copy.location}</dt><dd>{provider.address || provider.facility_name || copy.notListed}</dd></div>
+                <div className="flex gap-2">
+                  <dt className="text-muted">{copy.appointmentNumber}</dt>
+                  <dd>{provider.phone ? <a className="text-plum underline" href={`tel:${provider.phone.replace(/[^\d+]/g, "")}`}>{provider.phone}</a> : copy.notListed}</dd>
+                </div>
+                <div className="flex gap-2"><dt className="text-muted">{copy.appointment}</dt><dd>{copy.notListed}</dd></div>
+              </dl>
             </article>
           ))}
         </div>
@@ -131,16 +152,30 @@ export function ProviderDetail({ id }: { id: string }) {
     <article className="rounded-[1.6rem] bg-card p-6 ring-1 ring-white/80">
       <p className="text-xs text-plum">{provider.verification_status}{provider.verified_at ? ` · ${provider.verified_at.slice(0, 10)}` : ""}</p>
       <h1 className="mt-2 font-heading text-3xl">{provider.name}</h1>
-      <p className="mt-2 text-sm text-muted">{[provider.profession, provider.specialty, provider.facility_name].filter(Boolean).join(" · ")}</p>
-      <dl className="mt-4 grid gap-2 text-sm">
-        <div><dt className="text-muted">Address</dt><dd>{provider.address || "—"}</dd></div>
-        <div><dt className="text-muted">Area</dt><dd>{[provider.area, provider.district, provider.division].filter(Boolean).join(", ") || "—"}</dd></div>
-        <div><dt className="text-muted">Phone</dt><dd>{provider.phone || (locale === "bn" ? "ফোন নেই" : "No phone listed")}</dd></div>
-        <div><dt className="text-muted">{locale === "bn" ? "যাচাইয়ের ভিত্তি" : "Verification note"}</dt><dd>{provider.verification_source || "—"}</dd></div>
+      <dl className="mt-4 grid gap-3 text-sm">
+        <div>
+          <dt className="text-xs text-muted">{locale === "bn" ? "যোগ্যতা" : "Qualification"}</dt>
+          <dd>{provider.profession || (locale === "bn" ? "উৎসের পাতায় নেই" : "Not on the source page")}{provider.specialty ? ` · ${provider.specialty}` : ""}</dd>
+        </div>
+        <div>
+          <dt className="text-xs text-muted">{locale === "bn" ? "ঠিকানা" : "Location"}</dt>
+          <dd>{provider.address || "—"}</dd>
+          <dd className="text-muted">{[provider.facility_name, provider.area, provider.district].filter(Boolean).join(", ")}</dd>
+          <dd className="text-xs text-muted">{locale === "bn" ? "আলাদা চেম্বারের ঠিকানা নেই। উপরের ঠিকানাটি প্রকাশিত সেবার জায়গা।" : "No private chamber is listed. The address above is the published service location."}</dd>
+        </div>
+        <div>
+          <dt className="text-xs text-muted">{locale === "bn" ? "যোগাযোগের নম্বর" : "Contact number"}</dt>
+          <dd>{provider.phone ? <a className="text-plum underline" href={`tel:${provider.phone.replace(/[^\d+]/g, "")}`}>{provider.phone}</a> : (locale === "bn" ? "ফোন নেই" : "No phone listed")}</dd>
+        </div>
+        <div>
+          <dt className="text-xs text-muted">{locale === "bn" ? "অ্যাপয়েন্টমেন্ট" : "Appointment"}</dt>
+          <dd className="text-muted">{locale === "bn" ? "এই নম্বরে যোগাযোগ করুন। আলাদা অ্যাপয়েন্টমেন্ট ডেস্ক প্রকাশিত নয়।" : "Call this published number. A separate appointment desk is not listed."}</dd>
+        </div>
+        <div><dt className="text-xs text-muted">{locale === "bn" ? "যাচাইয়ের ভিত্তি" : "Verification note"}</dt><dd>{provider.verification_source || "—"}</dd></div>
       </dl>
       {provider.booking_url && (
         <a className="mt-4 inline-flex text-sm text-plum underline" href={provider.booking_url}>
-          {locale === "bn" ? "বুকিং লিংক" : "Booking link"}
+          {locale === "bn" ? "উৎসের পাতা" : "Source page"}
         </a>
       )}
       <p className="mt-4 text-xs text-muted">

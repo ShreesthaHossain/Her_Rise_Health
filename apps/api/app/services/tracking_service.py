@@ -141,8 +141,8 @@ def cycle_summary(db: Session, user_id: str, today: date | None = None) -> dict:
     rows = db.scalars(select(CycleLog).where(CycleLog.user_id == user_id)).all()
     summary = summarize_cycles([(row.period_start, row.period_end) for row in rows], today or dhaka_today())
     summary["disclaimer"] = (
-        "Counts use only periods saved on this account. Estimates are not a diagnosis, "
-        "a fertility reading, or contraception advice."
+        "Counts use only periods saved on this account. The pregnancy chance is an educational band from those dates. "
+        "It is not a diagnosis, a pregnancy test, a fertility test, or contraception advice."
     )
     return summary
 
