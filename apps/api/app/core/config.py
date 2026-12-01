@@ -16,6 +16,18 @@ class Settings(BaseSettings):
     supabase_jwt_audience: str = "authenticated"
     supabase_service_role_key: str = ""
     account_database_url: str = ""
+    chat_encryption_key: str = ""
+    llm_api_base: str = ""
+    llm_api_key: str = ""
+    llm_model: str = ""
+    embedding_api_base: str = ""
+    embedding_api_key: str = ""
+    embedding_model: str = ""
+    embedding_dimensions: int = 0
+    embedding_min_cosine: float | None = None
+    retrieval_count: int = 4
+    ai_rate_limit: int = 20
+    ai_rate_window_seconds: int = 600
 
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 

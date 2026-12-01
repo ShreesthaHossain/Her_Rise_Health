@@ -131,7 +131,7 @@ export default function PrivacyPage() {
       {error && <Status tone="error" title="Privacy action failed">{error}</Status>}
       {notice && <Status tone="success" title="Saved">{notice}</Status>}
       {!loading && (
-        <div className="rounded-3xl border border-line bg-surface p-6">
+        <div className="rounded-[1.6rem] bg-surface p-6 ring-1 ring-line">
           <h3 className="text-lg">Consent history</h3>
           <p className="mt-2 text-sm text-muted">Policy version {POLICY_VERSION}. Required terms are separate from optional processing.</p>
           <ul className="mt-4 grid gap-2 text-sm">
@@ -147,14 +147,14 @@ export default function PrivacyPage() {
           </button>
         </div>
       )}
-      <div className="rounded-3xl border border-line bg-surface p-6">
+      <div className="rounded-[1.6rem] bg-surface p-6 ring-1 ring-line">
         <h3 className="text-lg">Export</h3>
         <p className="mt-2 text-sm leading-relaxed text-muted">This download includes the profile, preferences, consent history, and deletion request. It does not include cycle logs or symptom notes.</p>
         <button type="button" className="mt-4 inline-flex h-11 items-center rounded-full bg-plum px-4 text-sm text-primary-foreground" onClick={() => void downloadExport()}>
           Download account JSON
         </button>
       </div>
-      <form onSubmit={(event) => void requestDeletion(event)} className="grid gap-3 rounded-3xl border border-[#ead4d8] bg-surface p-6">
+      <form onSubmit={(event) => void requestDeletion(event)} className="grid gap-3 rounded-[1.6rem] bg-[#f8eef1] p-6 ring-1 ring-[#ead4d8]">
         <h3 className="text-lg">Request account deletion</h3>
         <p className="text-sm leading-relaxed text-muted">
           Status: {deletion?.request_status ?? "none"}. A request does not delete the account. An operator with the server-side service role has to complete it.

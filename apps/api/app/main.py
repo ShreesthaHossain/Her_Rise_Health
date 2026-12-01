@@ -1,10 +1,24 @@
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
+from sqlalchemy.exc import OperationalError
 
+from app.account_db import probe_account_database
 from app.core.config import settings
-from app.routers import account, admin, consents, preferences, users
+from app.db import init_db
+from app.routers import account, admin, articles, auth, chat, consents, education, facilities, preferences, tracker, tracking, users
 
-app = FastAPI(title="HerRise Health API")
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    init_db()
+    probe_account_database()
+    yield
+
+
+app = FastAPI(title="HerRise Health API", lifespan=lifespan)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.cors_origin_list,
@@ -14,12 +28,32 @@ app.add_middleware(
 )
 
 api = FastAPI()
+api.include_router(auth.router)
+api.include_router(articles.router)
+api.include_router(tracking.router)
+api.include_router(tracker.router)
+api.include_router(facilities.router)
+api.include_router(chat.router)
 api.include_router(users.router)
 api.include_router(preferences.router)
 api.include_router(consents.router)
 api.include_router(account.router)
 api.include_router(admin.router)
+api.include_router(education.router)
 app.mount("/api/v1", api)
+
+
+@api.exception_handler(OperationalError)
+async def account_database_down(_request, _exc):
+    return JSONResponse(
+        status_code=503,
+        content={
+            "detail": {
+                "error": "database_unavailable",
+                "message": "The account database did not respond.",
+            }
+        },
+    )
 
 
 @app.get("/health")

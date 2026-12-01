@@ -13,7 +13,7 @@ Interest = Literal[
     "mental_wellness",
     "reproductive_education",
 ]
-ConsentType = Literal["terms", "medical_disclaimer", "optional_processing", "age_eligibility"]
+ConsentType = Literal["terms", "medical_disclaimer", "optional_processing", "age_eligibility", "ai_education"]
 ConsentStatus = Literal["granted", "withdrawn"]
 
 
@@ -34,6 +34,7 @@ class ProfileOut(BaseModel):
     timezone: str
     onboarding_completed: bool
     role: Literal["member", "admin"]
+    roles: list[str] = Field(default_factory=list)
 
 
 class PreferencePatch(BaseModel):

@@ -26,8 +26,12 @@ async function AdminGate({ children }: { children: React.ReactNode }) {
         cache: "no-store",
       });
       if (response.ok) {
-        const profile = (await response.json()) as { role?: string };
+        const profile = (await response.json()) as { role?: string; roles?: string[] };
         role = profile.role ?? "";
+        const roles = profile.roles ?? [];
+        if (role === "admin" || roles.some((item) => ["content_editor", "medical_reviewer", "researcher"].includes(item))) {
+          return <div className="mx-auto grid max-w-3xl gap-6 px-5 py-12">{children}</div>;
+        }
       }
     } catch {
       role = "";

@@ -1,42 +1,93 @@
 @import "tailwindcss";
 
 :root {
-  --ivory: #f9f5f1;
-  --plum: #4c1d95;
-  --violet: #9f78d2;
-  --rose: #eca5c9;
-  --mint: #d7eee8;
-  --ink: #241b35;
-  --muted: #5c516e;
-  --line: #e9e0ef;
-  --surface: #ffffff;
-  --background: var(--ivory);
-  --foreground: var(--ink);
+  --background: #f6e9f4;
+  --foreground: #241d2b;
   --card: #ffffff;
-  --primary: var(--plum);
-  --primary-foreground: #f9f5f1;
-  --ring: var(--violet);
+  --card-foreground: #241d2b;
+  --primary: #43263f;
+  --primary-foreground: #ffffff;
+  --secondary: #f4eee9;
+  --secondary-foreground: #43263f;
+  --muted-foreground: #706674;
+  --accent: #ebc4d2;
+  --accent-foreground: #43263f;
+  --border: #e8dfe8;
+  --input: #e8dfe8;
+  --ring: #43263f;
+  --lilac: #c8b3dc;
+  --sage: #d6e6d8;
+  --soft-blue: #f4eee9;
+  --soft-pink: #ebc4d2;
+  --soft-lavender: #f3edf6;
+  --ivory: #faf6f2;
+  --paper: #faf6f2;
+  --paper-ink: #43263f;
+  --panel: #43263f;
+  --panel-foreground: #ffffff;
+  --plum: var(--primary);
+  --violet: var(--lilac);
+  --rose: var(--soft-pink);
+  --mint: var(--sage);
+  --ink: var(--foreground);
+  --muted: var(--muted-foreground);
+  --line: var(--border);
+  --surface: var(--card);
+  --doodle-sun: #f6c56e;
+  --doodle-calendar: #f7e4ee;
+  --doodle-mark: #e7a0b8;
+  --doodle-note: #fff8ef;
+  --doodle-fold: #f8e7c8;
+  --doodle-skin: #f6d7c4;
+  --doodle-dress: #f7b7d2;
+  --doodle-sage: #e7f3ea;
+  --doodle-petal: #f48cb8;
+  --doodle-petal-deep: #e7a0b8;
+  --doodle-leaf: #7dceaa;
+  --doodle-leaf-soft: #b7e3c8;
 }
 
 .dark {
-  --ivory: #1a1424;
-  --plum: #c4b5fd;
-  --violet: #a78bfa;
-  --rose: #f0abcf;
-  --mint: #1f3a34;
-  --ink: #f6f1ea;
-  --muted: #c4b8d4;
-  --line: #3a2d4d;
-  --surface: #241b35;
-  --background: #140f1c;
-  --foreground: #f6f1ea;
-  --card: #241b35;
-  --primary: #c4b5fd;
-  --primary-foreground: #1a1424;
+  --background: #160f1c;
+  --foreground: #f8f2f5;
+  --card: #2c2232;
+  --card-foreground: #f8f2f5;
+  --primary: #f0c6d6;
+  --primary-foreground: #2a1522;
+  --secondary: #3a2c3c;
+  --secondary-foreground: #f8f2f5;
+  --muted-foreground: #d8cbd3;
+  --accent: #d7c6f0;
+  --accent-foreground: #24182c;
+  --border: #5c4856;
+  --input: #3a2c3c;
+  --ring: #f0c6d6;
+  --lilac: #d7c6f0;
+  --sage: #b7e0c6;
+  --soft-blue: #3a2c3c;
+  --soft-pink: #f0c6d6;
+  --soft-lavender: #3d334c;
+  --ivory: #3a2c3a;
+  --paper: #faf6f2;
+  --paper-ink: #43263f;
+  --panel: #4e3148;
+  --panel-foreground: #faf6f2;
+  --plum: var(--primary);
+  --violet: var(--lilac);
+  --rose: var(--soft-pink);
+  --mint: var(--sage);
+  --ink: var(--foreground);
+  --muted: var(--muted-foreground);
+  --line: var(--border);
+  --surface: var(--card);
 }
 
 @theme inline {
   --color-ivory: var(--ivory);
+  --color-paper: var(--paper);
+  --color-paper-ink: var(--paper-ink);
+  --color-panel: var(--panel);
+  --color-panel-foreground: var(--panel-foreground);
   --color-plum: var(--plum);
   --color-violet: var(--violet);
   --color-rose: var(--rose);
@@ -48,11 +99,19 @@
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
+  --color-soft-blue: var(--soft-blue);
+  --color-soft-pink: var(--soft-pink);
+  --color-soft-lavender: var(--soft-lavender);
+  --color-secondary: var(--secondary);
+  --color-sage: var(--sage);
+  --color-lilac: var(--lilac);
   --font-sans: var(--font-body);
-  --font-heading: var(--font-display);
+  --font-heading: var(--font-body);
   --font-bangla: var(--font-bn);
+  --font-serif: var(--font-editorial);
 }
 
 * {
@@ -76,12 +135,18 @@ html {
 }
 
 body {
-  background:
-    radial-gradient(880px 420px at 100% -8%, color-mix(in srgb, var(--rose) 28%, transparent), transparent 62%),
-    radial-gradient(640px 380px at -8% 8%, color-mix(in srgb, var(--mint) 70%, transparent), transparent 58%),
-    var(--background);
+  background-color: var(--background);
+  background-image:
+    radial-gradient(28rem 22rem at 8% 0%, #f48cb8 0%, transparent 62%),
+    radial-gradient(26rem 20rem at 92% 6%, #b79af0 0%, transparent 60%),
+    radial-gradient(24rem 18rem at 84% 92%, #7dceaa 0%, transparent 62%),
+    radial-gradient(22rem 16rem at 6% 88%, #f6c56e 0%, transparent 60%),
+    linear-gradient(160deg, #fff5fb 0%, #f3e4fb 46%, #e7f6ee 100%);
+  background-attachment: fixed;
   color: var(--foreground);
   font-family: var(--font-body), var(--font-bn), sans-serif;
+  font-size: 1rem;
+  line-height: 1.6;
 }
 
 ::selection {
@@ -93,8 +158,28 @@ body {
   outline-offset: 3px;
 }
 
+@keyframes calendar-next {
+  from { opacity: 0.82; transform: translateX(22px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes calendar-prev {
+  from { opacity: 0.82; transform: translateX(-22px); }
+  to { opacity: 1; transform: none; }
+}
+
+.calendar-next { animation: calendar-next 220ms ease; }
+.calendar-prev { animation: calendar-prev 220ms ease; }
+
+.editorial {
+  font-family: var(--font-editorial), var(--font-bn), serif;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  line-height: 1.08;
+}
+
 .page-in {
-  animation: rise 420ms ease;
+  animation: rise 220ms ease;
 }
 
 @keyframes rise {
@@ -106,6 +191,24 @@ body {
     opacity: 1;
     transform: none;
   }
+}
+
+.dashboard-canvas {
+  background-color: transparent;
+}
+
+.dark body {
+  background-color: #160f1c;
+  background-image:
+    radial-gradient(28rem 22rem at 8% 0%, #c45b86 0%, transparent 62%),
+    radial-gradient(26rem 20rem at 92% 6%, #7d62c4 0%, transparent 60%),
+    radial-gradient(24rem 18rem at 84% 92%, #3d8f72 0%, transparent 62%),
+    radial-gradient(22rem 16rem at 6% 88%, #d29a3e 0%, transparent 60%),
+    linear-gradient(160deg, #2a1630 0%, #1b1428 48%, #14261f 100%);
+}
+
+.dark .bg-plum {
+  color: var(--primary-foreground);
 }
 
 .eyebrow {
@@ -132,10 +235,28 @@ h3 {
 
 :lang(bn) h1,
 :lang(bn) h2 {
+  line-height: 1.45;
+}
+
+:lang(bn) .eyebrow,
+:lang(bn) .editorial {
+  font-family: var(--font-bn), sans-serif;
+  letter-spacing: 0;
+  text-transform: none;
   line-height: 1.35;
 }
 
-:lang(bn) .eyebrow {
-  letter-spacing: 0.02em;
-  text-transform: none;
+.dark {
+  --doodle-sun: #c4923a;
+  --doodle-calendar: #5c3d4e;
+  --doodle-mark: #f0c6d6;
+  --doodle-note: #3d342c;
+  --doodle-fold: #6b5844;
+  --doodle-skin: #c48b6a;
+  --doodle-dress: #a85a78;
+  --doodle-sage: #3e6e58;
+  --doodle-petal: #c45b86;
+  --doodle-petal-deep: #e7a0b8;
+  --doodle-leaf: #3d8f72;
+  --doodle-leaf-soft: #6aab8a;
 }

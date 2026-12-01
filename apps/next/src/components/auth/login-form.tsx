@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -22,7 +22,6 @@ const linkErrors: Record<string, string> = {
 };
 
 export function LoginForm({ configured }: { configured: boolean }) {
-  const router = useRouter();
   const params = useSearchParams();
   const [show, setShow] = useState(false);
   const linkError = params.get("error");
@@ -32,13 +31,23 @@ export function LoginForm({ configured }: { configured: boolean }) {
   async function onSubmit(values: FormValues) {
     setFormError("");
     const supabase = createClient();
-    const { error } = await supabase.auth.signInWithPassword(values);
+    const { data, error } = await supabase.auth.signInWithPassword(values);
     if (error) {
-      setFormError(error.message === "Invalid login credentials" ? "Email or password is incorrect." : error.message);
+      const message = error.message.toLowerCase();
+      if (message.includes("invalid login")) {
+        setFormError("Email or password is incorrect.");
+      } else if (message.includes("email not confirmed")) {
+        setFormError("Confirm your email before signing in. Open the newest message in this same browser.");
+      } else {
+        setFormError(error.message);
+      }
       return;
     }
-    router.push(safeNext(params.get("next")));
-    router.refresh();
+    if (!data.session) {
+      setFormError("Confirm your email before signing in. Open the newest message in this same browser.");
+      return;
+    }
+    window.location.assign(safeNext(params.get("next")));
   }
 
   return (

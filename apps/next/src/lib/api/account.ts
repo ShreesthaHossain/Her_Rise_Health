@@ -10,6 +10,7 @@ export type AccountProfile = {
   timezone: string;
   onboarding_completed: boolean;
   role: "member" | "admin";
+  roles?: string[];
 };
 
 async function readError(response: Response) {

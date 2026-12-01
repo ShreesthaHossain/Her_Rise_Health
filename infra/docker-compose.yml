@@ -1,0 +1,14 @@
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: herrise
+      POSTGRES_PASSWORD: herrise
+      POSTGRES_DB: herrise
+    ports:
+      - "5432:5432"
+    volumes:
+      - herrise_pg:/var/lib/postgresql/data
+
+volumes:
+  herrise_pg:

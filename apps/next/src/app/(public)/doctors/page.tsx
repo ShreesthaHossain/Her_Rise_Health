@@ -1,14 +1,11 @@
 "use client";
 
-import { SimplePage } from "@/components/simple-page";
-import { useCopy } from "@/components/providers";
+import { ProviderDirectory } from "@/components/education/providers";
 
 export default function DoctorsPage() {
-  const t = useCopy();
   return (
-    <SimplePage title={t.care}>
-      <p>{t.emptyCare}</p>
-      <p>Filters for district, service type, and a preference for a woman clinician will search a verified directory in a later phase.</p>
-    </SimplePage>
+    <section className="mx-auto max-w-[1440px] px-4 py-16 md:px-8">
+      <ProviderDirectory detailBase="/doctors" />
+    </section>
   );
 }

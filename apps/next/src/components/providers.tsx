@@ -16,7 +16,19 @@ const ThemeContext = createContext<{
 }>({ theme: "light", setTheme: () => undefined });
 
 export function useLocale() {
-  return useContext(LocaleContext);
+  const value = useContext(LocaleContext);
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    setReady(true);
+  }, []);
+  // The server always renders Bangla. A saved language is applied only after
+  // this component has mounted, so a late-hydrating page does not disagree
+  // with the HTML that was already sent.
+  return { ...value, locale: ready ? value.locale : "bn" };
+}
+
+export function useMountedLocale() {
+  return useLocale();
 }
 
 export function useTheme() {

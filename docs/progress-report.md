@@ -6,7 +6,7 @@ Date checked: 25 November 2026
 
 | Name | ID | GitHub evidence so far |
 |---|---|---|
-| Shreestha Pallabi Hossain | 232-35-668 | One local commit: “Add the API skeleton and project folders.” |
+| Shreestha Pallabi Hossain | 232-35-668 | Commits 8a41abc, f84d550, and 74c5f5c. Branch `Shreestha_668` is pushed. |
 | Md. Gaddafi | 232-35-678 | No commit yet |
 | Md. Rafsan | 232-35-676 | No commit yet |
 
@@ -34,7 +34,7 @@ Local demo account, created only in this SQLite file:
 - Password: `CycleLog1`
 - Name: Demo Member
 
-The registration page at http://localhost:5173/register opened in Bangla and shows name, email, and password fields. The Next.js site is also running at http://localhost:3000, but the live demonstration should use the Vite site. The Next.js tracker, symptoms, assistant, and doctor pages are still placeholders.
+The registration page at http://localhost:5173/register opened in Bangla and shows name, email, and password fields. The Next.js site is also running at http://localhost:3000. Phase 3 tracking (cycle, symptoms, wellness, reports, and in-app reminders) is on the signed-in Next.js dashboard and the FastAPI account routes. Those pages need a Supabase session and a reachable account database before a saved period appears in Postgres. The Vite demonstration at port 5173 still uses its own SQLite log. Ask, library, and care on Next.js are still the earlier shells.
 
 ## Live demonstration script
 
@@ -59,7 +59,7 @@ Open http://localhost:5173.
 5. Open the log. Save a start date, an end date, a flow level, and a symptom. Show the saved row. That row is a new database record.
 6. Open the care list. Leave the district as Dhaka and show the hospital rows. Say that phone numbers are not filled in.
 
-Do not demonstrate the Next.js dashboard modules named period tracker, symptoms, or AI assistant. Those screens say the working tools are still in the Vite app. Email verification on the Next.js site is also not finished.
+The graded demonstration above is still the Vite app. The Next.js period and symptom pages save records only after a Supabase session and a reachable account database. Email verification on the Next.js site is also not finished.
 
 ## Where the three features live
 
@@ -76,11 +76,71 @@ The guided ask tool exists, but it only matches urgent phrases. It is not one of
 
 The repository does not record who wrote each file. This split is for the commits and the individual reports. Change it if the team agrees on a different split. The person who owns a module has to be able to explain it.
 
-**Shreestha Pallabi Hossain** owns accounts on the newer site: Supabase registration and login, `apps/next/src/app/auth/callback/route.ts`, profile, consent, and the FastAPI token check in `apps/api/app/core/supabase_jwt.py` and `apps/api/app/routers/users.py`. She also owns the existing skeleton commit.
+**Shreestha Pallabi Hossain** owns the Next.js site, Supabase accounts, and Phase 3 tracking. That work is commit `74c5f5c` on branch `Shreestha_668`, already pushed. It includes registration, profile, consent, the FastAPI token check, and the signed-in period, symptom, wellness, report, and reminder pages.
 
-**Md. Gaddafi** owns the health log: `apps/web/src/pages/RecordPages.tsx` and `apps/api/app/routers/tracker.py`.
+**Md. Gaddafi** owns the cycle and symptom log: `apps/web/src/pages/RecordPages.tsx` and `apps/api/app/routers/tracker.py`. Those files are in `handoff/Gaddafi_678.zip`. He still has to commit them from his own GitHub account.
 
-**Md. Rafsan** owns the library and the care list: `apps/web/src/pages/LibraryPages.tsx`, `apps/web/src/pages/CarePages.tsx`, `apps/api/app/routers/articles.py`, and `apps/api/app/routers/facilities.py`.
+**Md. Rafsan** owns the health library, the care list, and the guided ask tool: `apps/web/src/pages/LibraryPages.tsx`, `apps/web/src/pages/CarePages.tsx`, `apps/api/app/routers/articles.py`, `apps/api/app/routers/facilities.py`, and `apps/api/app/routers/chat.py`. Those files are in `handoff/Rafsan_676.zip`. He still has to commit them from his own GitHub account.
+
+The shared Vite shell, database models, and cookie sign-in are still only on this laptop. They are used by all three modules, so they were not placed in one person's commit or zip.
+
+## Assessment requirements
+
+This section records what the assessment asks for, and where HerRise stands on 25 November 2026.
+
+### 1. Live demonstration
+
+The team must show this during the assessment.
+
+**A. Authentication, compulsory**
+
+- User registration
+- Login
+- Input validation
+- Secure password handling, with no hardcoded login
+
+Show this on the Vite site at http://localhost:5173. A bad email or a short password is rejected. A real account is stored in SQLite, and the password is hashed with Argon2. There is no fixed login in the code. The Next.js Supabase sign-in is a second account system. Email verification on that site was not finished, so it should not be the graded login demo.
+
+**B. Three core functional requirements**
+
+All three must work, match the approved SRS, and read or write the database.
+
+| Requirement | Who defends it | What to show |
+|---|---|---|
+| Health library | Md. Rafsan | Search `menstrual`. Open “Menstrual health: what to know”. The text comes from SQLite. |
+| Cycle and symptom log | Md. Gaddafi | Save a start date, an end date, a flow level, and a symptom. Show the new database row. |
+| Care list | Md. Rafsan | Leave the district as Dhaka and show the hospital rows. Phone numbers are empty until they are verified. |
+
+### 2. Individual coding evaluation
+
+Each student must own one module, show meaningful GitHub commits, explain the code, and justify the technical and design decisions. The team must give the repository link and access to the commit history.
+
+Repository: https://github.com/ShreesthaHossain/Her_Rise_Health.git
+
+Shreestha Pallabi Hossain has recent commits on `Shreestha_668`. Md. Gaddafi and Md. Rafsan have no commits yet. Their files are in `handoff/Gaddafi_678.zip` and `handoff/Rafsan_676.zip`. A student with no GitHub commits is in the zero-mark condition until that student pushes from their own account.
+
+### 3. Individual project contribution report
+
+Every student brings a printed copy and submits the same report on BLC. The report needs a cover page. There is no fixed outline. It should honestly cover:
+
+- Roles and responsibilities
+- The functional requirement that student implemented
+- Research and learning
+- Development strategy
+- Technical challenges and how they were solved
+- AI tools used, how they were used, and a few representative prompts
+- Screenshots, code snippets, diagrams, or other evidence
+
+This file is the team progress report. It is not anyone’s individual contribution report. Cursor was used to draft parts of the Next.js site, the Supabase account API, the Phase 3 tracking screens, and the wording of this team report. Each student has to rewrite their own report and include prompts they themselves sent.
+
+### Conditions for zero marks
+
+A student receives 0 if any of these is true:
+
+- They copy another team member’s individual report.
+- They submit a completely AI-generated report without making it their own.
+- The repository has only commits from before the assessment, with no recent development.
+- They have no GitHub commits showing their own contribution.
 
 ## What is still required before marks can be given
 

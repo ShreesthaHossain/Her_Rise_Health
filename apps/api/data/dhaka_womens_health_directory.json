@@ -1,0 +1,89 @@
+{
+  "title": "HerRise verified women's health directory, Dhaka",
+  "collected": "2026-12-01",
+  "scope": "Public hospital and mother-and-child service lines whose phone was published on a government page. This is not every doctor who treats women's health conditions. Private clinics, home addresses, and personal numbers that were not the published hospital contact are not included.",
+  "records": [
+    {
+      "name": "Prof. Dr. Musarrat Sultana",
+      "role": "Professor and Head, Obstetrics and Gynaecology",
+      "degrees": "MBBS, FCPS (Obstetrics and Gynaecology)",
+      "degree_source": "https://aofog2026.com/speaker/2193-musarrat-sultana/",
+      "specialty": "gynecology",
+      "facility": "Dhaka Medical College Hospital",
+      "area": "Dhaka",
+      "district": "Dhaka",
+      "phone": "01711389181",
+      "source": "https://dmch.gov.bd/category/department/gynae-obs-department/"
+    },
+    {
+      "name": "Obstetrics and Gynaecology, Dhaka Medical College Hospital",
+      "role": "Public hospital department",
+      "specialty": "gynecology",
+      "facility": "Dhaka Medical College Hospital",
+      "area": "Dhaka",
+      "district": "Dhaka",
+      "phone": "0255165001",
+      "source": "http://dmch.gov.bd/contact/"
+    },
+    {
+      "name": "Shaheed Suhrawardy Medical College Hospital",
+      "role": "Public hospital switchboard",
+      "specialty": "other",
+      "facility": "Shaheed Suhrawardy Medical College Hospital",
+      "area": "Sher-e-Bangla Nagar",
+      "district": "Dhaka",
+      "phone": "0255026702",
+      "source": "https://shsmch.gov.bd/about-us/"
+    },
+    {
+      "name": "MCHTI, Azimpur",
+      "role": "Mother and child health service line",
+      "specialty": "obstetrics",
+      "facility": "Maternal and Child Health Training Institute, Azimpur",
+      "area": "Azimpur",
+      "district": "Dhaka",
+      "phone": "01313354400",
+      "source": "https://dgfp.gov.bd/site/page/d0b32063-e4cd-471c-af96-8c0574550727/"
+    },
+    {
+      "name": "Mohammadpur Fertility Services and Training Centre",
+      "role": "Public fertility and mother-child service line",
+      "specialty": "obstetrics",
+      "facility": "Mohammadpur Fertility Services and Training Centre",
+      "area": "Mohammadpur",
+      "district": "Dhaka",
+      "phone": "01313354403",
+      "source": "https://dgfp.gov.bd/site/page/d0b32063-e4cd-471c-af96-8c0574550727/"
+    },
+    {
+      "name": "Mother and Child Health Training Institute, Mirpur",
+      "role": "Mother and child health service line",
+      "specialty": "obstetrics",
+      "facility": "Mother and Child Health Training Institute, Lalkuthi Bazar",
+      "area": "Mirpur",
+      "district": "Dhaka",
+      "phone": "01313354404",
+      "source": "https://dgfp.gov.bd/site/page/d0b32063-e4cd-471c-af96-8c0574550727/"
+    },
+    {
+      "name": "Shaheed Shamsunnesa Arjumani Mother and Child Centre",
+      "role": "Mother and child welfare centre",
+      "specialty": "obstetrics",
+      "facility": "Shaheed Shamsunnesa Arjumani Mother and Child Welfare Centre",
+      "area": "Hazaribagh",
+      "district": "Dhaka",
+      "phone": "01313354406",
+      "source": "https://dgfp.gov.bd/site/page/d0b32063-e4cd-471c-af96-8c0574550727/"
+    },
+    {
+      "name": "Shasthyo Batayon",
+      "role": "National health helpline",
+      "specialty": "other",
+      "facility": "Directorate General of Health Services",
+      "area": "National",
+      "district": "Dhaka",
+      "phone": "16263",
+      "source": "https://16263.dghs.gov.bd/"
+    }
+  ]
+}

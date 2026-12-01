@@ -46,6 +46,7 @@ export async function updateSession(request: NextRequest) {
   }
 
   let response = NextResponse.next({ request });
+  const pending: { name: string; value: string; options: Parameters<NextResponse["cookies"]["set"]>[2] }[] = [];
   const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
@@ -56,23 +57,29 @@ export async function updateSession(request: NextRequest) {
         },
         setAll(cookiesToSet) {
           cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value));
+          pending.splice(0, pending.length, ...cookiesToSet);
           response = NextResponse.next({ request });
-          cookiesToSet.forEach(({ name, value, options }) => response.cookies.set(name, value, options));
+          pending.forEach(({ name, value, options }) => response.cookies.set(name, value, options));
         },
       },
     },
   );
+
+  function carrySession(next: NextResponse) {
+    pending.forEach(({ name, value, options }) => next.cookies.set(name, value, options));
+    return next;
+  }
 
   const { data } = await supabase.auth.getUser();
   const user = data.user;
   const pathname = request.nextUrl.pathname;
 
   if (!user && isProtectedPath(pathname)) {
-    return NextResponse.redirect(redirectTo(request, "/login", { next: pathname }));
+    return carrySession(NextResponse.redirect(redirectTo(request, "/login", { next: pathname })));
   }
 
   if (user && isCredentialPath(pathname)) {
-    return NextResponse.redirect(redirectTo(request, safeNext(request.nextUrl.searchParams.get("next"))));
+    return carrySession(NextResponse.redirect(redirectTo(request, safeNext(request.nextUrl.searchParams.get("next")))));
   }
 
   if (user && (pathname.startsWith("/dashboard") || pathname === "/onboarding")) {
@@ -80,12 +87,12 @@ export async function updateSession(request: NextRequest) {
     const token = sessionData.session?.access_token;
     const state = token ? await onboardingState(token) : "unknown";
     if (pathname.startsWith("/dashboard") && state === "incomplete") {
-      return NextResponse.redirect(redirectTo(request, "/onboarding"));
+      return carrySession(NextResponse.redirect(redirectTo(request, "/onboarding")));
     }
     if (pathname === "/onboarding" && state === "complete") {
-      return NextResponse.redirect(redirectTo(request, "/dashboard"));
+      return carrySession(NextResponse.redirect(redirectTo(request, "/dashboard")));
     }
   }
 
-  return response;
+  return carrySession(response);
 }
