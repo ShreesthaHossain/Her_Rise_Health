@@ -114,6 +114,13 @@ export function Landing() {
         </div>
       </section>
 
+      <section className="mx-auto max-w-6xl px-5 py-16 md:px-8">
+        <HerRiseSectionLabel index="05">{t.support}</HerRiseSectionLabel>
+        <EditorialHeading className="mt-4 max-w-xl">{t.supportHeading}</EditorialHeading>
+        <p className="mt-4 max-w-xl text-sm leading-relaxed text-muted">{t.supportText}</p>
+        <Link href="/support" className="mt-5 inline-flex h-11 items-center text-sm font-medium text-plum">{t.support}</Link>
+      </section>
+
       <HerRiseCTASection title={t.ctaTitle} text={t.ctaText} href="/register" action={t.ctaAction} />
     </div>
   );

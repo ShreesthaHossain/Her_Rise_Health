@@ -118,6 +118,7 @@ export function PublicFrame({ children }: { children: React.ReactNode }) {
               <Link href="/features">{t.features}</Link>
               <Link href="/doctors">{t.care}</Link>
               <Link href="/about">{t.about}</Link>
+              <Link href="/support">{t.support}</Link>
             </div>
           </div>
           <div>
