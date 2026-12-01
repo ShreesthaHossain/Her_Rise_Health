@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { accountFetch } from "@/lib/api/account";
 import { publicEducation, type ArticleCard } from "@/lib/education";
+import { noteThumb } from "@/lib/note-thumbs";
 import { useMountedLocale } from "@/components/providers";
 
 type Category = { topic: string; title_en: string; title_bn: string; published_count: number };
@@ -162,9 +163,14 @@ export function LibraryBrowser({ detailBase }: { detailBase: string }) {
       ) : (
         <div className="grid gap-4 md:grid-cols-2">
           {items.map((article) => (
-            <article key={article.id} className="flex flex-col rounded-[1.5rem] border border-line bg-surface p-6">
-              <p className="text-xs tracking-[0.12em] text-plum uppercase">{article.topic.replaceAll("_", " ")}</p>
-              <h2 className="mt-3 text-xl tracking-tight">{article.title}</h2>
+            <article key={article.id} className="flex flex-col rounded-[1.5rem] border border-line bg-surface p-5">
+              <div className="flex items-start gap-4">
+                <img src={noteThumb(article.slug)} alt="" className="size-20 shrink-0 rounded-2xl object-cover" />
+                <div className="min-w-0">
+                  <p className="text-xs tracking-[0.12em] text-plum uppercase">{article.topic.replaceAll("_", " ")}</p>
+                  <h2 className="mt-2 text-xl tracking-tight">{article.title}</h2>
+                </div>
+              </div>
               <p className="mt-2 flex-1 text-sm leading-relaxed text-muted">{article.summary}</p>
               <p className="mt-3 text-xs text-muted">
                 {article.language === "bn" ? "বাংলা" : "English"} · {article.reading_minutes} {copy.minutes}

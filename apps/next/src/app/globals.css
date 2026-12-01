@@ -158,6 +158,19 @@ body {
   outline-offset: 3px;
 }
 
+@keyframes calendar-next {
+  from { opacity: 0.82; transform: translateX(22px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes calendar-prev {
+  from { opacity: 0.82; transform: translateX(-22px); }
+  to { opacity: 1; transform: none; }
+}
+
+.calendar-next { animation: calendar-next 220ms ease; }
+.calendar-prev { animation: calendar-prev 220ms ease; }
+
 .editorial {
   font-family: var(--font-editorial), var(--font-bn), serif;
   font-weight: 400;

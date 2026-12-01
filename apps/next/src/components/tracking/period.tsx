@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useLocale } from "@/components/providers";
 import { accountFetch } from "@/lib/api/account";
 import { chanceOn, dhakaToday, eachDate, monthCells, periodDays, phaseOn, phaseTone, readOpenPeriod, rememberOpenPeriod, trackingDownload, type ChanceId, type CycleItem, type CyclePhase, type CycleSummary, type PhaseId } from "@/lib/tracking";
@@ -218,6 +218,7 @@ export function CycleCalendar({
   onSave,
   onClear,
   saving,
+  compact = false,
 }: {
   items: CycleItem[];
   summary: CycleSummary | null;
@@ -229,18 +230,23 @@ export function CycleCalendar({
   onSave: () => void;
   onClear: () => void;
   saving: boolean;
+  compact?: boolean;
 }) {
   const t = useTrackingCopy();
   const { locale } = useLocale();
   const [today, setToday] = useState("");
   const [cursor, setCursor] = useState("");
+  const [slide, setSlide] = useState<"next" | "prev" | "">("");
+  const drag = useRef<{ x: number; y: number } | null>(null);
+  const moved = useRef(false);
+  const swiped = useRef(false);
   useEffect(() => {
     const now = dhakaToday();
     setToday(now);
-    setCursor(now.slice(0, 7));
+    setCursor((current) => current || now.slice(0, 7));
   }, []);
   useEffect(() => {
-    if (draftStart) setCursor(draftStart.slice(0, 7));
+    if (draftStart && !moved.current) setCursor(draftStart.slice(0, 7));
   }, [draftStart]);
   const cells = cursor ? monthCells(Number(cursor.slice(0, 4)), Number(cursor.slice(5, 7)) - 1) : [];
   const recorded = useMemo(() => {
@@ -269,22 +275,52 @@ export function CycleCalendar({
   const continuing = Boolean(draftStart) && !draftEnd;
   const prompt = draftStart ? t.tapEnd : t.tapStart;
 
+  function go(delta: number) {
+    if (!cursor) return;
+    moved.current = true;
+    setSlide(delta > 0 ? "next" : "prev");
+    setCursor(shiftMonth(cursor, delta));
+  }
+
   return (
     <div>
-      <div className="mb-3 grid grid-cols-2 gap-2" role="radiogroup" aria-label={t.periodTitle}>
-        <button type="button" role="radio" aria-checked={marking === "start"} className={`h-10 rounded-full text-sm transition ${marking === "start" ? "bg-plum text-white" : "bg-white/70"}`} onClick={() => onMarking("start")}>{t.markStart}</button>
-        <button type="button" role="radio" aria-checked={marking === "end"} className={`h-10 rounded-full text-sm transition ${marking === "end" ? "bg-plum text-white" : "bg-white/70"}`} onClick={() => onMarking("end")} disabled={!draftStart}>{t.markEnd}</button>
-      </div>
-      <p className="mb-3 text-sm leading-relaxed">{prompt}{continuing ? ` ${t.stillGoing}` : ""}</p>
-      <div className="mb-3 flex items-center justify-between">
-        <button type="button" className="grid size-9 place-items-center rounded-full bg-white/70 text-lg" onClick={() => setCursor(shiftMonth(cursor, -1))} aria-label="Previous month">‹</button>
+      {!compact && (
+        <div className="mb-3 grid grid-cols-2 gap-2" role="radiogroup" aria-label={t.periodTitle}>
+          <button type="button" role="radio" aria-checked={marking === "start"} className={`h-10 rounded-full text-sm transition ${marking === "start" ? "bg-plum text-white" : "bg-white/70"}`} onClick={() => onMarking("start")}>{t.markStart}</button>
+          <button type="button" role="radio" aria-checked={marking === "end"} className={`h-10 rounded-full text-sm transition ${marking === "end" ? "bg-plum text-white" : "bg-white/70"}`} onClick={() => onMarking("end")} disabled={!draftStart}>{t.markEnd}</button>
+        </div>
+      )}
+      <p className="mb-2 text-sm leading-relaxed">{prompt}{continuing && !compact ? ` ${t.stillGoing}` : ""}</p>
+      <div className="mb-2 flex items-center justify-between">
+        <button type="button" className="grid size-11 place-items-center rounded-full bg-white/70 text-lg transition active:scale-90" onClick={() => go(-1)} aria-label="Previous month">‹</button>
         <p className="text-sm font-medium">{cursor ? monthLabel(cursor, locale) : ""}</p>
-        <button type="button" className="grid size-9 place-items-center rounded-full bg-white/70 text-lg" onClick={() => setCursor(shiftMonth(cursor, 1))} aria-label="Next month">›</button>
+        <button type="button" className="grid size-11 place-items-center rounded-full bg-white/70 text-lg transition active:scale-90" onClick={() => go(1)} aria-label="Next month">›</button>
       </div>
-      <div className="grid grid-cols-7 gap-y-1 text-center text-[11px] text-muted">
+      <div className="grid grid-cols-7 text-center text-[11px] text-muted">
         {t.weekLetters.map((letter) => <span key={letter}>{letter}</span>)}
       </div>
-      <div className="mt-1 grid grid-cols-7 gap-y-1">
+      <div
+        key={cursor}
+        className={`mt-1 grid grid-cols-7 touch-pan-y select-none ${slide === "next" ? "calendar-next" : slide === "prev" ? "calendar-prev" : ""}`}
+        onPointerDown={(event) => {
+          drag.current = { x: event.clientX, y: event.clientY };
+          event.currentTarget.setPointerCapture(event.pointerId);
+        }}
+        onPointerUp={(event) => {
+          if (!drag.current) return;
+          const dx = event.clientX - drag.current.x;
+          const dy = event.clientY - drag.current.y;
+          drag.current = null;
+          if (Math.abs(dx) > 12) {
+            swiped.current = true;
+            window.setTimeout(() => {
+              swiped.current = false;
+            }, 0);
+          }
+          if (Math.abs(dx) < 48 || Math.abs(dx) < Math.abs(dy)) return;
+          go(dx < 0 ? 1 : -1);
+        }}
+      >
         {cells.map((cell, index) => {
           const inDraft = liveDays.has(cell.key);
           const isStart = cell.key === draftStart || items.some((item) => !item.period_end && item.period_start === cell.key);
@@ -296,15 +332,25 @@ export function CycleCalendar({
           const rowStart = index % 7 === 0;
           const rowEnd = index % 7 === 6;
           const closeKey = draftEnd || today;
+          const recordedStart = isRecorded && (rowStart || !recorded.has(shiftDay(cell.key, -1)));
+          const recordedEnd = isRecorded && (rowEnd || !recorded.has(shiftDay(cell.key, 1)));
           const bar = inDraft
-            ? `bg-white/80 ${isStart || rowStart ? "rounded-l-full" : ""} ${cell.key === closeKey || rowEnd ? "rounded-r-full" : ""}`
-            : "";
+            ? `bg-rose/45 ${isStart || rowStart ? "rounded-l-full" : ""} ${cell.key === closeKey || rowEnd ? "rounded-r-full" : ""}`
+            : isRecorded
+              ? `bg-rose/35 ${recordedStart ? "rounded-l-full" : ""} ${recordedEnd ? "rounded-r-full" : ""}`
+              : "";
           return (
-            <div key={cell.key} className={`flex min-h-12 items-center ${bar} ${cell.inMonth ? "" : "opacity-40"}`}>
+            <div key={cell.key} className={`flex min-h-11 items-center ${bar} ${cell.inMonth ? "" : "opacity-40"}`}>
               <button
                 type="button"
-                onClick={() => onDay(cell.key)}
-                className={`mx-auto grid size-11 place-items-center rounded-full text-sm transition active:scale-90 ${isStart || isEnd ? "bg-plum font-semibold text-white shadow-sm" : isRecorded ? "bg-white font-semibold text-plum" : isEstimated ? "bg-white/50" : phaseTone(phaseDay) || "bg-white/30"} ${chanceDay ? "shadow-[inset_0_-3px_0_#E8A5CA]" : ""} ${cell.key === today && !isStart && !isEnd ? "ring-2 ring-plum" : ""}`}
+                onClick={() => {
+                  if (swiped.current) {
+                    swiped.current = false;
+                    return;
+                  }
+                  onDay(cell.key);
+                }}
+                className={`mx-auto grid size-11 place-items-center rounded-full text-sm transition duration-200 ease-out hover:scale-105 active:scale-95 ${isStart || isEnd ? "bg-plum font-semibold text-white shadow-sm" : isRecorded ? "bg-rose font-semibold text-plum" : isEstimated ? "bg-white/50" : phaseTone(phaseDay) || "bg-white/30"} ${chanceDay ? "shadow-[inset_0_-3px_0_#E8A5CA]" : ""} ${cell.key === today && !isStart && !isEnd ? "ring-2 ring-plum" : ""}`}
                 aria-pressed={inDraft || isRecorded}
                 aria-label={`${isStart ? `${cell.key} ${t.start}` : isEnd ? `${cell.key} ${t.end}` : phaseDay && phaseDay !== "menstrual" ? `${cell.key} ${phaseLabel(phaseDay, t)}` : cell.key}${chanceDay === "highest" ? ` ${t.chanceHighest}` : chanceDay === "higher" ? ` ${t.chanceHigher}` : ""}`}
               >
@@ -314,9 +360,9 @@ export function CycleCalendar({
           );
         })}
       </div>
-      <div className="mt-3 flex flex-wrap gap-3 text-xs">
+      <div className={compact ? "hidden" : "mt-3 flex flex-wrap gap-3 text-xs"}>
         <span className="inline-flex items-center gap-2"><i className="size-3 rounded-full bg-plum" />{t.marked}</span>
-        <span className="inline-flex items-center gap-2"><i className="size-3 rounded-full bg-white ring-1 ring-plum" />{t.recorded}</span>
+        <span className="inline-flex items-center gap-2"><i className="size-3 rounded-full bg-rose ring-1 ring-plum" />{t.recorded}</span>
         <span className="inline-flex items-center gap-2"><i className="size-3 rounded-full bg-white/70" />{t.estimated}</span>
         {summary?.phase?.id === "follicular" && !summary.phase.ovulation_date && (
           <span className="inline-flex items-center gap-2"><i className="size-3 rounded-full bg-[#d7eee8]" />{t.phaseFollicular}</span>
@@ -332,12 +378,127 @@ export function CycleCalendar({
           </>
         )}
       </div>
-      <div className="sticky bottom-24 z-20 mt-4 flex flex-wrap items-center gap-2 rounded-2xl bg-card/95 py-2 lg:static">
+      <div className={compact && !draftStart ? "hidden" : `${compact ? "mt-3" : "sticky bottom-24 z-20 mt-4 lg:static"} flex flex-wrap items-center gap-2 rounded-2xl bg-card/95 py-2`}>
         <button type="button" className="h-11 flex-1 rounded-full bg-plum px-5 text-sm text-white disabled:opacity-50" disabled={!draftStart || saving} onClick={onSave}>
           {continuing ? t.stopToday : `${t.saveOnCalendar}${count > 0 ? ` · ${count} ${count === 1 ? t.dayOne : t.daysMarked}` : ""}`}
         </button>
         <button type="button" className="h-11 rounded-full bg-white/70 px-4 text-sm" onClick={onClear} disabled={!draftStart}>{t.clearMarks}</button>
       </div>
+    </div>
+  );
+}
+
+export function HomeCycleCalendar() {
+  const t = useTrackingCopy();
+  const [items, setItems] = useState<CycleItem[]>([]);
+  const [summary, setSummary] = useState<CycleSummary | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
+  const [editing, setEditing] = useState<CycleItem | null>(null);
+  const [draftStart, setDraftStart] = useState("");
+  const [draftEnd, setDraftEnd] = useState("");
+  const [marking, setMarking] = useState<"start" | "end">("start");
+  const [today, setToday] = useState("");
+
+  async function load() {
+    const [page, stats] = await Promise.all([
+      accountFetch<Page>("/cycles?limit=100"),
+      accountFetch<CycleSummary>("/cycles/summary"),
+    ]);
+    setItems(page.items);
+    setSummary(stats);
+    const open = page.items.find((item) => !item.period_end);
+    if (open) {
+      setEditing(open);
+      setDraftStart(open.period_start);
+      setDraftEnd("");
+      setMarking("end");
+    }
+    rememberOpenPeriod(open ? { start: open.period_start, end: null } : null);
+  }
+
+  useEffect(() => {
+    setToday(dhakaToday());
+    void load().catch((reason: unknown) => setError(reason instanceof Error ? reason.message : "Error"));
+  }, []);
+
+  async function persist(start: string, end: string | null, existing: CycleItem | null) {
+    if (!start || (today && (start > today || (end && end > today))) || (end && end < start)) {
+      setError(end && end < start ? t.tapEnd : t.notFuture);
+      return;
+    }
+    setSaving(true);
+    setError("");
+    setDraftStart(start);
+    setDraftEnd(end ?? "");
+    setMarking("end");
+    try {
+      const body = { period_start: start, period_end: end, flow_level: existing?.flow_level ?? "medium", pain_level: existing?.pain_level ?? 0, notes: existing?.notes ?? null };
+      if (existing) await accountFetch(`/cycles/${existing.id}`, { method: "PATCH", body: JSON.stringify(body) });
+      else await accountFetch("/cycles", { method: "POST", body: JSON.stringify(body) });
+      if (end) {
+        setEditing(null);
+        setDraftStart("");
+        setDraftEnd("");
+        setMarking("start");
+        rememberOpenPeriod(null);
+      } else rememberOpenPeriod({ start, end: null });
+      await load();
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "Error");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  function onDay(day: string) {
+    if (today && day > today) {
+      setError(t.notFuture);
+      return;
+    }
+    if (draftStart && !editing?.period_end) {
+      if (day < draftStart) {
+        setError(t.tapEnd);
+        return;
+      }
+      void persist(draftStart, day, editing);
+      return;
+    }
+    const closed = items.find((item) => item.period_end && day >= item.period_start && day <= item.period_end);
+    if (closed) {
+      setEditing(closed);
+      setDraftStart(closed.period_start);
+      setDraftEnd(closed.period_end ?? "");
+      setMarking("end");
+      return;
+    }
+    void persist(day, null, null);
+  }
+
+  return (
+    <div>
+      <SaveError message={error} />
+      <CycleCalendar
+        compact
+        items={items}
+        summary={summary}
+        draftStart={draftStart}
+        draftEnd={draftEnd}
+        marking={marking}
+        onMarking={setMarking}
+        onDay={onDay}
+        onSave={() => {
+          if (draftStart && today) void persist(draftStart, today, editing);
+        }}
+        onClear={() => {
+          setEditing(null);
+          setDraftStart("");
+          setDraftEnd("");
+          setMarking("start");
+          rememberOpenPeriod(null);
+        }}
+        saving={saving}
+      />
     </div>
   );
 }
@@ -599,6 +760,12 @@ export function PeriodTracker() {
 function monthLabel(cursor: string, locale: string) {
   const [year, month] = cursor.split("-").map(Number);
   return new Date(year, month - 1, 1).toLocaleDateString(locale === "bn" ? "bn-BD" : "en-GB", { month: "long", year: "numeric" });
+}
+
+function shiftDay(day: string, delta: number) {
+  const [year, month, date] = day.split("-").map(Number);
+  const next = new Date(year, month - 1, date + delta);
+  return `${next.getFullYear()}-${String(next.getMonth() + 1).padStart(2, "0")}-${String(next.getDate()).padStart(2, "0")}`;
 }
 
 function shiftMonth(cursor: string, delta: number) {

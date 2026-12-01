@@ -1,0 +1,42 @@
+const THUMBS: Record<string, string> = {
+  cycle: "/notes/note-calendar.jpg",
+  irregular: "/notes/note-calendar.jpg",
+  ovulation: "/notes/note-calendar.jpg",
+  heavy: "/notes/note-cloth.jpg",
+  hygiene: "/notes/note-cloth.jpg",
+  cramps: "/notes/cramps.jpg",
+  comfort: "/notes/cramps.jpg",
+  endo: "/notes/cramps.jpg",
+  fibroid: "/notes/cramps.jpg",
+  adeno: "/notes/cramps.jpg",
+  pms: "/notes/mood.jpg",
+  stress: "/notes/rest.jpg",
+  sleep: "/notes/note-tea.jpg",
+  nutrition: "/notes/meal.jpg",
+  meals: "/notes/meal.jpg",
+  anaemia: "/notes/meal.jpg",
+  walk: "/notes/note-walk.jpg",
+  menopause: "/notes/note-tea.jpg",
+  poi: "/notes/note-tea.jpg",
+  breast: "/notes/note-ribbon.jpg",
+  pregnancy: "/notes/note-window.jpg",
+  postpartum: "/notes/note-window.jpg",
+  breastfeed: "/notes/note-window.jpg",
+  miscarriage: "/notes/note-quiet.jpg",
+  pph: "/notes/note-quiet.jpg",
+  reproductive: "/notes/note-plant.jpg",
+  discharge: "/notes/note-plant.jpg",
+  pcos: "/notes/note-plant.jpg",
+  uti: "/notes/note-water.jpg",
+  sti: "/notes/note-leaf.jpg",
+  hpv: "/notes/note-leaf.jpg",
+  contraception: "/notes/note-leaf.jpg",
+  care: "/notes/note-journal.jpg",
+  access: "/notes/note-journal.jpg",
+  sexpain: "/notes/note-journal.jpg",
+};
+
+export function noteThumb(slug: string) {
+  const stem = slug.replace(/^(en|bn)-/, "");
+  return THUMBS[stem] ?? "/notes/note-journal.jpg";
+}

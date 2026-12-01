@@ -892,6 +892,114 @@ NOTES: tuple[TeachingNote, ...] = (
             + _CLOSE_BN
         ),
     ),
+    TeachingNote(
+        id="en-meals",
+        title="Simple plates for the day",
+        language="en",
+        source_title="WHO fact sheet: Healthy diet",
+        source_url="https://www.who.int/news-room/fact-sheets/detail/healthy-diet",
+        text=(
+            "A simple plate is rice or roti, lentils or an egg or a small piece of fish, and some vegetables.\n\n"
+            "Morning can be a banana or another fruit with yogurt, or puffed rice with milk if you drink milk. Midday can be rice, dal, and one cooked vegetable. Evening can follow the same pattern, with less oil.\n\n"
+            "On bleeding days, keep the same plate and add a food that contains iron, such as lentils, a leafy green, or an egg. Drink water through the day. This does not treat heavy bleeding and it does not change a cycle.\n\n"
+            "These are ordinary meal ideas, not a diet plan. A clinician or a nutrition specialist can advise you if you have a specific health need."
+            + _CLOSE
+        ),
+    ),
+    TeachingNote(
+        id="bn-meals",
+        title="দিনের সহজ প্লেট",
+        language="bn",
+        source_title="WHO fact sheet: Healthy diet",
+        source_url="https://www.who.int/news-room/fact-sheets/detail/healthy-diet",
+        text=(
+            "একটি সহজ প্লেটে ভাত বা রুটি, ডাল বা ডিম বা একটু মাছ, এবং কিছু শাকসবজি থাকে।\n\n"
+            "সকালে কলা বা অন্য ফল দইয়ের সঙ্গে খেতে পারেন। দুধ খেলে চিঁড়া দুধেও হয়। দুপুরে ভাত, ডাল, এবং একটা রান্না করা তরকারি। সন্ধ্যায় একই ধরন, তেলে একটু কম।\n\n"
+            "রক্তপাতের দিনে একই প্লেট রাখুন, এবং লোহা আছে এমন খাবার যোগ করুন, যেমন ডাল, শাক, বা ডিম। দিনে পানি পান করুন। এতে বেশি রক্তের চিকিৎসা হয় না এবং চক্র বদলায় না।\n\n"
+            "এগুলো সাধারণ খাবারের ধারণা, কোনো ডায়েট পরিকল্পনা নয়। নির্দিষ্ট প্রয়োজন থাকলে একজন স্বাস্থ্যকর্মী বা পুষ্টিবিদের কাছে যান।"
+            + _CLOSE_BN
+        ),
+    ),
+    TeachingNote(
+        id="en-comfort",
+        title="Warmth, rest, and water",
+        language="en",
+        source_title="WHO fact sheet: Menstrual health",
+        source_url="https://www.who.int/news-room/fact-sheets/detail/menstrual-health",
+        text=(
+            "On a sore day, warmth, rest, water, and a slow stretch are comfort steps. They are not medicine, and they do not treat a condition.\n\n"
+            "Lay a warm cloth or a hot-water bottle on the lower belly, over clothes, and keep it warm rather than scalding. Lie on your side if that feels easier. Sip water. Walk slowly in the room if you feel stiff.\n\n"
+            "A herbal drink or a home mix that someone says will stop pain or fix a cycle is not a remedy this app can support. HerRise does not name a pain medicine.\n\n"
+            "If pain stops school or work, or you feel faint, talk with a clinician in person. In Bangladesh, 16263 is the government health window and 999 is for an emergency."
+            + _CLOSE
+        ),
+    ),
+    TeachingNote(
+        id="bn-comfort",
+        title="গরম সেক, বিশ্রাম, আর পানি",
+        language="bn",
+        source_title="WHO fact sheet: Menstrual health",
+        source_url="https://www.who.int/news-room/fact-sheets/detail/menstrual-health",
+        text=(
+            "কষ্টের দিনে গরম সেক, বিশ্রাম, পানি, এবং আলতো করে শরীর মেলে নেওয়া স্বস্তির ধাপ। এগুলো ওষুধ নয়, এবং কোনো অবস্থার চিকিৎসা নয়।\n\n"
+            "তলপেটে কাপড়ের ওপর গরম কাপড় বা গরম পানির ব্যাগ রাখুন। গরম যেন পোড়ায়, এমন করবেন না। শুয়ে থাকতে সুবিধা হলে একপাশে শুয়ে থাকুন। পানি চুমুক দিন। শরীর শক্ত লাগলে ঘরের ভেতরে আস্তে হাঁটুন।\n\n"
+            "কেউ যদি বলে কোনো গাছের রস বা ঘরোয়া মিশ্রণ ব্যথা থামাবে বা চক্র ঠিক করবে, এই অ্যাপ সেই কথা সমর্থন করে না। HerRise ব্যথার ওষুধের নাম বলে না।\n\n"
+            "ব্যথায় স্কুল বা কাজ বন্ধ হলে, বা মাথা ঘুরে অজ্ঞান লাগলে, সরাসরি একজন স্বাস্থ্যকর্মীর কাছে যান। বাংলাদেশে স্বাস্থ্য বাতায়ন ১৬২৬৩, জরুরি অবস্থায় ৯৯৯।"
+            + _CLOSE_BN
+        ),
+    ),
+    TeachingNote(
+        id="en-walk",
+        title="A short walk on ordinary days",
+        language="en",
+        source_title="WHO fact sheet: Physical activity",
+        source_url="https://www.who.int/news-room/fact-sheets/detail/physical-activity",
+        text=(
+            "A short walk on most days is a general habit for the body and for mood. It is not a treatment, and it does not promise a regular period.\n\n"
+            "Walk at a pace where you can still talk. Use shoes you already own. On bleeding days, a slower walk still counts, and rest is also allowed. Stop if you feel dizzy or if pain is sharp.\n\n"
+            "This is not an exercise plan. A clinician can tell you if a health condition means some movement should wait."
+            + _CLOSE
+        ),
+    ),
+    TeachingNote(
+        id="bn-walk",
+        title="সাধারণ দিনে একটু হাঁটা",
+        language="bn",
+        source_title="WHO fact sheet: Physical activity",
+        source_url="https://www.who.int/news-room/fact-sheets/detail/physical-activity",
+        text=(
+            "বেশিরভাগ দিন একটু হাঁটা শরীর ও মনের জন্য একটি সাধারণ অভ্যাস। এটি চিকিৎসা নয়, এবং মাসিক নিয়মিত হবে এমন কথা দেয় না।\n\n"
+            "এমন গতিতে হাঁটুন যেন কথা বলা যায়। যে জুতা আছে, তাই পরুন। রক্তপাতের দিনে আরও আস্তে হাঁটাও হাঁটা, এবং বিশ্রামও ঠিক আছে। মাথা ঘুরলে বা ব্যথা তীক্ষ্ণ হলে থামুন।\n\n"
+            "এটি কোনো ব্যায়ামের পরিকল্পনা নয়। কোনো স্বাস্থ্য অবস্থায় নড়াচড়া আগে বন্ধ রাখতে হবে কি না, তা একজন স্বাস্থ্যকর্মী বলতে পারেন।"
+            + _CLOSE_BN
+        ),
+    ),
+    TeachingNote(
+        id="en-sleep",
+        title="A quieter evening",
+        language="en",
+        source_title="WHO fact sheet: Mental health",
+        source_url="https://www.who.int/news-room/fact-sheets/detail/mental-health-strengthening-our-response",
+        text=(
+            "Sleep is part of an ordinary day. Going to bed and waking near the same time can make the next day easier. It does not regulate a menstrual cycle, and it is not a treatment.\n\n"
+            "A quieter evening can mean dimmer lights, the phone away from the pillow, and a cooler room if you have one. If sleep does not come, sit up for a few minutes, then try again.\n\n"
+            "Very little sleep, or sleepiness that makes a daily task unsafe, is a reason to talk with a clinician. HerRise cannot explain why you are not sleeping."
+            + _CLOSE
+        ),
+    ),
+    TeachingNote(
+        id="bn-sleep",
+        title="একটু শান্ত সন্ধ্যা",
+        language="bn",
+        source_title="WHO fact sheet: Mental health",
+        source_url="https://www.who.int/news-room/fact-sheets/detail/mental-health-strengthening-our-response",
+        text=(
+            "ঘুম একটি সাধারণ দিনের অংশ। কাছাকাছি সময়ে শুয়ে কাছাকাছি সময়ে ওঠা পরের দিনকে সহজ করতে পারে। এতে মাসিক চক্র নিয়ন্ত্রিত হয় না, এবং এটি চিকিৎসা নয়।\n\n"
+            "শান্ত সন্ধ্যা মানে আলো একটু কমিয়ে রাখা, ফোন বালিশ থেকে দূরে রাখা, এবং ঘর ঠান্ডা রাখতে পারলে রাখা। ঘুম না এলে কয়েক মিনিট উঠে বসুন, তারপর আবার চেষ্টা করুন।\n\n"
+            "ঘুম খুব কম হলে, বা ঘুমের কারণে দৈনন্দিন কাজ বিপজ্জনক হলে, একজন স্বাস্থ্যকর্মীর সঙ্গে কথা বলুন। HerRise আপনার ঘুম না হওয়ার কারণ বলে না।"
+            + _CLOSE_BN
+        ),
+    ),
 )
 
 

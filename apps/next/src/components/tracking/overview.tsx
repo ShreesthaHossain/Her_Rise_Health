@@ -5,9 +5,10 @@ import { useEffect, useMemo, useState } from "react";
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis } from "recharts";
 import { useCopy, useLocale } from "@/components/providers";
 import { accountFetch, type AccountProfile } from "@/lib/api/account";
-import { publicEducation, type ArticleCard, type ProviderCard } from "@/lib/education";
+import { publicEducation, type ProviderCard } from "@/lib/education";
+import { noteThumb } from "@/lib/note-thumbs";
 import { addDays, chanceOn, dhakaToday, eachDate, monthCells, periodDays, phaseOn, phaseTone, readOpenPeriod, rememberOpenPeriod, type CycleItem, type CycleSummary, type ReminderItem, type WellnessItem } from "@/lib/tracking";
-import { CyclePhaseCard } from "./period";
+import { CyclePhaseCard, HomeCycleCalendar } from "./period";
 import { moodText } from "./wellness";
 import { EmptyNote, ExampleFrame, LoadingNote, Panel, SaveError, useTrackingCopy } from "./ui";
 
@@ -311,7 +312,6 @@ export function DashboardHome({ view = "home" }: { view?: "home" | "insights" } 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [reloadKey, setReloadKey] = useState(0);
-  const [articles, setArticles] = useState<ArticleCard[]>([]);
   const [helpline, setHelpline] = useState<ProviderCard | null>(null);
   const [range, setRange] = useState<RangeKey>("month");
   const [today, setToday] = useState("");
@@ -359,16 +359,13 @@ export function DashboardHome({ view = "home" }: { view?: "home" | "insights" } 
 
   useEffect(() => {
     let active = true;
-    publicEducation<{ items: ArticleCard[] }>(`/education/articles?language=${locale}&limit=4`).then((page) => {
-      if (active) setArticles(page?.items ?? []);
-    });
     publicEducation<{ items: ProviderCard[] }>("/providers").then((page) => {
       if (active) setHelpline(page?.items?.[0] ?? null);
     });
     return () => {
       active = false;
     };
-  }, [locale]);
+  }, []);
 
   const inRange = (iso: string) => !today || (iso >= rangeStart(today, range) && iso <= today);
   const rangedCycles = cycles.filter((item) => inRange(item.period_start));
@@ -432,11 +429,23 @@ export function DashboardHome({ view = "home" }: { view?: "home" | "insights" } 
       : cycleDay
         ? String(cycleDay)
         : (locale === "bn" ? "শুরু করুন" : "Start here");
-  const cardArticles = articles.slice(0, 2);
+  const readingNotes = [
+    { slug: "stress", image: noteThumb("en-stress"), en: "Feels sleepy? Can't concentrate?", bn: "ঘুম ঘুম লাগছে? মন বসছে না?" },
+    { slug: "pms", image: noteThumb("en-pms"), en: "PMS mood swing: is this common?", bn: "পিএমএসের মেজাজ বদল: এটা কি সাধারণ?" },
+    { slug: "cramps", image: noteThumb("en-cramps"), en: "Why do period cramps happen?", bn: "মাসিকের পেটব্যথা হয় কেন?" },
+    { slug: "nutrition", image: noteThumb("en-nutrition"), en: "Simple meals for ordinary days", bn: "সাধারণ দিনের সহজ খাবার" },
+    { slug: "meals", image: noteThumb("en-meals"), en: "Three easy plates", bn: "তিনটা সহজ প্লেট" },
+    { slug: "comfort", image: noteThumb("en-comfort"), en: "Warmth, rest, and water", bn: "গরম সেক, বিশ্রাম, আর পানি" },
+    { slug: "walk", image: noteThumb("en-walk"), en: "A short walk most days", bn: "বেশিরভাগ দিন একটু হাঁটা" },
+    { slug: "sleep", image: noteThumb("en-sleep"), en: "A quieter evening", bn: "একটু শান্ত সন্ধ্যা" },
+  ];
 
   if (view === "home") {
     return (
       <div className="mx-auto grid w-full max-w-5xl gap-4 lg:grid-cols-2 lg:items-start">
+        <section className="rounded-[1.6rem] bg-surface p-4 text-ink ring-1 ring-line sm:p-5 lg:col-span-2">
+          <HomeCycleCalendar />
+        </section>
         <section className="rounded-[1.6rem] bg-panel px-5 py-6 text-panel-foreground sm:px-7">
           <p className="text-sm text-panel-foreground/80">{chanceLine}</p>
           <p className="mt-1 text-xs text-panel-foreground/70">{hello}{name ? `, ${name}` : ""}{dateLabel ? ` · ${dateLabel}` : ""}</p>
@@ -462,24 +471,10 @@ export function DashboardHome({ view = "home" }: { view?: "home" | "insights" } 
           )}
         </section>
         <div className="grid content-start gap-3">
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-2 xl:grid-cols-3">
-            <Link href="/dashboard/period-tracker" className="grid min-h-36 content-between rounded-[1.6rem] bg-surface p-4 text-ink ring-1 ring-line">
-              <span className="text-xs font-medium tracking-wide text-muted">{locale === "bn" ? "চক্রের দিন" : "Cycle day"}</span>
-              <span className="grid size-16 place-items-center justify-self-center rounded-full bg-ivory text-3xl font-medium text-plum ring-4 ring-rose">{cycleDay ?? "—"}</span>
-            </Link>
-            {cardArticles.map((article) => (
-              <Link key={article.id} href={`/health-library/${article.slug}`} className="grid min-h-36 min-w-0 content-between rounded-[1.6rem] bg-surface p-4 text-ink ring-1 ring-line">
-                <span className="text-sm leading-snug font-medium">{article.title}</span>
-                <span className="text-xs text-muted">{article.reading_minutes} {locale === "bn" ? "মিনিট" : "min"}</span>
-              </Link>
-            ))}
-            {cardArticles.length === 0 && !loading && (
-              <Link href="/dashboard/health-library" className="grid min-h-36 content-between rounded-[1.6rem] bg-surface p-4 text-ink ring-1 ring-line">
-                <span className="text-sm font-medium">{locale === "bn" ? "স্বাস্থ্য নোট" : "Health notes"}</span>
-                <span className="text-xs text-muted">{locale === "bn" ? "লাইব্রেরি খুলুন" : "Open the library"}</span>
-              </Link>
-            )}
-          </div>
+          <Link href="/dashboard/period-tracker" className="grid min-h-36 content-between rounded-[1.6rem] bg-surface p-4 text-ink ring-1 ring-line">
+            <span className="text-xs font-medium tracking-wide text-muted">{locale === "bn" ? "চক্রের দিন" : "Cycle day"}</span>
+            <span className="grid size-16 place-items-center justify-self-center rounded-full bg-ivory text-3xl font-medium text-plum ring-4 ring-rose">{cycleDay ?? "—"}</span>
+          </Link>
           <section className="rounded-[1.6rem] bg-secondary p-4 text-ink sm:p-5">
             <h2 className="text-lg font-medium">{locale === "bn" ? "আজ কেমন লাগছে?" : "How are you feeling today?"}</h2>
             <p className="mt-1 max-w-md text-sm text-muted">{todayCheck ? `${moodText(t, todayCheck.mood)} · ${t.sleepHours} ${todayCheck.sleep_hours ?? "—"}` : t.emptyCheckIn}</p>
@@ -488,6 +483,19 @@ export function DashboardHome({ view = "home" }: { view?: "home" | "insights" } 
               <Link href="/dashboard/mental-wellness" className="inline-flex h-11 items-center rounded-full border border-line bg-surface px-4 text-sm">{t.checkIn}</Link>
             </div>
           </section>
+          <ul className="grid grid-cols-2 gap-3" aria-label={locale === "bn" ? "লাইব্রেরি নোট" : "Library notes"}>
+            {readingNotes.map((note) => {
+              const title = locale === "bn" ? note.bn : note.en;
+              return (
+                <li key={note.slug}>
+                  <Link href={`/health-library/${locale === "bn" ? "bn" : "en"}-${note.slug}`} className="flex h-full items-center gap-3 rounded-[1.4rem] bg-surface p-2 pr-3 text-ink ring-1 ring-line">
+                    <img src={note.image} alt="" className="size-16 shrink-0 rounded-2xl object-cover" />
+                    <span className="text-sm font-medium leading-snug">{title}</span>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
           {emptyAccount && (
             <p className="text-sm text-muted">{locale === "bn" ? "আপনার যাত্রা এখান থেকে শুরু।" : "Your journey starts here."}</p>
           )}

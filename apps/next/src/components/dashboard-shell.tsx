@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Bell, CalendarDays, Moon, Plus, Search, Sparkles, Stethoscope, Sun, UserRound } from "lucide-react";
+import { Bell, BookOpen, CalendarDays, Moon, Plus, Search, Sparkles, Stethoscope, Sun, UserRound } from "lucide-react";
 import { useCopy, useLocale, useTheme } from "@/components/providers";
 import { Mark } from "@/components/ui";
 import { accountFetch, type AccountProfile } from "@/lib/api/account";
@@ -19,6 +19,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
     { href: "/dashboard", label: labels.navToday, icon: Sparkles, exact: true, center: false },
     { href: "/dashboard/period-tracker", label: labels.navCalendar, icon: CalendarDays, exact: false, center: false },
     { href: "/dashboard/symptoms", label: labels.navTrack, icon: Plus, exact: false, center: true },
+    { href: "/dashboard/health-library", label: labels.navLibrary, icon: BookOpen, exact: false, center: false },
     { href: "/dashboard/doctors", label: labels.navDoctors, icon: Stethoscope, exact: false, center: false },
     { href: "/dashboard/profile", label: labels.navMine, icon: UserRound, exact: false, center: false },
   ];
@@ -132,7 +133,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
         </header>
         <div className="px-4 pt-6 pb-32 md:px-8">{children}</div>
       </div>
-      <nav className="fixed inset-x-3 bottom-3 z-30 mx-auto grid max-w-md grid-cols-5 rounded-[2rem] border border-line bg-card px-1 pt-2 pb-[max(0.55rem,env(safe-area-inset-bottom))] text-ink shadow-[0_16px_40px_-24px_rgba(67,38,63,0.45)]" aria-label={labels.navToday}>
+      <nav className="fixed inset-x-3 bottom-3 z-30 mx-auto grid max-w-lg grid-cols-6 rounded-[2rem] border border-line bg-card px-1 pt-2 pb-[max(0.55rem,env(safe-area-inset-bottom))] text-ink shadow-[0_16px_40px_-24px_rgba(67,38,63,0.45)]" aria-label={labels.navToday}>
         {items.map((item) => {
           const active = item.exact ? path === item.href : path.startsWith(item.href);
           const Icon = item.icon;

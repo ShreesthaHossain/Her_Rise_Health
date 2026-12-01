@@ -13,7 +13,7 @@ DGFP = "https://dgfp.gov.bd/site/page/d0b32063-e4cd-471c-af96-8c0574550727/"
 ROWS = [
     {
         "name": "Prof. Dr. Musarrat Sultana",
-        "profession": "Professor and Head, Obstetrics and Gynaecology",
+        "profession": "MBBS, FCPS (Obstetrics and Gynaecology)",
         "specialty": "gynecology",
         "facility_name": "Dhaka Medical College Hospital",
         "division": "Dhaka",
@@ -22,9 +22,9 @@ ROWS = [
         "address": "Dhaka Medical College Hospital, Dhaka",
         "phone": "01711389181",
         "booking_url": "https://dmch.gov.bd/category/department/gynae-obs-department/",
-        "female_clinician": None,
+        "female_clinician": True,
         "online_consultation": False,
-        "verification_source": "Official DMCH obstetrics and gynaecology page lists this professor and head, with this phone.",
+        "verification_source": "DMCH obstetrics and gynaecology page lists Prof. Dr. Musarrat Sultana as professor and head, with this phone. The AOFOG 2026 speaker note for this same post states MBBS from Dhaka Medical College and FCPS in Obstetrics and Gynaecology from the Bangladesh College of Physicians and Surgeons.",
     },
     {
         "name": "Obstetrics and Gynaecology, Dhaka Medical College Hospital",
@@ -126,6 +126,11 @@ def main() -> None:
         for item in ROWS:
             found = db.scalar(select(HealthcareProvider).where(HealthcareProvider.name == item["name"]))
             if found is not None:
+                if found.profession != item["profession"] or found.female_clinician != item["female_clinician"]:
+                    found.profession = item["profession"]
+                    found.female_clinician = item["female_clinician"]
+                    found.verification_source = item["verification_source"]
+                    added.append(item["name"])
                 continue
             db.add(HealthcareProvider(**item, verification_status="verified", verified_at=NOW))
             added.append(item["name"])

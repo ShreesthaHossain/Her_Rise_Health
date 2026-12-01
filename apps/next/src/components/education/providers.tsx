@@ -8,6 +8,15 @@ import { publicEducation, type ProviderCard } from "@/lib/education";
 const divisions = ["Barishal", "Chattogram", "Dhaka", "Khulna", "Mymensingh", "Rajshahi", "Rangpur", "Sylhet"];
 const specialties = ["gynecology", "obstetrics", "general_medicine", "nutrition", "mental_health", "other"];
 
+function isClinician(provider: ProviderCard) {
+  return /^(Prof\.|Professor |Dr\.|Assistant Prof\.)/i.test(provider.name);
+}
+
+function degreeOf(provider: ProviderCard) {
+  const text = provider.profession?.trim() ?? "";
+  return /MBBS|FCPS|MCPS|DGO|MRCOG|\bMS\b|\bMD\b/i.test(text) ? text : "";
+}
+
 export function ProviderDirectory({ detailBase }: { detailBase: string }) {
   const { locale } = useMountedLocale();
   const [division, setDivision] = useState("");
@@ -28,6 +37,8 @@ export function ProviderDirectory({ detailBase }: { detailBase: string }) {
         view: "বিস্তারিত",
         verified: "যাচাই করা",
         phone: "ফোন নেই",
+        doctors: "চিকিৎসক",
+        services: "সরকারি সেবা",
         qualification: "ডিগ্রি",
         location: "চেম্বার",
         appointmentNumber: "নম্বর",
@@ -47,6 +58,8 @@ export function ProviderDirectory({ detailBase }: { detailBase: string }) {
         view: "View details",
         verified: "Verified",
         phone: "No phone listed",
+        doctors: "Doctors",
+        services: "Public services",
         qualification: "Degree",
         location: "Chamber",
         appointmentNumber: "Number",
@@ -109,14 +122,22 @@ export function ProviderDirectory({ detailBase }: { detailBase: string }) {
       ) : items.length === 0 ? (
         <p className="rounded-[1.6rem] bg-card p-5 text-sm text-muted ring-1 ring-white/80">{copy.empty}</p>
       ) : (
-        <div className="grid gap-4 md:grid-cols-2">
-          {items.map((provider) => (
+        <div className="grid gap-6">
+          {[{ title: copy.doctors, rows: items.filter(isClinician) }, { title: copy.services, rows: items.filter((provider) => !isClinician(provider)) }]
+            .filter((group) => group.rows.length > 0)
+            .map((group) => (
+            <div key={group.title} className="grid gap-3">
+              <h2 className="text-sm font-medium text-muted">{group.title}</h2>
+              <div className="grid gap-4 md:grid-cols-2">
+          {group.rows.map((provider) => (
             <article key={provider.id} className="rounded-[1.6rem] bg-card p-4 ring-1 ring-line">
-              <h2 className="text-lg">
+              <h3 className="text-lg">
                 <Link href={`${detailBase}/${provider.id}`} className="hover:text-plum">{provider.name}</Link>
-              </h2>
-              <dl className="mt-2 grid gap-1 text-sm">
-                <div className="flex gap-2"><dt className="text-muted">{copy.qualification}</dt><dd>{provider.profession || copy.notListed}</dd></div>
+              </h3>
+              <p className={`mt-1 text-sm ${isClinician(provider) ? "text-plum" : "text-muted"}`}>
+                {isClinician(provider) ? degreeOf(provider) || copy.notListed : provider.profession || copy.notListed}
+              </p>
+              <dl className="mt-3 grid gap-1 text-sm">
                 <div className="flex gap-2"><dt className="text-muted">{copy.location}</dt><dd>{provider.address || provider.facility_name || copy.notListed}</dd></div>
                 <div className="flex gap-2">
                   <dt className="text-muted">{copy.appointmentNumber}</dt>
@@ -125,6 +146,9 @@ export function ProviderDirectory({ detailBase }: { detailBase: string }) {
                 <div className="flex gap-2"><dt className="text-muted">{copy.appointment}</dt><dd>{copy.notListed}</dd></div>
               </dl>
             </article>
+          ))}
+              </div>
+            </div>
           ))}
         </div>
       )}
@@ -152,11 +176,16 @@ export function ProviderDetail({ id }: { id: string }) {
     <article className="rounded-[1.6rem] bg-card p-6 ring-1 ring-white/80">
       <p className="text-xs text-plum">{provider.verification_status}{provider.verified_at ? ` · ${provider.verified_at.slice(0, 10)}` : ""}</p>
       <h1 className="mt-2 font-heading text-3xl">{provider.name}</h1>
+      {isClinician(provider) && (
+        <p className="mt-2 text-lg text-plum">{degreeOf(provider) || (locale === "bn" ? "ডিগ্রি উৎসের পাতায় নেই" : "Degree is not on the source page")}</p>
+      )}
       <dl className="mt-4 grid gap-3 text-sm">
+        {!isClinician(provider) && (
         <div>
-          <dt className="text-xs text-muted">{locale === "bn" ? "যোগ্যতা" : "Qualification"}</dt>
-          <dd>{provider.profession || (locale === "bn" ? "উৎসের পাতায় নেই" : "Not on the source page")}{provider.specialty ? ` · ${provider.specialty}` : ""}</dd>
+          <dt className="text-xs text-muted">{locale === "bn" ? "সেবা" : "Service"}</dt>
+          <dd>{provider.profession || (locale === "bn" ? "উৎসের পাতায় নেই" : "Not on the source page")}</dd>
         </div>
+        )}
         <div>
           <dt className="text-xs text-muted">{locale === "bn" ? "ঠিকানা" : "Location"}</dt>
           <dd>{provider.address || "—"}</dd>
