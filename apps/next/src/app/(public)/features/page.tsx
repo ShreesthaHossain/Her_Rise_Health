@@ -51,6 +51,9 @@ export default function FeaturesPage() {
         topicsEmpty: "এই ভাষায় এখন কোনো প্রকাশিত নোট নেই।",
         topicsLoading: "লোড হচ্ছে…",
         read: "পড়ুন",
+        supportTitle: "পরে কীভাবে চলতে পারে",
+        supportText: "হিসাব, লাইব্রেরি, এবং সেবার তালিকা বিনামূল্যে। ঐচ্ছিক সাবস্ক্রিপশন, যাচাই করা সেবা অংশীদারিত্ব, এবং প্রতিষ্ঠানের শিক্ষা কার্যক্রম ভবিষ্যতের পথ। কোনো দাম বা অংশীদারের নাম বানানো হয়নি।",
+        supportLink: "তিনটি পথ পড়ুন",
         end: "অ্যাকাউন্ট খুললে হিসাব, নোট, এবং সহকারী খোলে।",
         cta: "HerRise অ্যাকাউন্ট খুলুন",
         dash: "আপনার ড্যাশবোর্ডে যান",
@@ -76,6 +79,9 @@ export default function FeaturesPage() {
         topicsEmpty: "No published note is available in this language yet.",
         topicsLoading: "Loading…",
         read: "Read",
+        supportTitle: "How it can be supported later",
+        supportText: "Tracking, the library, and the care list stay free. An optional subscription, verified care partnerships, and education programs for organizations are future paths. No price or partner name is invented.",
+        supportLink: "Read the three paths",
         end: "An account opens tracking, notes, and the assistant.",
         cta: "Create your HerRise account",
         dash: "Go to your dashboard",
@@ -168,6 +174,11 @@ export default function FeaturesPage() {
             ))}
           </ul>
         )}
+      </section>
+      <section className="mt-16 rounded-[1.75rem] border border-line bg-surface px-7 py-10">
+        <h2 className="text-2xl tracking-tight">{copy.supportTitle}</h2>
+        <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted">{copy.supportText}</p>
+        <Link href="/support" className="mt-5 inline-flex h-11 items-center text-sm font-medium text-plum">{copy.supportLink}</Link>
       </section>
       <section className="mt-16 rounded-[1.75rem] bg-panel px-7 py-12 text-panel-foreground">
         <p className="max-w-xl text-lg">{copy.end}</p>

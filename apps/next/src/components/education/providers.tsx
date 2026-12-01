@@ -28,7 +28,7 @@ export function ProviderDirectory({ detailBase }: { detailBase: string }) {
   const copy = locale === "bn"
     ? {
         title: "স্বাস্থ্যসেবা খুঁজুন",
-        lede: "শুধু যাচাই করা তালিকা এখানে দেখা যায়। রেটিং, ফি, বা ডাক্তারের নাম বানানো হয় না। অনলাইন পরামর্শ সব এলাকায় আছে বলা হয় না।",
+        lede: "শুধু যাচাই করা তালিকা এখানে দেখা যায়। রেটিং, ফি, বা ডাক্তারের নাম বানানো হয় না। অনলাইন পরামর্শ সব এলাকায় আছে বলা হয় না। কোনো কার্ড টাকা দিয়ে উপরে ওঠে না, এবং অনুকূল চিকিৎসা পরামর্শ বিক্রি হয় না।",
         empty: "এই ফিল্টারে কোনো যাচাই করা সেবা নেই।",
         allDivisions: "সব বিভাগ",
         allSpecialties: "সব বিশেষত্ব",
@@ -49,7 +49,7 @@ export function ProviderDirectory({ detailBase }: { detailBase: string }) {
       }
     : {
         title: "Find healthcare",
-        lede: "Only verified directory records are shown. Ratings, fees, and clinician names are not invented. Online consultation is not assumed for every area.",
+        lede: "Only verified directory records are shown. Ratings, fees, and clinician names are not invented. Online consultation is not assumed for every area. A card cannot be bought into a higher place, and a favorable medical recommendation is not for sale.",
         empty: "No verified provider matches these filters.",
         allDivisions: "All divisions",
         allSpecialties: "All specialties",
