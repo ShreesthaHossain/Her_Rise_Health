@@ -158,6 +158,7 @@ apps/api/                                     BACKEND
 │       └── security.py                       OLDER. Password hash and cookie token for the Vite demo
 ├── data/dhaka_womens_health_directory.json   Source rows for the care seed
 ├── scripts/seed_dhaka_care.py                Loads verified care rows into Postgres
+├── scripts/seed_library.py                   Publishes the 70 teaching notes as library articles
 ├── tests/                                    Backend tests
 └── requirements.txt
 ```
@@ -188,6 +189,16 @@ Supabase
 Postgres holds profiles, consent, cycle logs, symptoms, wellness check-ins, in-app reminders, published notes, bookmarks, provider records, and assistant conversations. Assistant conversations are stored encrypted. Every table has row level security, and the backend limits each query to the signed-in user.
 
 The phase 4 migration inserts one provider row, the DGHS 16263 national helpline. Clinics and named doctors are loaded by `scripts/seed_dhaka_care.py`.
+
+### Setting up a new Supabase project
+
+1. Run the three migrations in date order, in the SQL editor or with `supabase db push`.
+2. Authentication: set the Site URL to `http://localhost:3000` and add `http://localhost:3000/auth/callback` as a redirect URL. While testing, turn off **Confirm email**, because the built-in mailer sends only a few emails an hour.
+3. Fill `apps/api/.env` and `apps/next/.env.local` from the `.env.example` files. `ACCOUNT_DATABASE_URL` uses the Session pooler URI with `postgresql+psycopg://` at the start.
+4. From `apps/api`, load the content. Both scripts skip rows that already exist:
+   - `.venv/Scripts/python.exe -m scripts.seed_library`, for 70 library notes
+   - `.venv/Scripts/python.exe -m scripts.seed_dhaka_care`, for 7 verified Dhaka providers
+5. Restart the API and the Next.js site. Both read their settings only when they start.
 
 ## Which frontend screen calls which backend route
 
