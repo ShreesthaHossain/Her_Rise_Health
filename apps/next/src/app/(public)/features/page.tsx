@@ -1,9 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import { createClient, supabaseConfigured } from "@/lib/supabase/client";
 import { publicEducation, type ArticleCard } from "@/lib/education";
+import { CardGapDoodle, DoodleBreak, MiniDoodle, StaggerDoodle } from "@/components/brand";
 import { useMountedLocale } from "@/components/providers";
 
 const benefits = [
@@ -52,7 +53,7 @@ export default function FeaturesPage() {
         topicsLoading: "লোড হচ্ছে…",
         read: "পড়ুন",
         supportTitle: "পরে কীভাবে চলতে পারে",
-        supportText: "হিসাব, লাইব্রেরি, এবং সেবার তালিকা বিনামূল্যে। ঐচ্ছিক সাবস্ক্রিপশন, যাচাই করা সেবা অংশীদারিত্ব, এবং প্রতিষ্ঠানের শিক্ষা কার্যক্রম ভবিষ্যতের পথ। কোনো দাম বা অংশীদারের নাম বানানো হয়নি।",
+        supportText: "হিসাব, লাইব্রেরি, এবং সেবার তালিকা বিনামূল্যে। সাপোর্ট পাতায় তিনটি অনুরোধ রাখা যায়। কোনো দাম নেই, টাকা কাটা হয় না, এবং কোনো অংশীদার বা ক্লায়েন্ট বানানো হয় না।",
         supportLink: "তিনটি পথ পড়ুন",
         end: "অ্যাকাউন্ট খুললে হিসাব, নোট, এবং সহকারী খোলে।",
         cta: "HerRise অ্যাকাউন্ট খুলুন",
@@ -80,7 +81,7 @@ export default function FeaturesPage() {
         topicsLoading: "Loading…",
         read: "Read",
         supportTitle: "How it can be supported later",
-        supportText: "Tracking, the library, and the care list stay free. An optional subscription, verified care partnerships, and education programs for organizations are future paths. No price or partner name is invented.",
+        supportText: "Tracking, the library, and the care list stay free. The support page can save a request for each of the three paths. No price is charged, and no partner or client is created.",
         supportLink: "Read the three paths",
         end: "An account opens tracking, notes, and the assistant.",
         cta: "Create your HerRise account",
@@ -104,7 +105,7 @@ export default function FeaturesPage() {
   }, [locale]);
 
   return (
-    <article className="page-in mx-auto min-w-0 max-w-6xl px-5 py-16 md:px-8">
+    <article className="page-in mx-auto min-w-0 max-w-6xl px-4 py-10 sm:px-5 sm:py-16 md:px-8">
       <p className="eyebrow">HerRise</p>
       <h1 className="editorial mt-4 max-w-3xl text-[clamp(2.3rem,4.5vw,4rem)] text-ink">{copy.title}</h1>
       <p className="mt-4 max-w-2xl text-lg leading-relaxed text-muted">{copy.lede}</p>
@@ -121,8 +122,10 @@ export default function FeaturesPage() {
           const [key, primaryHref, secondaryHref] = benefits[index];
           const second = key === "assistant" && bn ? "/health-library/bn-pcos" : secondaryHref;
           return (
-            <li key={title} className={index % 2 === 1 ? "lg:ml-[12%]" : "lg:mr-[12%]"}>
-              <section className="rounded-[1.75rem] border border-line bg-surface p-7 md:p-9">
+            <Fragment key={title}>
+            <li className={`relative ${index % 2 === 1 ? "lg:ml-[12%]" : "lg:mr-[12%]"}`}>
+              <StaggerDoodle index={index} />
+              <section className="rounded-[1.75rem] border border-line bg-surface p-5 sm:p-7 md:p-9">
                 <p className="editorial text-3xl text-lilac">{`0${index + 1}`}</p>
                 <h2 className="mt-3 text-2xl tracking-tight">{title}</h2>
                 <p className="mt-2 max-w-xl text-sm leading-relaxed text-muted">{text}</p>
@@ -138,10 +141,17 @@ export default function FeaturesPage() {
                 </div>
               </section>
             </li>
+            {index < copy.items.length - 1 ? (
+              <li>
+                <CardGapDoodle index={index} />
+              </li>
+            ) : null}
+            </Fragment>
           );
         })}
       </ol>
-      <section className="mt-16">
+      <section className="relative mt-16">
+        <MiniDoodle kind="sun" className="pointer-events-none absolute -top-2 right-[4%] hidden w-14 rotate-6 sm:block" />
         <h2 className="text-2xl tracking-tight">{copy.how}</h2>
         <ol className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {steps.map(([href], index) => (
@@ -162,8 +172,9 @@ export default function FeaturesPage() {
           <p className="mt-4 text-sm text-muted">{copy.topicsEmpty}</p>
         ) : (
           <ul className="mt-6 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-            {articles.map((article) => (
-              <li key={article.id}>
+            {articles.map((article, index) => (
+              <Fragment key={article.id}>
+              <li>
                 <Link href={`/health-library/${article.slug}`} className="block h-full rounded-[1.5rem] border border-line bg-surface p-5">
                   <p className="text-xs text-plum">{article.topic.replaceAll("_", " ")}</p>
                   <h3 className="mt-2 text-lg tracking-tight">{article.title}</h3>
@@ -171,16 +182,22 @@ export default function FeaturesPage() {
                   <p className="mt-4 text-sm font-medium text-plum">{copy.read}</p>
                 </Link>
               </li>
+              {index < articles.length - 1 && (index + 1) % 3 === 0 ? (
+                <li className="col-span-full">
+                  <DoodleBreak index={index} />
+                </li>
+              ) : null}
+              </Fragment>
             ))}
           </ul>
         )}
       </section>
-      <section className="mt-16 rounded-[1.75rem] border border-line bg-surface px-7 py-10">
+      <section className="mt-16 rounded-[1.75rem] border border-line bg-surface px-5 py-8 sm:px-7 sm:py-10">
         <h2 className="text-2xl tracking-tight">{copy.supportTitle}</h2>
         <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted">{copy.supportText}</p>
         <Link href="/support" className="mt-5 inline-flex h-11 items-center text-sm font-medium text-plum">{copy.supportLink}</Link>
       </section>
-      <section className="mt-16 rounded-[1.75rem] bg-panel px-7 py-12 text-panel-foreground">
+      <section className="mt-16 rounded-[1.75rem] bg-panel px-5 py-10 text-panel-foreground sm:px-7 sm:py-12">
         <p className="max-w-xl text-lg">{copy.end}</p>
         <Link href={signedIn ? "/dashboard" : "/register"} className="mt-6 inline-flex h-12 items-center rounded-full bg-paper px-6 text-sm font-medium text-paper-ink">
           {signedIn ? copy.dash : copy.cta}

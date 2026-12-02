@@ -61,7 +61,7 @@ export function LoginForm({ configured }: { configured: boolean }) {
         {formError && <Status tone="error" title="Sign in failed">{formError}</Status>}
         <TextField id="email" label="Email" type="email" autoComplete="email" error={form.formState.errors.email?.message} registration={form.register("email")} />
         <div className="grid gap-1.5">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <label htmlFor="password" className="text-sm text-muted">Password</label>
             <Link href="/forgot-password" className="text-sm text-plum">Forgot password</Link>
           </div>
@@ -73,7 +73,7 @@ export function LoginForm({ configured }: { configured: boolean }) {
           </div>
           {form.formState.errors.password && <p id="password-error" className="text-sm text-[#6e2e3c]">{form.formState.errors.password.message}</p>}
         </div>
-        <button type="submit" disabled={!configured || form.formState.isSubmitting} className="inline-flex h-12 items-center justify-center rounded-full bg-plum text-sm font-medium text-primary-foreground disabled:opacity-60">
+        <button type="submit" disabled={!configured || form.formState.isSubmitting} className="inline-flex h-12 w-full items-center justify-center rounded-full bg-plum text-sm font-medium text-primary-foreground disabled:opacity-60">
           {form.formState.isSubmitting ? "Signing in…" : "Sign in"}
         </button>
         <p className="text-sm text-muted">

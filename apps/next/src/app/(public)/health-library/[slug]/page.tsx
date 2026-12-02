@@ -25,14 +25,14 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
   const article = await publicEducation<Article>(`/education/articles/${slug}`);
   if (!article) {
     return (
-      <section className="mx-auto max-w-3xl px-4 py-16">
+      <section className="mx-auto max-w-3xl px-4 py-10 sm:py-16">
         <h1 className="text-3xl">Article unavailable</h1>
         <p className="mt-3 text-muted">This address is not a published article.</p>
       </section>
     );
   }
   return (
-    <article className="mx-auto max-w-3xl px-4 py-16">
+    <article className="mx-auto min-w-0 max-w-3xl px-4 py-10 sm:py-16">
       <p className="text-sm text-muted">
         <Link href="/health-library">Library</Link>
         <span> / {article.topic}</span>
@@ -60,7 +60,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
         <ul className="mt-2 grid gap-2 text-sm">
           {article.sources.map((source) => (
             <li key={source.source_url}>
-              <a className="text-plum underline" href={source.source_url}>
+              <a className="break-words text-plum underline" href={source.source_url}>
                 {source.source_title}
               </a>
               {source.publisher ? ` · ${source.publisher}` : ""}

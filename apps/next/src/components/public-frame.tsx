@@ -47,8 +47,8 @@ export function PublicFrame({ children }: { children: React.ReactNode }) {
         Skip to content
       </a>
       <header className={`sticky top-0 z-40 border-b bg-card/75 backdrop-blur-md ${scrolled ? "border-line" : "border-transparent"}`}>
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 md:px-8">
-          <Link href="/" className="min-w-0" aria-label={t.brand}>
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 px-3 sm:px-4 md:px-8">
+          <Link href="/" className="min-w-0 shrink" aria-label={t.brand}>
             <HerRiseBrandMark compact />
           </Link>
           <nav className="hidden items-center gap-7 text-sm text-muted lg:flex" aria-label={t.home}>
@@ -73,7 +73,7 @@ export function PublicFrame({ children }: { children: React.ReactNode }) {
             <Link href="/login" className="hidden h-10 items-center justify-center px-3 text-sm leading-none text-plum md:inline-flex">
               {t.signIn}
             </Link>
-            <Link href="/register" className="inline-flex h-10 items-center justify-center rounded-full bg-plum px-4 text-sm leading-none text-primary-foreground">
+            <Link href="/register" className="inline-flex h-10 items-center justify-center rounded-full bg-plum px-3 text-xs leading-none text-primary-foreground sm:px-4 sm:text-sm">
               {t.getStarted}
             </Link>
             <button type="button" className="grid size-10 place-items-center lg:hidden" onClick={() => setOpen((value) => !value)} aria-expanded={open} aria-controls="public-menu" aria-label={open ? t.closeMenu : t.menu}>
@@ -105,7 +105,7 @@ export function PublicFrame({ children }: { children: React.ReactNode }) {
       )}
       <main id="content" className="flex-1">{children}</main>
       <footer className="border-t border-line bg-surface">
-        <div className="mx-auto grid max-w-6xl gap-8 px-5 py-12 md:grid-cols-4 md:px-8">
+        <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 sm:grid-cols-2 sm:px-5 md:px-8 lg:grid-cols-4">
           <div>
             <HerRiseBrandMark />
             <p className="mt-2 text-sm text-muted">{t.tagline}</p>

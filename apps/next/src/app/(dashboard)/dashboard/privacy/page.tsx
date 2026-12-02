@@ -120,7 +120,7 @@ export default function PrivacyPage() {
     <section className="page-in grid max-w-2xl gap-4 pb-12">
       <div>
         <p className="eyebrow">Privacy</p>
-        <h2 className="mt-2 text-3xl tracking-tight">Your data</h2>
+        <h2 className="mt-2 text-[clamp(1.7rem,6vw,1.875rem)] tracking-tight">Your data</h2>
       </div>
       <div className="flex flex-wrap gap-3 text-sm">
         <Link href="/privacy" className="text-plum">Privacy policy</Link>
@@ -131,7 +131,7 @@ export default function PrivacyPage() {
       {error && <Status tone="error" title="Privacy action failed">{error}</Status>}
       {notice && <Status tone="success" title="Saved">{notice}</Status>}
       {!loading && (
-        <div className="rounded-[1.6rem] bg-surface p-6 ring-1 ring-line">
+        <div className="rounded-[1.6rem] bg-surface p-4 ring-1 ring-line sm:p-6">
           <h3 className="text-lg">Consent history</h3>
           <p className="mt-2 text-sm text-muted">Policy version {POLICY_VERSION}. Required terms are separate from optional processing.</p>
           <ul className="mt-4 grid gap-2 text-sm">
@@ -147,25 +147,25 @@ export default function PrivacyPage() {
           </button>
         </div>
       )}
-      <div className="rounded-[1.6rem] bg-surface p-6 ring-1 ring-line">
+      <div className="rounded-[1.6rem] bg-surface p-4 ring-1 ring-line sm:p-6">
         <h3 className="text-lg">Export</h3>
         <p className="mt-2 text-sm leading-relaxed text-muted">This download includes the profile, preferences, consent history, and deletion request. It does not include cycle logs or symptom notes.</p>
         <button type="button" className="mt-4 inline-flex h-11 items-center rounded-full bg-plum px-4 text-sm text-primary-foreground" onClick={() => void downloadExport()}>
           Download account JSON
         </button>
       </div>
-      <form onSubmit={(event) => void requestDeletion(event)} className="grid gap-3 rounded-[1.6rem] bg-[#f8eef1] p-6 ring-1 ring-[#ead4d8]">
+      <form onSubmit={(event) => void requestDeletion(event)} className="grid gap-3 rounded-[1.6rem] bg-[#f8eef1] p-4 ring-1 ring-[#ead4d8] sm:p-6">
         <h3 className="text-lg">Request account deletion</h3>
         <p className="text-sm leading-relaxed text-muted">
           Status: {deletion?.request_status ?? "none"}. A request does not delete the account. An operator with the server-side service role has to complete it.
         </p>
         <label className="grid gap-1 text-sm">
           Account email
-          <input name="email" type="email" required autoComplete="email" className="h-12 rounded-2xl border border-line bg-ivory px-3" />
+          <input name="email" type="email" required autoComplete="email" className="h-12 w-full rounded-2xl border border-line bg-ivory px-3" />
         </label>
         <label className="grid gap-1 text-sm">
           Current password
-          <input type="password" required autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} className="h-12 rounded-2xl border border-line bg-ivory px-3" />
+          <input type="password" required autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} className="h-12 w-full rounded-2xl border border-line bg-ivory px-3" />
         </label>
         <button type="submit" className="inline-flex h-11 w-fit items-center rounded-full bg-[#6e2e3c] px-4 text-sm text-white">
           Submit deletion request

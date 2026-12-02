@@ -81,15 +81,20 @@ class WellnessPatch(BaseModel):
 
 
 class ScheduleConfig(BaseModel):
-    frequency: Literal["daily", "weekly"]
-    time: str = Field(pattern=r"^([01]\d|2[0-3]):[0-5]\d$")
+    frequency: Literal["daily", "weekly", "once"]
+    time: str = Field(default="09:00", pattern=r"^([01]\d|2[0-3]):[0-5]\d$")
     weekday: int | None = Field(default=None, ge=0, le=6)
+    on_date: date | None = Field(default=None, alias="date")
     timezone: Literal["Asia/Dhaka"] = "Asia/Dhaka"
 
+    model_config = {"populate_by_name": True}
+
     @model_validator(mode="after")
-    def weekly_day(self):
+    def schedule_rules(self):
         if self.frequency == "weekly" and self.weekday is None:
             raise ValueError("Choose a weekday for a weekly reminder")
+        if self.frequency == "once" and self.on_date is None:
+            raise ValueError("Choose a date for this reminder")
         return self
 
 

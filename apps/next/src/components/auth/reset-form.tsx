@@ -46,7 +46,7 @@ export function ResetForm({ configured }: { configured: boolean }) {
         <TextField id="password" label="New password" type="password" autoComplete="new-password" error={form.formState.errors.password?.message} registration={form.register("password")} />
         <p className="text-xs leading-relaxed text-muted">Use at least 8 characters, with a letter and a number.</p>
         <TextField id="confirm-password" label="Confirm password" type="password" autoComplete="new-password" error={form.formState.errors.confirmPassword?.message} registration={form.register("confirmPassword")} />
-        <button type="submit" disabled={!configured || form.formState.isSubmitting} className="inline-flex h-12 items-center justify-center rounded-full bg-plum text-sm font-medium text-primary-foreground disabled:opacity-60">
+        <button type="submit" disabled={!configured || form.formState.isSubmitting} className="inline-flex h-12 w-full items-center justify-center rounded-full bg-plum text-sm font-medium text-primary-foreground disabled:opacity-60">
           {form.formState.isSubmitting ? "Saving…" : "Update password"}
         </button>
       </form>

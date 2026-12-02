@@ -98,6 +98,19 @@ class DeletionRequest(AccountBase):
     completed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
 
+class SupportRequest(AccountBase):
+    __tablename__ = "support_requests"
+
+    id: Mapped[str] = mapped_column(AccountUuid, primary_key=True, default=lambda: str(uuid4()))
+    kind: Mapped[str] = mapped_column(String(40))
+    contact_name: Mapped[str] = mapped_column(String(80))
+    email: Mapped[str] = mapped_column(String(160))
+    organization: Mapped[str | None] = mapped_column(String(160), nullable=True)
+    note: Mapped[str | None] = mapped_column(Text, nullable=True)
+    status: Mapped[str] = mapped_column(String(20), default="received")
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
 class AuditLog(AccountBase):
     __tablename__ = "audit_logs"
 

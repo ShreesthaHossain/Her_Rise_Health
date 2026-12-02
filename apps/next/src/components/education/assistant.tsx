@@ -278,7 +278,7 @@ export function HealthAssistant() {
         <Link href="/dashboard/privacy" className="text-plum">{copy.privacy}</Link>
         <Link href="/disclaimer" className="text-plum">{copy.disclaimer}</Link>
       </div>
-      <div className="mt-4 grid gap-4 md:grid-cols-[14rem_1fr]">
+      <div className="mt-4 grid min-w-0 gap-4 lg:grid-cols-[minmax(0,14rem)_minmax(0,1fr)]">
         {sidebar}
         <div className="rounded-[1.6rem] bg-secondary p-4">
           <div className="grid min-h-72 gap-3">
@@ -296,11 +296,11 @@ export function HealthAssistant() {
             )}
             {messages.map((message) =>
               message.role === "user" ? (
-                <div key={message.id} className="ml-auto max-w-[80%] rounded-2xl rounded-br-md bg-[#e7b4d8] px-4 py-2 text-sm text-ink">
+                <div key={message.id} className="ml-auto max-w-[min(85%,28rem)] rounded-2xl rounded-br-md bg-[#e7b4d8] px-4 py-2 text-sm break-words text-ink">
                   {message.content}
                 </div>
               ) : (
-                <article key={message.id} className="rounded-3xl bg-white/90 p-4 text-ink ring-1 ring-white">
+                <article key={message.id} className="min-w-0 rounded-3xl bg-white/90 p-4 break-words text-ink ring-1 ring-white">
                   <p className="flex items-center gap-2 text-sm font-medium">
                     <Sparkles className="size-4 text-plum" aria-hidden />
                     HerRise Assistant
@@ -366,7 +366,7 @@ export function HealthAssistant() {
               }}
               rows={1}
               placeholder={copy.placeholder}
-              className="max-h-28 min-h-10 flex-1 resize-none bg-transparent px-2 py-2 text-sm outline-none"
+              className="max-h-28 min-h-10 min-w-0 flex-1 resize-none bg-transparent px-2 py-2 text-sm outline-none"
             />
             <button type="submit" aria-label={copy.send} disabled={loading} className="grid size-10 place-items-center rounded-full bg-plum text-white disabled:opacity-60">
               <Send className="size-4" />

@@ -120,6 +120,7 @@
 
 html {
   scroll-behavior: smooth;
+  overflow-x: clip;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -147,6 +148,29 @@ body {
   font-family: var(--font-body), var(--font-bn), sans-serif;
   font-size: 1rem;
   line-height: 1.6;
+  overflow-wrap: break-word;
+}
+
+img,
+video {
+  max-width: 100%;
+  height: auto;
+}
+
+input,
+select,
+textarea {
+  max-width: 100%;
+}
+
+input[type="range"] {
+  width: 100%;
+}
+
+@media (max-width: 767px) {
+  body {
+    background-attachment: scroll;
+  }
 }
 
 ::selection {

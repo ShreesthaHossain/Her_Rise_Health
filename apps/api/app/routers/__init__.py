@@ -1,4 +1,4 @@
-from app.routers import account, admin, articles, auth, chat, consents, education, facilities, preferences, tracker, tracking, users
+from app.routers import account, admin, articles, auth, chat, consents, education, facilities, preferences, support, tracker, tracking, users, verification
 
 __all__ = [
     "account",
@@ -10,7 +10,9 @@ __all__ = [
     "education",
     "facilities",
     "preferences",
+    "support",
     "tracker",
     "tracking",
     "users",
+    "verification",
 ]

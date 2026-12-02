@@ -122,7 +122,7 @@ export function HealthTrendCards({ lengths, symptoms, wellness }: { lengths: num
 
 function AreaLengths({ data }: { data: { name: string; length: number }[] }) {
   return (
-    <div className="h-52">
+    <div className="h-52 min-w-0 w-full">
       <ResponsiveContainer width="100%" height="100%">
         <AreaChart data={data}>
           <defs>
@@ -181,8 +181,8 @@ function CycleBoard({ items, summary }: { items: CycleItem[]; summary: CycleSumm
         <p>{cursor ? monthTitle(cursor, locale) : t.loading}</p>
         <button type="button" aria-label={t.month} className="grid size-8 place-items-center rounded-full bg-white/70" onClick={() => cursor && setCursor(shiftMonth(cursor, 1))}>›</button>
       </div>
-      <div className="mt-3 grid grid-cols-7 gap-1 text-center text-[11px] text-ink/70">
-        {t.weekLetters.map((letter) => <span key={letter}>{letter}</span>)}
+      <div className="mt-3 grid grid-cols-7 gap-1 text-center text-[clamp(0.55rem,2.4vw,0.7rem)] leading-none text-ink/70">
+        {t.weekLetters.map((letter) => <span key={letter} className="min-w-0">{letter}</span>)}
       </div>
       <div className="mt-1 grid grid-cols-7 gap-1 text-center text-xs">
         {cells.map((cell) => {
@@ -208,8 +208,8 @@ function CycleBoard({ items, summary }: { items: CycleItem[]; summary: CycleSumm
           </li>
         )}
         {items.slice(0, 4).map((item) => (
-          <li key={item.id} className="flex items-center justify-between rounded-2xl bg-white/55 px-3 py-2 text-sm">
-            <span>{shortDate(item.period_start, locale)}{item.period_end ? "" : ` · ${t.ongoing}`}</span>
+          <li key={item.id} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-2xl bg-white/55 px-3 py-2 text-sm">
+            <span className="min-w-0">{shortDate(item.period_start, locale)}{item.period_end ? "" : ` · ${t.ongoing}`}</span>
             <span className="text-ink/80">{t[item.flow_level]}</span>
           </li>
         ))}
@@ -257,7 +257,7 @@ function CheckInDots({ items }: { items: WellnessItem[] }) {
     <Panel title={t.week}>
       {recent.length === 0 ? <EmptyNote text={t.empty} /> : (
         <div className="flex flex-wrap items-end justify-between gap-4">
-          <div className="flex flex-1 items-end gap-3 overflow-x-auto">
+          <div className="flex min-w-0 flex-1 items-end gap-3 overflow-x-auto">
             {recent.map((item) => (
               <div key={item.id} className="grid justify-items-center gap-2 text-[11px] text-muted">
                 <span className="rounded-full bg-[#e9a0d4]" style={{ width: 12 + item.energy_level * 8, height: 12 + item.energy_level * 8 }} title={`${t.energy} ${item.energy_level}`} />
@@ -267,7 +267,7 @@ function CheckInDots({ items }: { items: WellnessItem[] }) {
           </div>
           <div className="text-right">
             <p className="text-xs text-muted">{t.energy}</p>
-            <p className="text-5xl tracking-tight text-plum">{average}</p>
+            <p className="text-4xl tracking-tight text-plum sm:text-5xl">{average}</p>
             <p className="text-xs text-muted">/ 5</p>
           </div>
         </div>
@@ -321,6 +321,14 @@ export function DashboardHome({ view = "home" }: { view?: "home" | "insights" } 
     setHello(hour < 5 || hour >= 17 ? copy.goodEvening : hour < 12 ? copy.goodMorning : copy.goodAfternoon);
     setToday(dhakaToday());
   }, [copy.goodAfternoon, copy.goodEvening, copy.goodMorning]);
+
+  useEffect(() => {
+    const refresh = () => {
+      accountFetch<{ items: ReminderItem[] }>("/reminders").then((page) => setReminders(page.items)).catch(() => undefined);
+    };
+    window.addEventListener("herrise-notes", refresh);
+    return () => window.removeEventListener("herrise-notes", refresh);
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -394,6 +402,9 @@ export function DashboardHome({ view = "home" }: { view?: "home" | "insights" } 
     { key: "year", label: locale === "bn" ? "বছর" : "Year" },
   ];
   const todayNotes = reminders.filter((item) => item.enabled && item.on_todays_list);
+  const dayReminders = reminders
+    .filter((item) => item.enabled && item.schedule_config.frequency === "once" && item.schedule_config.date)
+    .sort((a, b) => String(a.schedule_config.date).localeCompare(String(b.schedule_config.date)));
 
   const todayCheck = wellness.find((item) => item.recorded_date === today);
 
@@ -438,19 +449,44 @@ export function DashboardHome({ view = "home" }: { view?: "home" | "insights" } 
     { slug: "comfort", image: noteThumb("en-comfort"), en: "Warmth, rest, and water", bn: "গরম সেক, বিশ্রাম, আর পানি" },
     { slug: "walk", image: noteThumb("en-walk"), en: "A short walk most days", bn: "বেশিরভাগ দিন একটু হাঁটা" },
     { slug: "sleep", image: noteThumb("en-sleep"), en: "A quieter evening", bn: "একটু শান্ত সন্ধ্যা" },
+    { slug: "cycle", image: noteThumb("en-cycle"), en: "Tracking a menstrual cycle", bn: "মাসিক চক্র নোট রাখা" },
+    { slug: "irregular", image: noteThumb("en-irregular"), en: "Irregular periods", bn: "অনিয়মিত মাসিক" },
+    { slug: "ovulation", image: noteThumb("en-ovulation"), en: "Ovulation and the fertile window", bn: "ডিম্বস্ফোটন" },
+    { slug: "hygiene", image: noteThumb("en-hygiene"), en: "Menstrual products and hygiene", bn: "মাসিকের সামগ্রী ও পরিচ্ছন্নতা" },
   ];
 
   if (view === "home") {
     return (
-      <div className="mx-auto grid w-full max-w-5xl gap-4 lg:grid-cols-2 lg:items-start">
-        <section className="rounded-[1.6rem] bg-surface p-4 text-ink ring-1 ring-line sm:p-5 lg:col-span-2">
-          <HomeCycleCalendar />
-        </section>
+      <div className="mx-auto grid w-full max-w-6xl gap-4">
+        <div className="grid min-w-0 items-start gap-4 lg:grid-cols-[minmax(18rem,28rem)_minmax(0,1fr)]">
+          <section className="mx-auto w-full max-w-md self-start rounded-[1.6rem] bg-surface p-4 text-ink ring-1 ring-line sm:p-5">
+            <HomeCycleCalendar />
+          </section>
+          <div className="flex h-full flex-col gap-3 self-stretch">
+            <ul className="grid h-full flex-1 auto-rows-fr content-stretch grid-cols-1 gap-3 sm:grid-cols-2" aria-label={locale === "bn" ? "লাইব্রেরি নোট" : "Library notes"}>
+              {readingNotes.map((note) => {
+                const title = locale === "bn" ? note.bn : note.en;
+                return (
+                  <li key={note.slug} className="h-full">
+                    <Link href={`/health-library/${locale === "bn" ? "bn" : "en"}-${note.slug}`} className="flex h-full min-h-20 items-center gap-3 rounded-[1.25rem] bg-surface p-2.5 pr-3 text-ink ring-1 ring-line">
+                      <img src={note.image} alt="" className="size-12 shrink-0 rounded-xl object-cover" />
+                      <span className="line-clamp-2 text-sm font-medium leading-snug">{title}</span>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+            <Link href="/dashboard/health-library" className="inline-flex h-11 w-full items-center justify-center rounded-full bg-plum px-5 text-sm text-white">
+              {locale === "bn" ? "আরও দেখুন" : "See more"}
+            </Link>
+          </div>
+        </div>
+        <div className="grid items-start gap-4 lg:grid-cols-2">
         <section className="rounded-[1.6rem] bg-panel px-5 py-6 text-panel-foreground sm:px-7">
           <p className="text-sm text-panel-foreground/80">{chanceLine}</p>
           <p className="mt-1 text-xs text-panel-foreground/70">{hello}{name ? `, ${name}` : ""}{dateLabel ? ` · ${dateLabel}` : ""}</p>
           <p className="mt-6 text-sm text-panel-foreground/80">{heroKicker}</p>
-          <h1 className="mt-1 text-[clamp(2.2rem,6vw,3.4rem)] leading-none tracking-tight">{heroValue}</h1>
+          <h1 className="mt-1 text-[clamp(1.8rem,4vw,2.5rem)] leading-none tracking-tight">{heroValue}</h1>
           {ovulationLeft != null && ovulationLeft >= 0 && (
             <p className="mt-3 text-sm text-panel-foreground/80">
               {locale === "bn" ? `আনুমানিক ডিম্বস্ফুটন: ${ovulationLeft} দিন বাকি` : `Estimated ovulation: ${ovulationLeft} ${ovulationLeft === 1 ? "day" : "days"} left`}
@@ -483,19 +519,6 @@ export function DashboardHome({ view = "home" }: { view?: "home" | "insights" } 
               <Link href="/dashboard/mental-wellness" className="inline-flex h-11 items-center rounded-full border border-line bg-surface px-4 text-sm">{t.checkIn}</Link>
             </div>
           </section>
-          <ul className="grid grid-cols-2 gap-3" aria-label={locale === "bn" ? "লাইব্রেরি নোট" : "Library notes"}>
-            {readingNotes.map((note) => {
-              const title = locale === "bn" ? note.bn : note.en;
-              return (
-                <li key={note.slug}>
-                  <Link href={`/health-library/${locale === "bn" ? "bn" : "en"}-${note.slug}`} className="flex h-full items-center gap-3 rounded-[1.4rem] bg-surface p-2 pr-3 text-ink ring-1 ring-line">
-                    <img src={note.image} alt="" className="size-16 shrink-0 rounded-2xl object-cover" />
-                    <span className="text-sm font-medium leading-snug">{title}</span>
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
           {emptyAccount && (
             <p className="text-sm text-muted">{locale === "bn" ? "আপনার যাত্রা এখান থেকে শুরু।" : "Your journey starts here."}</p>
           )}
@@ -505,6 +528,24 @@ export function DashboardHome({ view = "home" }: { view?: "home" | "insights" } 
             <Link href="/dashboard/privacy" className="text-plum underline">{t.privacyLine}</Link>
           </p>
         </div>
+        </div>
+        <section className="grid gap-3">
+          <h2 className="text-base font-medium">{locale === "bn" ? "দিনের নোট" : "Day reminders"}</h2>
+          {dayReminders.length === 0 ? (
+            <p className="rounded-[1.25rem] bg-surface px-4 py-3 text-sm text-muted ring-1 ring-line">
+              {locale === "bn" ? "ক্যালেন্ডারে Note বেছে একটি দিনে নোট রাখুন। সেটি এখানে দেখা যাবে।" : "Choose Note on the calendar and leave a reminder on any day. It shows up here."}
+            </p>
+          ) : (
+            <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              {dayReminders.map((item) => (
+                <li key={item.id} className="flex min-h-16 items-center gap-3 rounded-[1.25rem] bg-surface px-4 py-3 text-sm ring-1 ring-line">
+                  <span className="w-24 shrink-0 text-xs text-muted">{item.schedule_config.date}</span>
+                  <span className="min-w-0 leading-snug">{item.title}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
       </div>
     );
   }
@@ -518,7 +559,7 @@ export function DashboardHome({ view = "home" }: { view?: "home" | "insights" } 
         </div>
         <div className="flex rounded-full bg-ivory p-1" role="group" aria-label={locale === "bn" ? "সময়" : "Time range"}>
           {ranges.map((item) => (
-            <button key={item.key} type="button" aria-pressed={range === item.key} className={`h-9 rounded-full px-4 text-sm ${range === item.key ? "bg-plum text-white" : "text-muted"}`} onClick={() => setRange(item.key)}>
+            <button key={item.key} type="button" aria-pressed={range === item.key} className={`h-9 rounded-full px-3 text-xs sm:px-4 sm:text-sm ${range === item.key ? "bg-plum text-white" : "text-muted"}`} onClick={() => setRange(item.key)}>
               {item.label}
             </button>
           ))}
@@ -526,15 +567,15 @@ export function DashboardHome({ view = "home" }: { view?: "home" | "insights" } 
       </div>
       {loading && <LoadingNote text={t.loading} />}
       <SaveError message={error} />
-      <div className="grid items-start gap-4 xl:grid-cols-12">
-        <div className="xl:col-span-4"><CycleBoard items={cycles} summary={summary} /></div>
-        <div className="xl:col-span-5">
+      <div className="grid min-w-0 items-start gap-4 md:grid-cols-2 2xl:grid-cols-12">
+        <div className="min-w-0 md:col-span-2 2xl:col-span-4"><CycleBoard items={cycles} summary={summary} /></div>
+        <div className="min-w-0 2xl:col-span-5">
           <Panel title={t.sleepTrend}>
             {sleep.length === 0 ? <EmptyNote text={t.empty} /> : <AreaLengths data={sleep.map((item) => ({ name: item.recorded_date.slice(5), length: item.sleep_hours ?? 0 }))} />}
             <p className="mt-3 text-xs text-muted">{t.wellnessLede}</p>
           </Panel>
         </div>
-        <div className="xl:col-span-3">
+        <div className="min-w-0 2xl:col-span-3">
           <Panel title={t.navWellness}>
             <dl className="grid gap-3 text-sm">
               <div><dt className="text-xs text-muted">{t.cycleDay}</dt><dd className="text-2xl text-plum">{summary?.current_cycle_day ?? "—"}</dd></div>
@@ -544,10 +585,10 @@ export function DashboardHome({ view = "home" }: { view?: "home" | "insights" } 
             {summary?.disclaimer && <p className="mt-2 text-xs leading-relaxed text-muted">{summary.disclaimer}</p>}
           </Panel>
         </div>
-        <div className="xl:col-span-6">
+        <div className="min-w-0 md:col-span-2 2xl:col-span-6">
           <Panel title={t.history}>
             {lengths.length === 0 ? <EmptyNote text={t.notEnough} /> : <AreaLengths data={lengths.map((length, index) => ({ name: String(index + 1), length }))} />}
-            <dl className="mt-4 grid grid-cols-3 gap-3 text-sm">
+            <dl className="mt-4 grid grid-cols-1 gap-3 text-sm min-[420px]:grid-cols-3">
               <div><dt className="text-xs text-muted">{t.averageCycle}</dt><dd className="text-xl text-plum">{average ?? "—"}</dd></div>
               <div><dt className="text-xs text-muted">{t.records}</dt><dd className="text-xl text-plum">{today ? rangedCycles.length : "—"}</dd></div>
               <div><dt className="text-xs text-muted">{t.variation}</dt><dd className="text-xl text-plum">{variation ?? "—"}</dd></div>
@@ -555,8 +596,8 @@ export function DashboardHome({ view = "home" }: { view?: "home" | "insights" } 
             <p className="mt-3 text-xs text-muted">{t.statsNote}</p>
           </Panel>
         </div>
-        <div className="xl:col-span-3"><SymptomBars trends={{ frequency: distribution, points: symptomPoints }} /></div>
-        <div className="xl:col-span-3"><CheckInDots items={rangedWellness} /></div>
+        <div className="min-w-0 2xl:col-span-3"><SymptomBars trends={{ frequency: distribution, points: symptomPoints }} /></div>
+        <div className="min-w-0 2xl:col-span-3"><CheckInDots items={rangedWellness} /></div>
       </div>
       <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-5">
         {([

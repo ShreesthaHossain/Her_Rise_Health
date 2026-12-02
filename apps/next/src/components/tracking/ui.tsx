@@ -14,7 +14,7 @@ export function PageHeading({ title, lede }: { title: string; lede?: string }) {
   return (
     <div>
       <p className="eyebrow">HerRise</p>
-      <h1 className="mt-2 text-3xl tracking-tight text-ink md:text-4xl">{title}</h1>
+      <h1 className="mt-2 text-[clamp(1.7rem,6vw,2.25rem)] tracking-tight text-ink">{title}</h1>
       {lede && <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted">{lede}</p>}
     </div>
   );
@@ -22,7 +22,7 @@ export function PageHeading({ title, lede }: { title: string; lede?: string }) {
 
 export function MetricStrip({ items }: { items: { label: string; value: string | number }[] }) {
   return (
-    <dl className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+    <dl className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 @min-[46rem]:grid-cols-4">
       {items.map((item) => (
         <div key={item.label} className="rounded-[1.4rem] bg-surface px-4 py-4 ring-1 ring-line">
           <dt className="text-xs text-muted">{item.label}</dt>
@@ -38,7 +38,7 @@ export function Panel({ title, tone = "plain", children }: { title: string; tone
     ? "bg-secondary text-ink ring-1 ring-line"
     : "bg-surface ring-1 ring-line";
   return (
-    <section className={`rounded-[1.6rem] p-5 ${skin}`}>
+    <section className={`min-w-0 rounded-[1.6rem] p-4 sm:p-5 ${skin}`}>
       <h2 className="text-base font-medium">{title}</h2>
       <div className="mt-4">{children}</div>
     </section>
@@ -46,7 +46,7 @@ export function Panel({ title, tone = "plain", children }: { title: string; tone
 }
 
 export function Notice({ children }: { children: React.ReactNode }) {
-  return <p className="rounded-2xl bg-ivory px-4 py-3 text-sm leading-relaxed text-ink">{children}</p>;
+  return <p className="min-w-0 rounded-2xl bg-ivory px-4 py-3 text-sm leading-relaxed break-words text-ink">{children}</p>;
 }
 
 export function LoadingNote({ text }: { text: string }) {

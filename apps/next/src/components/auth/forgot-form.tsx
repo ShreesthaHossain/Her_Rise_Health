@@ -41,7 +41,7 @@ export function ForgotForm({ configured }: { configured: boolean }) {
         {done && <Status tone="success" title="Check your email">If the address can receive mail from this project, a reset link is on its way.</Status>}
         {formError && <Status tone="error" title="The link was not sent">{formError}</Status>}
         <TextField id="email" label="Email" type="email" autoComplete="email" error={form.formState.errors.email?.message} registration={form.register("email")} />
-        <button type="submit" disabled={!configured || form.formState.isSubmitting || done} className="inline-flex h-12 items-center justify-center rounded-full bg-plum text-sm font-medium text-primary-foreground disabled:opacity-60">
+        <button type="submit" disabled={!configured || form.formState.isSubmitting || done} className="inline-flex h-12 w-full items-center justify-center rounded-full bg-plum text-sm font-medium text-primary-foreground disabled:opacity-60">
           {form.formState.isSubmitting ? "Sending…" : "Send reset link"}
         </button>
         <Link href="/login" className="text-sm text-plum">Return to sign in</Link>

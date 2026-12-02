@@ -1088,6 +1088,7 @@ def _provider_out(row: HealthcareProvider, include_source: bool) -> dict:
         "booking_url": row.booking_url,
         "female_clinician": row.female_clinician,
         "online_consultation": row.online_consultation,
+        "partnership_label": row.partnership_label,
         "verification_status": row.verification_status,
         "verified_at": _iso(row.verified_at),
     }
@@ -1111,7 +1112,7 @@ def list_providers(db: Session, division: str, district: str, area: str, special
     if online is True:
         stmt = stmt.where(HealthcareProvider.online_consultation.is_(True))
     rows = db.scalars(stmt.order_by(HealthcareProvider.name.asc())).all()
-    return {"items": [_provider_out(row, False) for row in rows]}
+    return {"items": [_provider_out(row, True) for row in rows]}
 
 
 def provider_filters(db: Session) -> dict:

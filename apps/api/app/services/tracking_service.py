@@ -403,7 +403,7 @@ def create_reminder(db: Session, user_id: str, body: ReminderWrite) -> dict:
         user_id=user_id,
         title=body.title.strip(),
         reminder_type=body.reminder_type,
-        schedule_config=body.schedule_config.model_dump(),
+        schedule_config=body.schedule_config.model_dump(mode="json", by_alias=True),
         enabled=body.enabled,
         created_at=now,
         updated_at=now,
@@ -423,7 +423,7 @@ def update_reminder(db: Session, user_id: str, reminder_id: str, body: ReminderP
     if body.reminder_type is not None:
         row.reminder_type = body.reminder_type
     if body.schedule_config is not None:
-        row.schedule_config = body.schedule_config.model_dump()
+        row.schedule_config = body.schedule_config.model_dump(mode="json", by_alias=True)
     if body.enabled is not None:
         row.enabled = body.enabled
     row.updated_at = _now()

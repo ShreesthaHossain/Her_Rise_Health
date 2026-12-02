@@ -6,6 +6,7 @@ from app.account_db import get_account_db
 from app.dependencies.auth import Identity, require_admin
 from app.models_account import AuditLog
 from app.services.profile_service import list_directory, process_deletion
+from app.services.support_service import list_support_requests
 
 router = APIRouter(prefix="/admin", tags=["admin"])
 
@@ -13,6 +14,11 @@ router = APIRouter(prefix="/admin", tags=["admin"])
 @router.get("/users")
 def users(db: Session = Depends(get_account_db), _admin: Identity = Depends(require_admin)) -> list[dict]:
     return list_directory(db)
+
+
+@router.get("/support-requests")
+def support_requests(db: Session = Depends(get_account_db), _admin: Identity = Depends(require_admin)) -> dict:
+    return list_support_requests(db)
 
 
 @router.get("/audit")

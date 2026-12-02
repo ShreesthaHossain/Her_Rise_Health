@@ -1,11 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { accountFetch } from "@/lib/api/account";
 import { publicEducation, type ArticleCard } from "@/lib/education";
 import { noteThumb } from "@/lib/note-thumbs";
+import { DoodleBreak } from "@/components/brand";
 import { useMountedLocale } from "@/components/providers";
 
 type Category = { topic: string; title_en: string; title_bn: string; published_count: number };
@@ -127,7 +128,7 @@ export function LibraryBrowser({ detailBase }: { detailBase: string }) {
           value={query}
           onChange={(event) => setQuery(event.target.value)}
           placeholder={bn ? "পিসিওএস, মাসিকের ব্যথা" : "PCOS, period pain"}
-          className="h-12 min-w-0 flex-1 rounded-xl border border-line bg-surface px-4 text-sm"
+          className="h-12 min-w-0 w-full flex-1 basis-full rounded-xl border border-line bg-surface px-4 text-sm sm:basis-0"
           aria-label={copy.search}
         />
         {query && (
@@ -138,7 +139,7 @@ export function LibraryBrowser({ detailBase }: { detailBase: string }) {
       </form>
       <div className="min-w-0">
         <p className="text-xs text-muted">{copy.note}</p>
-        <div className="mt-3 flex max-w-full gap-2 overflow-x-auto pb-1">
+        <div className="mt-3 flex max-w-full gap-2 overflow-x-auto overscroll-x-contain pb-1">
           <button type="button" className={`h-11 shrink-0 rounded-full border px-4 text-sm ${topic === "" ? "border-plum bg-plum text-primary-foreground" : "border-line bg-surface"}`} onClick={() => setTopic("")}>
             {copy.all}
           </button>
@@ -162,20 +163,21 @@ export function LibraryBrowser({ detailBase }: { detailBase: string }) {
         <p className="rounded-2xl border border-dashed border-line bg-surface p-8 text-sm text-muted">{copy.empty}</p>
       ) : (
         <div className="grid gap-4 md:grid-cols-2">
-          {items.map((article) => (
-            <article key={article.id} className="flex flex-col rounded-[1.5rem] border border-line bg-surface p-5">
+          {items.map((article, index) => (
+            <Fragment key={article.id}>
+            <article className="flex flex-col rounded-[1.5rem] border border-line bg-surface p-5">
               <div className="flex items-start gap-4">
                 <img src={noteThumb(article.slug)} alt="" className="size-20 shrink-0 rounded-2xl object-cover" />
                 <div className="min-w-0">
                   <p className="text-xs tracking-[0.12em] text-plum uppercase">{article.topic.replaceAll("_", " ")}</p>
-                  <h2 className="mt-2 text-xl tracking-tight">{article.title}</h2>
+                  <h2 className="mt-2 text-xl tracking-tight break-words">{article.title}</h2>
                 </div>
               </div>
               <p className="mt-2 flex-1 text-sm leading-relaxed text-muted">{article.summary}</p>
               <p className="mt-3 text-xs text-muted">
                 {article.language === "bn" ? "বাংলা" : "English"} · {article.reading_minutes} {copy.minutes}
               </p>
-              <div className="mt-5 flex gap-3 text-sm">
+              <div className="mt-5 flex flex-wrap gap-3 text-sm">
                 <Link href={`${detailBase}/${article.slug}`} className="inline-flex h-11 items-center rounded-xl bg-plum px-4 text-primary-foreground">
                   {copy.read}
                 </Link>
@@ -184,6 +186,8 @@ export function LibraryBrowser({ detailBase }: { detailBase: string }) {
                 </button>
               </div>
             </article>
+            {index < items.length - 1 && (index + 1) % 4 === 0 ? <DoodleBreak index={index} className="col-span-full" /> : null}
+            </Fragment>
           ))}
         </div>
       )}

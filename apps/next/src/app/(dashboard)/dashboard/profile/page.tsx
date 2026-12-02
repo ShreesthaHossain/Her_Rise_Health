@@ -78,23 +78,23 @@ export default function ProfilePage() {
       {saved && <Status tone="success" title={saved}>The dashboard greeting uses this display name.</Status>}
       {!profile && !error && <div className="h-40 animate-pulse rounded-3xl bg-line/70" />}
       {profile && (
-        <form onSubmit={form.handleSubmit(onSubmit)} className="grid gap-4 rounded-[1.6rem] bg-surface p-6 ring-1 ring-line">
+        <form onSubmit={form.handleSubmit(onSubmit)} className="grid gap-4 rounded-[1.6rem] bg-surface p-4 ring-1 ring-line sm:p-6">
           <label className="grid gap-1.5 text-sm">
             Display name
-            <input className="h-12 rounded-2xl border border-line bg-ivory px-3" {...form.register("displayName")} />
+            <input className="h-12 w-full rounded-2xl border border-line bg-ivory px-3" {...form.register("displayName")} />
           </label>
           {form.formState.errors.displayName && <p className="text-sm text-[#6e2e3c]">{form.formState.errors.displayName.message}</p>}
           <p className="text-sm text-muted">Email: {profile.email ?? "Not available on this session"}</p>
           <label className="grid gap-1.5 text-sm">
             Preferred language
-            <select className="h-12 rounded-2xl border border-line bg-ivory px-3" {...form.register("preferredLanguage")}>
+            <select className="h-12 w-full rounded-2xl border border-line bg-ivory px-3" {...form.register("preferredLanguage")}>
               <option value="bn">বাংলা</option>
               <option value="en">English</option>
             </select>
           </label>
           <label className="grid gap-1.5 text-sm">
             Timezone
-            <select className="h-12 rounded-2xl border border-line bg-ivory px-3" {...form.register("timezone")}>
+            <select className="h-12 w-full rounded-2xl border border-line bg-ivory px-3" {...form.register("timezone")}>
               <option value="Asia/Dhaka">Asia/Dhaka</option>
               <option value="UTC">UTC</option>
             </select>
@@ -105,7 +105,7 @@ export default function ProfilePage() {
         </form>
       )}
       <form
-        className="grid gap-3 rounded-[1.6rem] bg-surface p-6 ring-1 ring-line"
+        className="grid gap-3 rounded-[1.6rem] bg-surface p-4 ring-1 ring-line sm:p-6"
         onSubmit={(event) => {
           event.preventDefault();
           void changeEmail();
@@ -113,7 +113,7 @@ export default function ProfilePage() {
       >
         <h3 className="text-lg">Email change</h3>
         <p className="text-sm text-muted">This uses Supabase verification. The new address replaces the old one only after you confirm it.</p>
-        <input type="email" required value={nextEmail} onChange={(event) => setNextEmail(event.target.value)} className="h-12 rounded-2xl border border-line bg-ivory px-3 text-sm" aria-label="New email" />
+        <input type="email" required value={nextEmail} onChange={(event) => setNextEmail(event.target.value)} className="h-12 w-full rounded-2xl border border-line bg-ivory px-3 text-sm" aria-label="New email" />
         <button type="submit" className="inline-flex h-11 w-fit items-center rounded-full border border-line px-5 text-sm text-plum">
           Send confirmation
         </button>

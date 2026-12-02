@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { DM_Serif_Display, Hind_Siliguri, Plus_Jakarta_Sans } from "next/font/google";
+import { CornerDoodles } from "@/components/brand";
 import { Providers } from "@/components/providers";
 import "./globals.css";
 
@@ -33,7 +34,8 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="bn" className={`${display.variable} ${body.variable} ${editorial.variable} ${bangla.variable} h-full antialiased`}>
-      <body className="min-h-full text-ink">
+      <body className="isolate min-h-full text-ink">
+        <CornerDoodles />
         <Providers>{children}</Providers>
       </body>
     </html>

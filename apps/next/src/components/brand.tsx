@@ -131,8 +131,8 @@ export function HerRiseCTASection({
   action: string;
 }) {
   return (
-    <section className="mx-auto max-w-6xl px-5 py-20 md:px-8">
-      <div className="relative overflow-hidden rounded-[2rem] bg-panel px-7 py-16 text-panel-foreground md:px-14">
+    <section className="mx-auto max-w-6xl px-4 py-12 sm:px-5 sm:py-20 md:px-8">
+      <div className="relative overflow-hidden rounded-[2rem] bg-panel px-5 py-12 text-panel-foreground sm:px-7 md:px-14 md:py-16">
         <Mark className="pointer-events-none absolute -top-8 -right-4 size-36 text-white/10" />
         <h2 className="editorial relative max-w-xl text-[clamp(2.2rem,4vw,3.6rem)] text-panel-foreground">{title}</h2>
         <p className="relative mt-4 max-w-lg text-panel-foreground/80">{text}</p>
@@ -144,9 +144,9 @@ export function HerRiseCTASection({
   );
 }
 
-function HeroDoodles() {
+export function HeroDoodles({ decorative = false }: { decorative?: boolean }) {
   return (
-    <svg viewBox="0 0 460 420" className="h-auto w-full text-ink" role="img" aria-label="Doodles of women, a sun, flowers, leaves, notes, and a calendar.">
+    <svg viewBox="0 0 460 420" className="h-auto w-full text-ink" role={decorative ? "presentation" : "img"} aria-hidden={decorative || undefined} aria-label={decorative ? undefined : "Doodles of women, a sun, flowers, leaves, notes, and a calendar."}>
       <g fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
         <circle cx="78" cy="72" r="26" fill="var(--doodle-sun)" />
         <path d="M78 28v14M78 102v14M34 72h14M108 72h14M46 40l10 10M110 104l-10-10M46 104l10-10M110 40l-10 10" />
@@ -202,6 +202,168 @@ function HeroDoodles() {
   );
 }
 
+function doodleFrame(className: string, children: ReactNode) {
+  return (
+    <svg viewBox="0 0 80 80" className={`text-ink ${className}`} fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+      {children}
+    </svg>
+  );
+}
+
+type DoodleKind = "sun" | "note" | "flower" | "leaf" | "calendar" | "bloom";
+
+const gapKinds: DoodleKind[] = ["flower", "sun", "leaf", "note", "bloom", "calendar"];
+
+function doodleArt(kind: DoodleKind) {
+  switch (kind) {
+    case "sun":
+      return (
+        <>
+          <circle cx="40" cy="40" r="14" fill="var(--doodle-sun)" />
+          <path d="M40 12v8M40 60v8M12 40h8M60 40h8M22 22l6 6M58 58l-6-6M22 58l6-6M58 22l-6 6" />
+        </>
+      );
+    case "note":
+      return (
+        <>
+          <rect x="10" y="16" width="52" height="44" rx="10" fill="var(--doodle-note)" />
+          <path d="M20 32h32M20 42h22" />
+          <path d="M50 16v10h10" fill="var(--doodle-fold)" />
+        </>
+      );
+    case "flower":
+      return (
+        <>
+          <circle cx="40" cy="34" r="8" fill="var(--doodle-dress)" />
+          <circle cx="30" cy="24" r="6" fill="var(--doodle-petal)" />
+          <circle cx="50" cy="23" r="6" fill="var(--doodle-petal-deep)" />
+          <circle cx="29" cy="42" r="5" fill="var(--doodle-fold)" />
+          <circle cx="51" cy="41" r="5" fill="var(--doodle-sun)" />
+          <path d="M40 44v18" />
+          <path d="M40 54c-10 4-16 1-20-5 8 0 13 3 20 6z" fill="var(--doodle-leaf)" />
+        </>
+      );
+    case "leaf":
+      return (
+        <>
+          <path d="M40 18c-12 4-18 2-24-6 10 0 16 4 24 8z" fill="var(--doodle-leaf)" />
+          <path d="M40 28c10 3 18 1 22-7-8 2-14 4-22 8z" fill="var(--doodle-leaf-soft)" />
+          <path d="M40 14v40" />
+        </>
+      );
+    case "calendar":
+      return (
+        <>
+          <rect x="16" y="18" width="48" height="40" rx="8" fill="var(--doodle-calendar)" />
+          <path d="M16 30h48" />
+          <circle cx="28" cy="18" r="3" fill="var(--doodle-calendar)" />
+          <circle cx="52" cy="18" r="3" fill="var(--doodle-calendar)" />
+        </>
+      );
+    case "bloom":
+      return (
+        <>
+          <circle cx="40" cy="36" r="7" fill="var(--doodle-dress)" />
+          <circle cx="31" cy="27" r="5" fill="var(--doodle-petal)" />
+          <circle cx="49" cy="26" r="5" fill="var(--doodle-petal-deep)" />
+          <circle cx="40" cy="36" r="3" fill="var(--doodle-sun)" />
+          <path d="M40 44v16" />
+        </>
+      );
+  }
+}
+
+export function MiniDoodle({ kind, className = "" }: { kind: DoodleKind; className?: string }) {
+  return doodleFrame(className, doodleArt(kind));
+}
+
+export function CardGapDoodle({ index }: { index: number }) {
+  return (
+    <div className="pointer-events-none flex justify-center py-1 sm:py-2" aria-hidden>
+      <MiniDoodle kind={gapKinds[index % gapKinds.length]} className={`w-12 opacity-90 sm:w-16 ${index % 2 === 0 ? "rotate-6" : "-rotate-12"}`} />
+    </div>
+  );
+}
+
+export function DoodleBreak({ index, className = "" }: { index: number; className?: string }) {
+  const slot = index % 3;
+  const align = slot === 0 ? "justify-start pl-[10%] sm:pl-[22%]" : slot === 1 ? "justify-center" : "justify-end pr-[10%] sm:pr-[22%]";
+  return (
+    <div className={`pointer-events-none flex py-2 ${align} ${className}`} aria-hidden>
+      <MiniDoodle kind={gapKinds[index % gapKinds.length]} className={`w-12 opacity-90 sm:w-14 ${slot === 1 ? "-rotate-6" : "rotate-6"}`} />
+    </div>
+  );
+}
+
+export function StaggerDoodle({ index }: { index: number }) {
+  const openRight = index % 2 === 0;
+  return (
+    <MiniDoodle
+      kind={gapKinds[(index + 2) % gapKinds.length]}
+      className={`pointer-events-none absolute top-1/2 z-10 hidden w-12 -translate-y-1/2 opacity-80 lg:block ${openRight ? "right-0 translate-x-[120%] rotate-6" : "left-0 -translate-x-[120%] -rotate-6"}`}
+    />
+  );
+}
+
+export function CornerDoodles() {
+  return (
+    <div className="pointer-events-none fixed inset-0 -z-10 overflow-hidden select-none print:hidden" aria-hidden>
+      {doodleFrame("absolute top-16 right-3 w-14 opacity-80 sm:top-20 sm:right-6 sm:w-16", (
+        <>
+          <circle cx="40" cy="40" r="14" fill="var(--doodle-sun)" />
+          <path d="M40 12v8M40 60v8M12 40h8M60 40h8M22 22l6 6M58 58l-6-6M22 58l6-6M58 22l-6 6" />
+        </>
+      ))}
+      {doodleFrame("absolute top-36 right-8 hidden w-12 -rotate-6 opacity-70 sm:block", (
+        <>
+          <rect x="10" y="16" width="52" height="44" rx="10" fill="var(--doodle-note)" />
+          <path d="M20 32h32M20 42h22" />
+          <path d="M50 16v10h10" fill="var(--doodle-fold)" />
+        </>
+      ))}
+      {doodleFrame("absolute top-[18%] left-2 w-12 opacity-45 sm:left-6 sm:w-14", (
+        <>
+          <circle cx="40" cy="34" r="8" fill="var(--doodle-dress)" />
+          <circle cx="30" cy="24" r="6" fill="var(--doodle-petal)" />
+          <circle cx="50" cy="23" r="6" fill="var(--doodle-petal-deep)" />
+          <circle cx="29" cy="42" r="5" fill="var(--doodle-fold)" />
+          <circle cx="51" cy="41" r="5" fill="var(--doodle-sun)" />
+          <path d="M40 44v18" />
+          <path d="M40 54c-10 4-16 1-20-5 8 0 13 3 20 6z" fill="var(--doodle-leaf)" />
+        </>
+      ))}
+      {doodleFrame("absolute top-[58%] left-[4%] hidden w-11 rotate-12 opacity-40 md:block", (
+        <>
+          <circle cx="40" cy="40" r="12" fill="var(--doodle-sun)" />
+          <path d="M40 16v6M40 58v6M16 40h6M58 40h6" />
+        </>
+      ))}
+      {doodleFrame("absolute bottom-16 left-6 w-12 -rotate-12 opacity-40 sm:bottom-20 sm:w-14", (
+        <>
+          <path d="M40 18c-12 4-18 2-24-6 10 0 16 4 24 8z" fill="var(--doodle-leaf)" />
+          <path d="M40 28c10 3 18 1 22-7-8 2-14 4-22 8z" fill="var(--doodle-leaf-soft)" />
+          <path d="M40 14v40" />
+        </>
+      ))}
+      {doodleFrame("absolute right-[18%] bottom-12 hidden w-12 opacity-40 lg:block", (
+        <>
+          <circle cx="40" cy="36" r="7" fill="var(--doodle-dress)" />
+          <circle cx="31" cy="27" r="5" fill="var(--doodle-petal)" />
+          <circle cx="49" cy="26" r="5" fill="var(--doodle-petal-deep)" />
+          <circle cx="40" cy="36" r="3" fill="var(--doodle-sun)" />
+          <path d="M40 44v16" />
+        </>
+      ))}
+      {doodleFrame("absolute top-[42%] right-2 hidden w-10 rotate-6 opacity-35 xl:block", (
+        <>
+          <rect x="16" y="18" width="48" height="40" rx="8" fill="var(--doodle-calendar)" />
+          <path d="M16 30h48" />
+        </>
+      ))}
+    </div>
+  );
+}
+
 export function HerRisePageHero({
   overline,
   title,
@@ -223,7 +385,7 @@ export function HerRisePageHero({
 }) {
   const lines = title.split(/(?<=[।.])\s+/).filter(Boolean);
   return (
-    <section className="mx-auto grid max-w-6xl items-center gap-6 px-5 pt-10 pb-16 md:grid-cols-[1.1fr_0.9fr] md:gap-10 md:px-8 md:pt-16">
+    <section className="mx-auto grid max-w-6xl items-center gap-6 px-4 pt-8 pb-12 sm:px-5 sm:pt-10 sm:pb-16 md:grid-cols-[1.1fr_0.9fr] md:gap-10 md:px-8 md:pt-16">
       <div>
         <HerRiseSectionLabel>{overline}</HerRiseSectionLabel>
         <h1 className="editorial mt-5 text-[clamp(2.4rem,4.6vw,4.6rem)] text-ink">
