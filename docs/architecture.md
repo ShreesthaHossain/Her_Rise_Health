@@ -166,11 +166,11 @@ apps/api/                                     BACKEND
 
 ### Shared tracking paths
 
-`tracker.py` is mounted before `tracking.py`, and both have no prefix. These paths therefore always reach `tracker.py`:
+`tracker.py` and `tracking.py` both have no prefix. These four paths are defined only in `tracker.py`, and both frontends use them:
 
 - `GET /cycles`, `POST /cycles`, `DELETE /cycles/{id}`, `GET /symptoms`
 
-Each handler checks for a Supabase bearer token first. With one, it calls `tracking_service` on Postgres. Without one, it uses the cookie and SQLite. The same-path handlers in `tracking.py` never run. A change to cycle or symptom listing has to be made in `tracker.py`, or the order in `main.py` has to change.
+Each handler checks for a Supabase bearer token first. With one, it calls `tracking_service` on Postgres. Without one, it uses the cookie and SQLite. Every other cycle and symptom route, such as `PATCH /cycles/{id}` and `POST /symptoms`, is in `tracking.py`. A change to listing, adding, or deleting cycles, or to listing symptoms, is made in `tracker.py`.
 
 ## Database — Supabase
 
