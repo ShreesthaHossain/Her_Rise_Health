@@ -123,7 +123,7 @@ export default function FeaturesPage() {
           return (
             <li key={title} className={index % 2 === 1 ? "lg:ml-[12%]" : "lg:mr-[12%]"}>
               <section className="rounded-[1.75rem] border border-line bg-surface p-7 md:p-9">
-                <p className="editorial text-3xl text-lilac">{`0${index + 1}`}</p>
+                <p className="editorial text-3xl text-plum">{`0${index + 1}`}</p>
                 <h2 className="mt-3 text-2xl tracking-tight">{title}</h2>
                 <p className="mt-2 max-w-xl text-sm leading-relaxed text-muted">{text}</p>
                 <div className="mt-5 flex flex-wrap gap-3 text-sm">
