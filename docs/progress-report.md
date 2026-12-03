@@ -182,7 +182,7 @@ Do these in order. Do not skip P0 items for polish work.
 
 ### Phase C — Product polish (P1)
 
-11. Browser QA pass: empty states, failed API, offline API, Bangla/English switch, mobile width. → Remaining.
+11. Browser QA pass: empty states, failed API, offline API, Bangla/English switch, mobile width. → **Partly done** (Vite library + article + Dhaka care verified in browser after CORS fix). Empty/offline/mobile still remaining.
 12. Document SMTP setup or keep “local verify only” clearly labeled in README. → **Done** (README already states local Verify and continue; migration list updated).
 13. Add a short CI workflow: API pytest + Next typecheck/lint. → **Done** (`.github/workflows/ci.yml`).
 14. Smoke e2e checklist checked into `docs/` (pass/fail table). → **Done** (`docs/e2e-checklist.md`).

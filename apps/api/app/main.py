@@ -18,16 +18,21 @@ async def lifespan(_app: FastAPI):
     yield
 
 
+def _cors(application: FastAPI) -> None:
+    application.add_middleware(
+        CORSMiddleware,
+        allow_origins=settings.cors_origin_list,
+        allow_credentials=True,
+        allow_methods=["*"],
+        allow_headers=["*"],
+    )
+
+
 app = FastAPI(title="HerRise Health API", lifespan=lifespan)
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=settings.cors_origin_list,
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
+_cors(app)
 
 api = FastAPI()
+_cors(api)
 api.include_router(auth.router)
 api.include_router(verification.router)
 api.include_router(articles.router)

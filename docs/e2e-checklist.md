@@ -13,9 +13,9 @@ API smoke for A1–A7 and B1/B2 pages/B5–B7 was run automatically on 4 Decembe
 | A2 | Register with bad email or short password → 422 / form error | Pass |
 | A3 | Register valid account → signed in | Pass |
 | A4 | Sign out, then sign in | Pass |
-| A5 | Library search `menstrual` → open “Menstrual health: what to know” | Pass |
+| A5 | Library search `menstrual` → open “Menstrual health: what to know” | Pass (API + browser) |
 | A6 | Save cycle start, end, flow, symptom → row appears | Pass |
-| A7 | Care list district Dhaka → facility rows (phones may be empty) | Pass |
+| A7 | Care list district Dhaka → facility rows (phones may be empty) | Pass (API + browser) |
 
 ## B. Next.js product path (optional add-on)
 
