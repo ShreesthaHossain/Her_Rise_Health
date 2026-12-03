@@ -61,7 +61,7 @@ apps/next/                                    FRONTEND
     │   ├── (public)/                         Pages before sign-in
     │   │   ├── page.tsx                      Home
     │   │   ├── about/  features/  support/
-    │   │   ├── contact/                      Shown only. Does not send a message.
+    │   │   ├── contact/                      Saves a general inquiry through the API
     │   │   ├── privacy/  terms/  disclaimer/
     │   │   ├── doctors/                      Care list
     │   │   └── health-library/               Public notes
@@ -204,7 +204,7 @@ Login: Supabase Auth. Confirmation on this computer uses **Verify and continue**
 
 | Gap | Frontend | Backend | Missing |
 |---|---|---|---|
-| Email delivery | Register and forgot-password forms | `verification.py` prepares a local token only | A custom mail server in Supabase, so a normal inbox receives the link |
+| Inbox email delivery | Register and forgot-password can still request Supabase mail | Local **Verify and continue** prepares a one-time token on this computer | Optional custom SMTP in Supabase for real inboxes; local demo does not require it |
 | Contact | `(public)/contact` | No send route | The page does not send a message |
 | Payments | Support page copy | No checkout route | No price and no payment |
 | Partnerships | Support page copy | No partner records | No signed partner, no named client, no request form |

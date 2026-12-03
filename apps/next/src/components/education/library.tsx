@@ -139,15 +139,15 @@ export function LibraryBrowser({ detailBase }: { detailBase: string }) {
       </form>
       <div className="min-w-0">
         <p className="text-xs text-muted">{copy.note}</p>
-        <div className="mt-3 flex max-w-full gap-2 overflow-x-auto overscroll-x-contain pb-1">
-          <button type="button" className={`h-11 shrink-0 rounded-full border px-4 text-sm ${topic === "" ? "border-plum bg-plum text-primary-foreground" : "border-line bg-surface"}`} onClick={() => setTopic("")}>
+        <div className="mt-3 flex max-w-full flex-wrap gap-2">
+          <button type="button" className={`h-11 rounded-full border px-4 text-sm ${topic === "" ? "border-plum bg-plum text-primary-foreground" : "border-line bg-surface"}`} onClick={() => setTopic("")}>
             {copy.all}
           </button>
           {topics.map((item) => (
             <button
               key={item.topic}
               type="button"
-              className={`h-11 shrink-0 rounded-full border px-4 text-sm ${topic === item.topic ? "border-plum bg-plum text-primary-foreground" : "border-line bg-surface"}`}
+              className={`h-11 rounded-full border px-4 text-sm ${topic === item.topic ? "border-plum bg-plum text-primary-foreground" : "border-line bg-surface"}`}
               onClick={() => setTopic(item.topic)}
             >
               {bn ? item.title_bn : item.title_en} ({item.published_count})

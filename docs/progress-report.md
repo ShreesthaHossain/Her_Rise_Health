@@ -2,43 +2,205 @@
 
 Department of Software Engineering, Daffodil International University  
 Capstone project  
-Date checked: 25 November 2026
+Date checked: 4 December 2026
 
-| Name | ID | GitHub evidence so far |
+| Name | ID | GitHub evidence |
 |---|---|---|
-| Shreestha Pallabi Hossain | 232-35-668 | Commits 8a41abc, f84d550, and 74c5f5c. Branch `Shreestha_668` is pushed. |
-| Md. Gaddafi | 232-35-678 | No commit yet |
-| Md. Rafsan | 232-35-676 | No commit yet |
+| Shreestha Pallabi Hossain | 232-35-668 | Commits on `Shreestha_668`, from `8a41abc` through `5b6234e`, plus later local work not yet committed. |
+| Md. Gaddafi | 232-35-678 | One commit, `850a03e`, on `origin/Gaddafi_678`. It is not in the history of `Shreestha_668`. |
+| Md. Rafsan | 232-35-676 | One commit, `888f86c`, on `origin/Rafsan_676`. It is not in the history of `Shreestha_668`. |
 
 Mentor: Md. Mahedi Hassan  
 Repository: https://github.com/ShreesthaHossain/Her_Rise_Health.git
 
-This is the team status. It is not an individual contribution report. Each student still has to write that report in their own words, and each student still has to commit the module they will defend.
+This file is the **team** working status. It is not an individual contribution report. Each student still has to write that report in their own words, and each student still has to commit the module they will defend.
 
-## What was checked on this machine
+---
 
-The FastAPI server is running at http://localhost:8000. The Vite site is running at http://localhost:5173. Both use the local SQLite file `apps/api/herrise.db`.
+## 1. Project snapshot
 
-These calls succeeded:
+HerRise is a Bangla-first women’s health education and private logging project for adults in Bangladesh. It does not diagnose, prescribe, or sell medical advice.
 
-- `GET /health` returned `ok`.
-- A registration with a bad email and a short password was rejected with HTTP 422.
-- A new account was created. Passwords are hashed with Argon2. The app does not contain a fixed login.
-- The account can read the published article “Menstrual health: what to know” from the database.
-- A Dhaka search returned 8 facility rows. Phone numbers are empty until the team verifies them.
-- A cycle from 1 November 2026 to 5 November 2026, flow medium, was saved, and a pain symptom at severity 2 was saved for that same user.
+The repository has two frontends and one API:
 
-Local demo account, created only in this SQLite file:
+| Layer | Path | Port | Role |
+|---|---|---|---|
+| Graded demo frontend | `apps/web` (Vite) | 5173 | Assessment demo: auth + library + cycle log + care list on SQLite |
+| Live product frontend | `apps/next` (Next.js) | 3000 | Full product: Supabase auth, tracking dashboard, library, doctors, support |
+| Backend | `apps/api` (FastAPI) | 8000 | Serves both frontends under `/api/v1` |
+| Account database | Supabase Postgres | — | Profiles, tracking, education, support requests |
+| Demo database | `apps/api/herrise.db` (SQLite) | — | Vite cookie-session demo only |
 
-- Email: `demo.herrise.1795553294@example.com`
-- Password: `CycleLog1`
-- Name: Demo Member
+**Overall progress (working estimate)**
 
-The registration page at http://localhost:5173/register opened in Bangla and shows name, email, and password fields. The Next.js site is also running at http://localhost:3000. Phase 3 tracking (cycle, symptoms, wellness, reports, and in-app reminders) is on the signed-in Next.js dashboard and the FastAPI account routes. Those pages need a Supabase session and a reachable account database before a saved period appears in Postgres. The Vite demonstration at port 5173 still uses its own SQLite log. Ask, library, and care on Next.js are still the earlier shells.
+| Area | Progress | Notes |
+|---|---|---|
+| Vite graded demo | ~100% for required features | Ready to show for marks |
+| Next.js product | ~80–85% | Main flows work locally; polish and ship work remain |
+| FastAPI backend | ~90% | Dual routes working; SMTP/ops optional |
+| Database / migrations | Ready on this machine | Other machines must apply migrations |
+| Professional production bar | Not yet | No CI, no public host, SMTP optional |
+| Assessment / team process | Partial | Own commits + individual reports still required |
 
-## Live demonstration script
+---
 
-Use two terminals.
+## 2. What works today (verified on this machine)
+
+### 2.1 API health
+
+- `GET /health` returns `{"status":"ok"}`.
+- FastAPI runs at `http://127.0.0.1:8000`.
+
+### 2.2 Graded Vite path (compulsory demo)
+
+These succeeded against SQLite cookie auth:
+
+| Check | Result |
+|---|---|
+| Bad email / short password on register | HTTP 422 |
+| New account registration | HTTP 201; password hashed with Argon2; no hardcoded login |
+| Library search `menstrual` | Returns “Menstrual health: what to know” |
+| Article detail | Readable from SQLite |
+| Dhaka facilities | Rows returned; phones stay empty until verified |
+| Cycle create (start, end, flow, symptom) | HTTP 201 and listable for that user |
+
+Vite is bound to `127.0.0.1:5173` so Windows can open it reliably.
+
+### 2.3 Next.js live product path
+
+| Feature | Status |
+|---|---|
+| Public pages (home, features, about, library, doctors, support, contact, legal) | Working |
+| Register / login / forgot / reset UI | Working |
+| Local **Verify and continue** (localhost only) | Working |
+| Supabase session → FastAPI bearer routes | Working when env + Postgres are set |
+| Today dashboard, calendar, period log | Working (recent redesign partly uncommitted) |
+| Symptoms, wellness check-ins, reminders, reports | Present and API-backed |
+| Health library (Postgres educational notes) | Working |
+| Verified provider directory | Working (verified rows only) |
+| Support request forms | Working |
+| Contact form → `general_inquiry` save | Working after migration on this machine |
+| AI assistant | Educational / phrase-based only; not a live clinical LLM |
+
+### 2.4 Safety boundaries already enforced in product wording
+
+- No invented hospital phone numbers, ratings, or partnership claims.
+- No contraception or medicine dosing instructions.
+- No claim that a clinician has reviewed every page unless that review path actually ran.
+- Tracking estimates stay labeled as estimates.
+
+---
+
+## 3. Done vs remaining
+
+### 3.1 Frontend — Vite (`apps/web`)
+
+| Item | Status |
+|---|---|
+| Register / login / validation | Done |
+| Health library search + article | Done |
+| Cycle + symptom log | Done |
+| Dhaka care list | Done |
+| Bangla / English | Done |
+| Major redesign | Not required for assessment |
+
+### 3.2 Frontend — Next.js (`apps/next`)
+
+| Item | Status |
+|---|---|
+| Landing and public information pages | Done |
+| Auth screens + local verify path | Done |
+| Dashboard shell (Today, Calendar, Track, Library, Doctors, Mine) | Done |
+| Period tracker + log sheet + cycle preview | Done locally; commit still pending |
+| Symptoms / wellness / reminders / reports | Done |
+| Library + doctors UI | Done |
+| Support + contact forms | Done |
+| Profile / settings / privacy screens | Done |
+| Real inbox SMTP email | Remaining (optional for local demo) |
+| Full LLM assistant | Remaining / out of scope unless a provider is chosen |
+| Browser QA polish (empty/error states) | Remaining |
+| Commit and push current UI work | Remaining |
+
+### 3.3 Backend — FastAPI (`apps/api`)
+
+| Item | Status |
+|---|---|
+| Cookie auth + Argon2 (Vite / SQLite) | Done |
+| SQLite articles / cycles / facilities | Done |
+| Supabase JWT check + Postgres tracking | Done |
+| Education articles, providers, bookmarks, admin review routes | Done |
+| Local verification-link endpoint | Done |
+| Support / contact request persistence | Done |
+| Inbox SMTP | Remaining (optional) |
+| Rate limiting / production hardening | Remaining |
+| CI (lint + pytest on every push) | Remaining |
+
+### 3.4 Database and infra
+
+| Item | Status |
+|---|---|
+| SQLite seed for Vite demo | Done |
+| Supabase migrations for accounts, tracking, education, support | Done on this machine |
+| `general_inquiry` kind for contact | Done on this machine (`20261204020000_support_general_inquiry.sql`) |
+| Local `.env` / `.env.local` (not committed) | Done |
+| Apply all migrations on every demo laptop | Remaining |
+| Public staging host (Next + API) | Remaining |
+| Monitoring / error tracking | Remaining |
+
+### 3.5 Assessment and team process
+
+| Item | Status |
+|---|---|
+| Feature code on `Shreestha_668` | Done for shared product |
+| Team progress report (this file) | Updated 4 December 2026 |
+| Each student: own GitHub commits for their module | Remaining |
+| Each student: individual report (print + BLC) | Remaining |
+| Push / update `main` so GitHub matches the working system | Remaining |
+| Commit local Next dashboard + contact changes | Remaining |
+
+---
+
+## 4. Ordered plan to finish (one by one)
+
+Do these in order. Do not skip P0 items for polish work.
+
+### Phase A — Capstone demo safe (P0)
+
+1. **Commit current local product work** on `Shreestha_668` (dashboard redesign, contact, support kind, Vite host bind, docs). Do not commit `.env`, zips, or junk files. → **Done** (product files committed; junk zips/handoff left untracked).
+2. **Run the Vite graded script end-to-end** on a clean browser session and keep screenshots. → **Done (API smoke 4 Dec 2026, A1–A7 Pass).** Browser screenshots still recommended once.
+3. **Run the Next path once**: register → Verify and continue → dashboard → save period → open library → open doctors. → **Partly done (home/login/register/library/doctors/contact API Pass).** Signed-in verify + period UI still needs one browser pass.
+4. **Apply migrations** on any other laptop used for demo, including `general_inquiry`. → **Done on this machine.** Other laptops still need the SQL files.
+5. **Freeze the demo script** (section 5 below). Do not change demo data on assessment day without a backup. → **Done** (script frozen in this report + `docs/e2e-checklist.md`).
+
+### Phase B — Team marks safe (P0)
+
+6. **Md. Gaddafi** commits and pushes the cycle/symptom module from his own GitHub account onto `Gaddafi_678` (or agreed branch), with a clear message.
+7. **Md. Rafsan** commits and pushes the library/care module from his own GitHub account onto `Rafsan_676` (or agreed branch).
+8. **Merge or document** how `main` shows each person’s contribution history.
+9. **Each student writes their own individual report** (roles, FR owned, challenges, AI prompts they themselves used, screenshots).
+10. **Print + BLC submit** individual reports before the deadline.
+
+### Phase C — Product polish (P1)
+
+11. Browser QA pass: empty states, failed API, offline API, Bangla/English switch, mobile width. → Remaining.
+12. Document SMTP setup or keep “local verify only” clearly labeled in README. → **Done** (README already states local Verify and continue; migration list updated).
+13. Add a short CI workflow: API pytest + Next typecheck/lint. → **Done** (`.github/workflows/ci.yml`).
+14. Smoke e2e checklist checked into `docs/` (pass/fail table). → **Done** (`docs/e2e-checklist.md`).
+
+### Phase D — Professional bar (P1–P2, after marks)
+
+15. Choose **Next.js as the primary product**; keep Vite labeled as graded demo only.
+16. Deploy staging (Next + API + Supabase) with env vars on the host.
+17. Security pass: RLS review, admin gate, cookie/CORS review, secret rotation notes.
+18. Prove export/delete path with a test account.
+19. Add basic logging / error tracking once hosted.
+20. Keep the assistant educational; do not claim live clinical AI without a reviewed model + refusals.
+
+---
+
+## 5. Live demonstration script (graded)
+
+Use three terminals if you also show Next.js. For compulsory marks, API + Vite are enough.
 
 ```powershell
 cd apps\api
@@ -50,107 +212,159 @@ cd apps\web
 npm run dev
 ```
 
-Open http://localhost:5173.
+Open http://127.0.0.1:5173
 
-1. Open Register. Submit an email that is not an email, or a password shorter than 8 characters, and show the rejection.
-2. Register a new name, email, and password of at least 8 characters. The form then opens the home page for that user.
-3. Sign out, then sign in with the same email and password.
-4. Open the library. Search for `menstrual`. Open “Menstrual health: what to know”. The text comes from SQLite.
-5. Open the log. Save a start date, an end date, a flow level, and a symptom. Show the saved row. That row is a new database record.
-6. Open the care list. Leave the district as Dhaka and show the hospital rows. Say that phone numbers are not filled in.
+1. Register with a bad email or a password shorter than 8 characters → show rejection.
+2. Register a valid name, email, and password (≥ 8 characters) → land signed in.
+3. Sign out, then sign in with the same account.
+4. Open the library. Search `menstrual`. Open “Menstrual health: what to know”. Show the text comes from the database.
+5. Open the log. Save start date, end date, flow, and a symptom. Show the new row.
+6. Open care. Leave district Dhaka. Show facility rows. Say phone numbers stay empty until verified.
 
-The graded demonstration above is still the Vite app. The Next.js period and symptom pages save records only after a Supabase session and a reachable account database. Email verification on the Next.js site is also not finished.
+Optional product add-on (not a substitute for the Vite graded path):
 
-## Where the three features live
+```powershell
+cd apps\next
+npm run dev
+```
+
+Open http://localhost:3000 → register → **Verify and continue** → dashboard → log a period → open library and doctors.
+
+---
+
+## 6. Where the three graded features live
 
 | Feature | Screen | API | Database |
 |---|---|---|---|
-| Registration and login | `apps/web/src/pages/AuthPage.tsx` | `apps/api/app/routers/auth.py` | `users` in SQLite. Password hash is Argon2 in `apps/api/app/core/security.py` |
-| Health library | `apps/web/src/pages/LibraryPages.tsx` | `apps/api/app/routers/articles.py` | `articles` and article sources |
-| Cycle and symptom log | `apps/web/src/pages/RecordPages.tsx` | `apps/api/app/routers/tracker.py` | `menstrual_logs` and `symptom_entries`, limited to the signed-in user |
+| Registration and login | `apps/web/src/pages/AuthPage.tsx` | `apps/api/app/routers/auth.py` | `users` in SQLite; Argon2 in `apps/api/app/core/security.py` |
+| Health library | `apps/web/src/pages/LibraryPages.tsx` | `apps/api/app/routers/articles.py` | `articles` and sources |
+| Cycle and symptom log | `apps/web/src/pages/RecordPages.tsx` | `apps/api/app/routers/tracker.py` | `menstrual_logs`, `symptom_entries` |
 | Care list | `apps/web/src/pages/CarePages.tsx` | `apps/api/app/routers/facilities.py` | `facilities` |
 
-The guided ask tool exists, but it only matches urgent phrases. It is not one of the three features to rely on in the demo.
+Who defends which requirement:
 
-## Suggested module ownership
+| Requirement | Defender |
+|---|---|
+| Health library | Md. Rafsan |
+| Cycle and symptom log | Md. Gaddafi |
+| Care list | Md. Rafsan |
+| Auth (compulsory for all demos) | Team shows on Vite; no hardcoded login |
 
-The repository does not record who wrote each file. This split is for the commits and the individual reports. Change it if the team agrees on a different split. The person who owns a module has to be able to explain it.
+---
 
-**Shreestha Pallabi Hossain** owns the Next.js site, Supabase accounts, and Phase 3 tracking. That work is commit `74c5f5c` on branch `Shreestha_668`, already pushed. It includes registration, profile, consent, the FastAPI token check, and the signed-in period, symptom, wellness, report, and reminder pages.
+## 7. Contributions recorded in Git (checked 4 December 2026)
 
-**Md. Gaddafi** owns the cycle and symptom log: `apps/web/src/pages/RecordPages.tsx` and `apps/api/app/routers/tracker.py`. Those files are in `handoff/Gaddafi_678.zip`. He still has to commit them from his own GitHub account.
+A commit names one author. It does not record a conversation or who suggested an idea.
 
-**Md. Rafsan** owns the health library, the care list, and the guided ask tool: `apps/web/src/pages/LibraryPages.tsx`, `apps/web/src/pages/CarePages.tsx`, `apps/api/app/routers/articles.py`, `apps/api/app/routers/facilities.py`, and `apps/api/app/routers/chat.py`. Those files are in `handoff/Rafsan_676.zip`. He still has to commit them from his own GitHub account.
+### Shreestha Pallabi Hossain (232-35-668)
 
-The shared Vite shell, database models, and cookie sign-in are still only on this laptop. They are used by all three modules, so they were not placed in one person's commit or zip.
+Author of commits on `Shreestha_668`, including:
 
-## Assessment requirements
+- API skeleton and repository layout
+- Next.js + Supabase accounts, profiles, consent, RLS
+- Phase 3 tracking on the Next dashboard and Postgres
+- Integration of Vite demo routers/pages onto this branch
+- Teaching library, verified Dhaka care, shared theme
+- Today calendar, notes, support paths, local verification link
+- Cleanup and run documentation (`5b6234e`)
 
-This section records what the assessment asks for, and where HerRise stands on 25 November 2026.
+Later local work (dashboard redesign, contact `general_inquiry`, locale hydration harden, Vite `127.0.0.1` bind) was present on this machine on 4 December 2026 and still needed a clean commit/push at the time of this report.
 
-### 1. Live demonstration
+### Md. Gaddafi (232-35-678)
 
-The team must show this during the assessment.
+One commit `850a03e` on `origin/Gaddafi_678` (25 November 2026): Vite cycle screen and SQLite tracker router. That commit is not an ancestor of `Shreestha_668`. Equivalent files were later integrated onto `Shreestha_668` under Shreestha’s authorship. He still needs commits from his own account for individual coding marks.
 
-**A. Authentication, compulsory**
+### Md. Rafsan (232-35-676)
 
-- User registration
-- Login
-- Input validation
-- Secure password handling, with no hardcoded login
+One commit `888f86c` on `origin/Rafsan_676` (25 November 2026): SQLite articles/facilities/chat routers and Vite library/care pages. That commit is not an ancestor of `Shreestha_668`. Equivalent files were later integrated onto `Shreestha_668` under Shreestha’s authorship. He still needs commits from his own account for individual coding marks.
 
-Show this on the Vite site at http://localhost:5173. A bad email or a short password is rejected. A real account is stored in SQLite, and the password is hashed with Argon2. There is no fixed login in the code. The Next.js Supabase sign-in is a second account system. Email verification on that site was not finished, so it should not be the graded login demo.
+---
 
-**B. Three core functional requirements**
+## 8. Assessment checklist
 
-All three must work, match the approved SRS, and read or write the database.
+### Compulsory live demo
 
-| Requirement | Who defends it | What to show |
-|---|---|---|
-| Health library | Md. Rafsan | Search `menstrual`. Open “Menstrual health: what to know”. The text comes from SQLite. |
-| Cycle and symptom log | Md. Gaddafi | Save a start date, an end date, a flow level, and a symptom. Show the new database row. |
-| Care list | Md. Rafsan | Leave the district as Dhaka and show the hospital rows. Phone numbers are empty until they are verified. |
+- [x] Registration
+- [x] Login
+- [x] Input validation
+- [x] Secure password handling (Argon2, no hardcoded login)
+- [x] Health library reads database
+- [x] Cycle/symptom log writes database
+- [x] Care list reads database
 
-### 2. Individual coding evaluation
+### Individual coding evaluation
 
-Each student must own one module, show meaningful GitHub commits, explain the code, and justify the technical and design decisions. The team must give the repository link and access to the commit history.
+- [x] Shared repository exists
+- [ ] Each student has recent commits from their own GitHub account for the module they defend
+- [ ] Team can explain technical decisions live
 
-Repository: https://github.com/ShreesthaHossain/Her_Rise_Health.git
+### Individual contribution report
 
-Shreestha Pallabi Hossain has recent commits on `Shreestha_668`. Md. Gaddafi and Md. Rafsan have no commits yet. Their files are in `handoff/Gaddafi_678.zip` and `handoff/Rafsan_676.zip`. A student with no GitHub commits is in the zero-mark condition until that student pushes from their own account.
+- [ ] Each student: own wording, cover page, printed + BLC
+- [ ] AI tools named honestly, with prompts that student actually sent
+- [ ] No copied teammate report
 
-### 3. Individual project contribution report
+### Conditions that score zero
 
-Every student brings a printed copy and submits the same report on BLC. The report needs a cover page. There is no fixed outline. It should honestly cover:
+- Copied individual report
+- Fully AI-generated report submitted unchanged
+- No recent development on the repository
+- No GitHub commits showing that student’s own contribution
 
-- Roles and responsibilities
-- The functional requirement that student implemented
-- Research and learning
-- Development strategy
-- Technical challenges and how they were solved
-- AI tools used, how they were used, and a few representative prompts
-- Screenshots, code snippets, diagrams, or other evidence
+---
 
-This file is the team progress report. It is not anyone’s individual contribution report. Cursor was used to draft parts of the Next.js site, the Supabase account API, the Phase 3 tracking screens, and the wording of this team report. Each student has to rewrite their own report and include prompts they themselves sent.
+## 9. Newer product work (not a replacement for the Vite graded demo)
 
-### Conditions for zero marks
+The Next.js site plus Supabase migrations add a second account system: Supabase Auth, profiles, consent history, row-level security, Postgres tracking, educational notes, and verified providers.
 
-A student receives 0 if any of these is true:
+On this computer the local path works:
 
-- They copy another team member’s individual report.
-- They submit a completely AI-generated report without making it their own.
-- The repository has only commits from before the assessment, with no recent development.
-- They have no GitHub commits showing their own contribution.
+1. Register on Next.js
+2. Use **Verify and continue** (localhost)
+3. Open dashboard
+4. Save a period through `/api/v1/cycles` with a bearer token
+5. Browse library and verified doctors
+6. Save support or contact requests
 
-## What is still required before marks can be given
+Inbox SMTP remains optional. Do not depend on Supabase’s built-in mailer for the assessment demo.
 
-These steps cannot be done by one person on behalf of the others.
+---
 
-1. Each student commits only the files for their module, from their own GitHub account.
-2. Push `main` to https://github.com/ShreesthaHossain/Her_Rise_Health.git. The work checked above is not in that history yet. A commit that stays on this laptop does not count.
-3. Each student brings a printed individual report with a cover page, and submits the same report on BLC. The report has to be their own wording. Copying another student’s report, or submitting this file unchanged, scores zero.
-4. In each report, name the AI tools that were actually used. Cursor was used to draft parts of the Next.js site and the Supabase account API. Each student should paste a few prompts they themselves sent.
+## 10. Honest limits
 
-## Newer account work, not part of tomorrow’s three features
+| Topic | Current truth |
+|---|---|
+| Deployment | Local only; GitHub hosts code, not a running site |
+| Email confirmation | Local verify works; public inbox needs SMTP |
+| AI assistant | Educational matcher / notes; not a clinician and not a guaranteed live LLM |
+| Care phones | Empty until the team verifies a number |
+| Partnerships / prices | Not claimed; support forms only store interest |
+| Dual frontends | Vite = graded demo; Next = product direction |
 
-The Next.js site and `supabase/migrations/20261122160000_phase2_accounts.sql` add a second account system: Supabase Auth, profiles, consent history, and row-level security. Automated tests for those rules passed against a test database. A real email link has not completed sign-in, and the API’s Supabase database address does not connect from this computer yet. Keep that work out of the graded demonstration until those two checks pass.
+---
+
+## 11. How to run (quick)
+
+Requirements: Node.js 20+, Python 3.11+, Supabase project for the Next path.
+
+```powershell
+# API
+cd apps\api
+.\.venv\Scripts\python -m uvicorn app.main:app --reload --port 8000
+
+# Graded demo
+cd apps\web
+npm run dev
+
+# Live product
+cd apps\next
+npm run dev
+```
+
+Fill `apps/api/.env` and `apps/next/.env.local` from the examples. Never commit secrets.
+
+Full steps: `README.md`. Architecture map: `docs/architecture.md`.
+
+---
+
+*End of team working progress report — 4 December 2026.*

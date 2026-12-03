@@ -20,10 +20,10 @@ export function AuthShell({
   doodles?: boolean;
 }) {
   return (
-    <main className="page-in mx-auto grid min-h-screen w-full max-w-6xl items-center gap-8 px-4 py-8 sm:px-5 sm:py-10 md:grid-cols-2 md:gap-10 md:px-8 md:py-16">
-      <div className="mx-auto w-full max-w-md md:mx-0 md:max-w-none">{children}</div>
+    <main className="page-in mx-auto grid min-h-screen w-full min-w-0 max-w-6xl items-center gap-8 px-4 py-8 sm:px-5 sm:py-10 lg:grid-cols-2 lg:gap-10 lg:px-8 lg:py-16">
+      <div className="mx-auto w-full min-w-0 max-w-md lg:mx-0 lg:max-w-none">{children}</div>
       {doodles ? (
-        <aside className="relative hidden min-h-[40rem] overflow-hidden rounded-[2.4rem] border border-line bg-ivory text-ink shadow-[0_24px_60px_-36px_rgba(67,38,63,0.45)] md:block">
+        <aside className="relative hidden min-h-[28rem] overflow-hidden rounded-[2rem] border border-line/80 bg-ivory text-ink lg:block">
           <MoonSticker className="pointer-events-none absolute top-8 right-8 size-16 rotate-12" />
           <div className="pointer-events-none absolute inset-x-6 top-[58%] bottom-2">
             <HeroDoodles decorative />
@@ -32,13 +32,13 @@ export function AuthShell({
             <p className="eyebrow">HerRise Health</p>
             <h1 className="editorial mt-4 max-w-xs text-5xl text-ink">{title}</h1>
             <p className="mt-4 max-w-xs text-sm leading-relaxed text-muted">{lede}</p>
-            <Link href="/" className="mt-6 inline-flex text-sm text-plum underline-offset-4 hover:underline">
+            <Link href="/" className="mt-6 inline-flex text-sm font-medium text-plum underline-offset-4 hover:underline">
               Back to the public site
             </Link>
           </div>
         </aside>
       ) : (
-        <aside className="hidden rounded-[2rem] bg-plum px-8 py-10 text-primary-foreground md:block md:px-10 md:py-14">
+        <aside className="hidden overflow-hidden rounded-[2rem] bg-panel px-8 py-10 text-panel-foreground lg:block lg:px-10 lg:py-14">
           <Mark className="size-12 text-white" />
           <p className="mt-8 text-sm tracking-[0.16em] text-white/70 uppercase">HerRise Health</p>
           <h1 className="mt-3 max-w-sm text-4xl tracking-tight text-white md:text-5xl">{title}</h1>
@@ -81,7 +81,7 @@ export function TextField({
         autoComplete={autoComplete}
         aria-invalid={Boolean(error)}
         aria-describedby={error ? `${id}-error` : undefined}
-        className={`h-12 w-full rounded-2xl border border-line bg-ivory px-3 text-sm outline-none ${isPassword ? "pr-12" : ""}`}
+        className={`h-12 w-full rounded-2xl border border-line/80 bg-ivory/80 px-3.5 text-sm outline-none transition focus:border-plum/35 focus:bg-surface ${isPassword ? "pr-12" : ""}`}
         {...registration}
       />
       {isPassword && (

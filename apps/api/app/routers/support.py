@@ -11,7 +11,7 @@ router = APIRouter(tags=["support"])
 class SupportRequestIn(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    kind: str = Field(pattern="^(subscription_interest|partnership_inquiry|organization_program)$")
+    kind: str = Field(pattern="^(subscription_interest|partnership_inquiry|organization_program|general_inquiry)$")
     contact_name: str = Field(min_length=2, max_length=80)
     email: str = Field(min_length=5, max_length=160, pattern=r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
     organization: str | None = Field(default=None, max_length=160)

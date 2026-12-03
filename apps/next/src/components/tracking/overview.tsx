@@ -3,12 +3,11 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis } from "recharts";
-import { useCopy, useLocale } from "@/components/providers";
-import { accountFetch, type AccountProfile } from "@/lib/api/account";
-import { publicEducation, type ProviderCard } from "@/lib/education";
-import { noteThumb } from "@/lib/note-thumbs";
+import { useLocale } from "@/components/providers";
+import { accountFetch } from "@/lib/api/account";
 import { addDays, chanceOn, dhakaToday, eachDate, monthCells, periodDays, phaseOn, phaseTone, readOpenPeriod, rememberOpenPeriod, type CycleItem, type CycleSummary, type ReminderItem, type WellnessItem } from "@/lib/tracking";
-import { CyclePhaseCard, HomeCycleCalendar } from "./period";
+import { CyclePhaseCard } from "./period";
+import { TodayDashboard } from "./today-dashboard";
 import { moodText } from "./wellness";
 import { EmptyNote, ExampleFrame, LoadingNote, Panel, SaveError, useTrackingCopy } from "./ui";
 
@@ -301,9 +300,7 @@ export function TrackingInsights() {
 
 export function DashboardHome({ view = "home" }: { view?: "home" | "insights" } = {}) {
   const t = useTrackingCopy();
-  const copy = useCopy();
   const { locale } = useLocale();
-  const [name, setName] = useState("");
   const [summary, setSummary] = useState<CycleSummary | null>(null);
   const [trends, setTrends] = useState<Trends | null>(null);
   const [wellness, setWellness] = useState<WellnessItem[]>([]);
@@ -312,15 +309,12 @@ export function DashboardHome({ view = "home" }: { view?: "home" | "insights" } 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [reloadKey, setReloadKey] = useState(0);
-  const [helpline, setHelpline] = useState<ProviderCard | null>(null);
   const [range, setRange] = useState<RangeKey>("month");
   const [today, setToday] = useState("");
-  const [hello, setHello] = useState<string>(copy.welcome);
+
   useEffect(() => {
-    const hour = new Date().getHours();
-    setHello(hour < 5 || hour >= 17 ? copy.goodEvening : hour < 12 ? copy.goodMorning : copy.goodAfternoon);
     setToday(dhakaToday());
-  }, [copy.goodAfternoon, copy.goodEvening, copy.goodMorning]);
+  }, []);
 
   useEffect(() => {
     const refresh = () => {
@@ -331,9 +325,9 @@ export function DashboardHome({ view = "home" }: { view?: "home" | "insights" } 
   }, []);
 
   useEffect(() => {
+    if (view === "home") return;
     let active = true;
     Promise.allSettled([
-      accountFetch<AccountProfile>("/users/me"),
       accountFetch<CycleSummary>("/cycles/summary"),
       accountFetch<Trends>("/symptoms/trends"),
       accountFetch<{ points: WellnessItem[] }>("/wellness/summary"),
@@ -341,8 +335,7 @@ export function DashboardHome({ view = "home" }: { view?: "home" | "insights" } 
       accountFetch<{ items: ReminderItem[] }>("/reminders"),
     ]).then((results) => {
       if (!active) return;
-      const [profile, cycle, symptom, checkins, periods, notes] = results;
-      if (profile.status === "fulfilled") setName(profile.value.display_name);
+      const [cycle, symptom, checkins, periods, notes] = results;
       if (cycle.status === "fulfilled") setSummary(cycle.value);
       if (symptom.status === "fulfilled") setTrends(symptom.value);
       if (checkins.status === "fulfilled") setWellness(checkins.value.points);
@@ -363,17 +356,9 @@ export function DashboardHome({ view = "home" }: { view?: "home" | "insights" } 
     return () => {
       active = false;
     };
-  }, [reloadKey]);
+  }, [reloadKey, view]);
 
-  useEffect(() => {
-    let active = true;
-    publicEducation<{ items: ProviderCard[] }>("/providers").then((page) => {
-      if (active) setHelpline(page?.items?.[0] ?? null);
-    });
-    return () => {
-      active = false;
-    };
-  }, []);
+  if (view === "home") return <TodayDashboard />;
 
   const inRange = (iso: string) => !today || (iso >= rangeStart(today, range) && iso <= today);
   const rangedCycles = cycles.filter((item) => inRange(item.period_start));
@@ -402,153 +387,6 @@ export function DashboardHome({ view = "home" }: { view?: "home" | "insights" } 
     { key: "year", label: locale === "bn" ? "বছর" : "Year" },
   ];
   const todayNotes = reminders.filter((item) => item.enabled && item.on_todays_list);
-  const dayReminders = reminders
-    .filter((item) => item.enabled && item.schedule_config.frequency === "once" && item.schedule_config.date)
-    .sort((a, b) => String(a.schedule_config.date).localeCompare(String(b.schedule_config.date)));
-
-  const todayCheck = wellness.find((item) => item.recorded_date === today);
-
-  const phone = helpline?.phone?.replace(/[^\d+]/g, "") ?? "";
-  const emptyAccount = !loading && !error && cycles.length === 0 && wellness.length === 0 && symptomPoints.length === 0;
-  const dateLabel = today
-    ? new Intl.DateTimeFormat(locale === "bn" ? "bn-BD" : "en-GB", { dateStyle: "full", timeZone: "Asia/Dhaka" }).format(new Date(`${today}T12:00:00+06:00`))
-    : "";
-
-  const phase = summary?.phase;
-  const nextDate = phase?.next_period_date ?? null;
-  const ovulationDate = phase?.ovulation_date ?? null;
-  const daysLeft = today && nextDate ? daysBetween(today, nextDate) : null;
-  const ovulationLeft = today && ovulationDate ? daysBetween(today, ovulationDate) : null;
-  const cycleDay = summary?.current_cycle_day ?? null;
-  const chanceId = phase?.chance?.id ?? "unplaced";
-  const chanceLine = chanceId === "highest"
-    ? (locale === "bn" ? "লেখা তারিখ অনুযায়ী সম্ভাবনা সবচেয়ে বেশি" : "Highest chance from your logged dates")
-    : chanceId === "higher"
-      ? (locale === "bn" ? "লেখা তারিখ অনুযায়ী সম্ভাবনা একটু বেশি" : "A higher chance from your logged dates")
-      : chanceId === "lower"
-        ? (locale === "bn" ? "লেখা তারিখ অনুযায়ী সম্ভাবনা কম" : "Lower chance from your logged dates")
-        : (locale === "bn" ? "সম্ভাবনা এখনো বসানো হয়নি" : "Chance not placed from your dates yet");
-  const heroKicker = daysLeft != null
-    ? (locale === "bn" ? "আনুমানিক পরের মাসিক" : "Estimated next period")
-    : cycleDay
-      ? (locale === "bn" ? "চক্রের দিন" : "Cycle day")
-      : (locale === "bn" ? "আজ" : "Today");
-  const heroValue = daysLeft != null && daysLeft > 0
-    ? (locale === "bn" ? `${daysLeft} দিন বাকি` : `${daysLeft} ${daysLeft === 1 ? "day" : "days"} left`)
-    : daysLeft === 0
-      ? (locale === "bn" ? "আজকের কাছাকাছি" : "Around today")
-      : cycleDay
-        ? String(cycleDay)
-        : (locale === "bn" ? "শুরু করুন" : "Start here");
-  const readingNotes = [
-    { slug: "stress", image: noteThumb("en-stress"), en: "Feels sleepy? Can't concentrate?", bn: "ঘুম ঘুম লাগছে? মন বসছে না?" },
-    { slug: "pms", image: noteThumb("en-pms"), en: "PMS mood swing: is this common?", bn: "পিএমএসের মেজাজ বদল: এটা কি সাধারণ?" },
-    { slug: "cramps", image: noteThumb("en-cramps"), en: "Why do period cramps happen?", bn: "মাসিকের পেটব্যথা হয় কেন?" },
-    { slug: "nutrition", image: noteThumb("en-nutrition"), en: "Simple meals for ordinary days", bn: "সাধারণ দিনের সহজ খাবার" },
-    { slug: "meals", image: noteThumb("en-meals"), en: "Three easy plates", bn: "তিনটা সহজ প্লেট" },
-    { slug: "comfort", image: noteThumb("en-comfort"), en: "Warmth, rest, and water", bn: "গরম সেক, বিশ্রাম, আর পানি" },
-    { slug: "walk", image: noteThumb("en-walk"), en: "A short walk most days", bn: "বেশিরভাগ দিন একটু হাঁটা" },
-    { slug: "sleep", image: noteThumb("en-sleep"), en: "A quieter evening", bn: "একটু শান্ত সন্ধ্যা" },
-    { slug: "cycle", image: noteThumb("en-cycle"), en: "Tracking a menstrual cycle", bn: "মাসিক চক্র নোট রাখা" },
-    { slug: "irregular", image: noteThumb("en-irregular"), en: "Irregular periods", bn: "অনিয়মিত মাসিক" },
-    { slug: "ovulation", image: noteThumb("en-ovulation"), en: "Ovulation and the fertile window", bn: "ডিম্বস্ফোটন" },
-    { slug: "hygiene", image: noteThumb("en-hygiene"), en: "Menstrual products and hygiene", bn: "মাসিকের সামগ্রী ও পরিচ্ছন্নতা" },
-  ];
-
-  if (view === "home") {
-    return (
-      <div className="mx-auto grid w-full max-w-6xl gap-4">
-        <div className="grid min-w-0 items-start gap-4 lg:grid-cols-[minmax(18rem,28rem)_minmax(0,1fr)]">
-          <section className="mx-auto w-full max-w-md self-start rounded-[1.6rem] bg-surface p-4 text-ink ring-1 ring-line sm:p-5">
-            <HomeCycleCalendar />
-          </section>
-          <div className="flex h-full flex-col gap-3 self-stretch">
-            <ul className="grid h-full flex-1 auto-rows-fr content-stretch grid-cols-1 gap-3 sm:grid-cols-2" aria-label={locale === "bn" ? "লাইব্রেরি নোট" : "Library notes"}>
-              {readingNotes.map((note) => {
-                const title = locale === "bn" ? note.bn : note.en;
-                return (
-                  <li key={note.slug} className="h-full">
-                    <Link href={`/health-library/${locale === "bn" ? "bn" : "en"}-${note.slug}`} className="flex h-full min-h-20 items-center gap-3 rounded-[1.25rem] bg-surface p-2.5 pr-3 text-ink ring-1 ring-line">
-                      <img src={note.image} alt="" className="size-12 shrink-0 rounded-xl object-cover" />
-                      <span className="line-clamp-2 text-sm font-medium leading-snug">{title}</span>
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
-            <Link href="/dashboard/health-library" className="inline-flex h-11 w-full items-center justify-center rounded-full bg-plum px-5 text-sm text-white">
-              {locale === "bn" ? "আরও দেখুন" : "See more"}
-            </Link>
-          </div>
-        </div>
-        <div className="grid items-start gap-4 lg:grid-cols-2">
-        <section className="rounded-[1.6rem] bg-panel px-5 py-6 text-panel-foreground sm:px-7">
-          <p className="text-sm text-panel-foreground/80">{chanceLine}</p>
-          <p className="mt-1 text-xs text-panel-foreground/70">{hello}{name ? `, ${name}` : ""}{dateLabel ? ` · ${dateLabel}` : ""}</p>
-          <p className="mt-6 text-sm text-panel-foreground/80">{heroKicker}</p>
-          <h1 className="mt-1 text-[clamp(1.8rem,4vw,2.5rem)] leading-none tracking-tight">{heroValue}</h1>
-          {ovulationLeft != null && ovulationLeft >= 0 && (
-            <p className="mt-3 text-sm text-panel-foreground/80">
-              {locale === "bn" ? `আনুমানিক ডিম্বস্ফুটন: ${ovulationLeft} দিন বাকি` : `Estimated ovulation: ${ovulationLeft} ${ovulationLeft === 1 ? "day" : "days"} left`}
-            </p>
-          )}
-          {daysLeft == null && (
-            <p className="mt-3 max-w-sm text-sm leading-relaxed text-panel-foreground/75">{cycleDay ? (locale === "bn" ? "পরের মাসিকের আনুমানিক তারিখের জন্য আরও কয়েকটি চক্র লাগবে।" : "A next-period estimate needs a few more logged cycles.") : t.emptyPeriod}</p>
-          )}
-          <Link href="/dashboard/period-tracker" className="mt-6 inline-flex h-11 items-center rounded-full bg-rose px-6 text-sm font-medium text-paper-ink">{t.logPeriod}</Link>
-          {loading && <p className="mt-4 text-sm text-primary-foreground/80">{t.loading}</p>}
-          {error && (
-            <div className="mt-4 grid gap-3">
-              <p className="text-sm">{error}</p>
-              <button type="button" className="h-11 w-fit rounded-full bg-panel-foreground/15 px-4 text-sm" onClick={() => { setLoading(true); setError(""); setReloadKey((value) => value + 1); }}>
-                {locale === "bn" ? "আবার চেষ্টা" : "Retry"}
-              </button>
-            </div>
-          )}
-        </section>
-        <div className="grid content-start gap-3">
-          <Link href="/dashboard/period-tracker" className="grid min-h-36 content-between rounded-[1.6rem] bg-surface p-4 text-ink ring-1 ring-line">
-            <span className="text-xs font-medium tracking-wide text-muted">{locale === "bn" ? "চক্রের দিন" : "Cycle day"}</span>
-            <span className="grid size-16 place-items-center justify-self-center rounded-full bg-ivory text-3xl font-medium text-plum ring-4 ring-rose">{cycleDay ?? "—"}</span>
-          </Link>
-          <section className="rounded-[1.6rem] bg-secondary p-4 text-ink sm:p-5">
-            <h2 className="text-lg font-medium">{locale === "bn" ? "আজ কেমন লাগছে?" : "How are you feeling today?"}</h2>
-            <p className="mt-1 max-w-md text-sm text-muted">{todayCheck ? `${moodText(t, todayCheck.mood)} · ${t.sleepHours} ${todayCheck.sleep_hours ?? "—"}` : t.emptyCheckIn}</p>
-            <div className="mt-4 flex flex-wrap gap-2">
-              <Link href="/dashboard/symptoms" className="inline-flex h-11 items-center rounded-full bg-plum px-4 text-sm text-primary-foreground">{t.addSymptom}</Link>
-              <Link href="/dashboard/mental-wellness" className="inline-flex h-11 items-center rounded-full border border-line bg-surface px-4 text-sm">{t.checkIn}</Link>
-            </div>
-          </section>
-          {emptyAccount && (
-            <p className="text-sm text-muted">{locale === "bn" ? "আপনার যাত্রা এখান থেকে শুরু।" : "Your journey starts here."}</p>
-          )}
-          <p className="text-xs leading-relaxed text-muted">
-            {helpline && phone ? <a href={`tel:${phone}`} className="text-plum underline">{helpline.name} · {helpline.phone}</a> : <Link href="/dashboard/doctors" className="text-plum underline">{t.findCare}</Link>}
-            {" · "}
-            <Link href="/dashboard/privacy" className="text-plum underline">{t.privacyLine}</Link>
-          </p>
-        </div>
-        </div>
-        <section className="grid gap-3">
-          <h2 className="text-base font-medium">{locale === "bn" ? "দিনের নোট" : "Day reminders"}</h2>
-          {dayReminders.length === 0 ? (
-            <p className="rounded-[1.25rem] bg-surface px-4 py-3 text-sm text-muted ring-1 ring-line">
-              {locale === "bn" ? "ক্যালেন্ডারে Note বেছে একটি দিনে নোট রাখুন। সেটি এখানে দেখা যাবে।" : "Choose Note on the calendar and leave a reminder on any day. It shows up here."}
-            </p>
-          ) : (
-            <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              {dayReminders.map((item) => (
-                <li key={item.id} className="flex min-h-16 items-center gap-3 rounded-[1.25rem] bg-surface px-4 py-3 text-sm ring-1 ring-line">
-                  <span className="w-24 shrink-0 text-xs text-muted">{item.schedule_config.date}</span>
-                  <span className="min-w-0 leading-snug">{item.title}</span>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
-      </div>
-    );
-  }
 
   return (
     <div className="grid gap-4">

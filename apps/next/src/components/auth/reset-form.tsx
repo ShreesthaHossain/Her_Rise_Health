@@ -35,8 +35,8 @@ export function ResetForm({ configured }: { configured: boolean }) {
   }
 
   return (
-    <AuthShell title="Choose a new password." lede="Use the link from your email. An expired link has to be requested again.">
-      <form onSubmit={form.handleSubmit(onSubmit)} className="grid gap-4 rounded-3xl border border-line bg-surface p-6 sm:p-8" noValidate>
+    <AuthShell title="Choose a new password." lede="Use the link from your email.">
+      <form onSubmit={form.handleSubmit(onSubmit)} className="hr-surface grid gap-4 rounded-[1.8rem] p-6 sm:p-8" noValidate>
         <div>
           <p className="eyebrow">Password</p>
           <h2 className="mt-2 text-3xl tracking-tight">Set a new password</h2>

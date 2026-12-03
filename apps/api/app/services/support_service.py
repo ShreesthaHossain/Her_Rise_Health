@@ -12,7 +12,8 @@ from sqlalchemy.orm import Session
 from app.core.supabase_jwt import problem
 from app.models_account import SupportRequest
 
-KINDS = ("subscription_interest", "partnership_inquiry", "organization_program")
+KINDS = ("subscription_interest", "partnership_inquiry", "organization_program", "general_inquiry")
+ORG_REQUIRED = ("partnership_inquiry", "organization_program")
 
 
 def create_support_request(
@@ -24,11 +25,13 @@ def create_support_request(
     note: str | None,
 ) -> dict:
     if kind not in KINDS:
-        raise problem(422, "invalid_kind", "Choose one of the three support paths.")
+        raise problem(422, "invalid_kind", "Choose a supported request path.")
     cleaned_email = email.strip().lower()
     cleaned_org = (organization or "").strip()
-    if kind != "subscription_interest" and len(cleaned_org) < 2:
+    if kind in ORG_REQUIRED and len(cleaned_org) < 2:
         raise problem(422, "organization_required", "Name the organization. This does not sign anything.")
+    if kind == "general_inquiry" and len((note or "").strip()) < 8:
+        raise problem(422, "note_required", "Write a short message so the team knows how to help.")
     existing = db.scalar(
         select(SupportRequest).where(
             SupportRequest.kind == kind,

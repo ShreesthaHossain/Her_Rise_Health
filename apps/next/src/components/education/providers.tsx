@@ -69,7 +69,7 @@ const specialtyNames = {
   },
 } as const;
 
-const control = "h-11 w-full max-w-full rounded-full border border-line bg-card px-4 text-sm text-ink shadow-[0_1px_0_rgba(67,38,63,0.04)] outline-none sm:w-auto";
+const control = "h-11 w-full min-w-0 max-w-full rounded-full border border-line bg-card px-4 text-sm text-ink shadow-[0_1px_0_rgba(67,38,63,0.04)] outline-none md:w-auto";
 
 export function ProviderDirectory({ detailBase }: { detailBase: string }) {
   const { locale } = useMountedLocale();
@@ -191,11 +191,11 @@ export function ProviderDirectory({ detailBase }: { detailBase: string }) {
             <option value="">{copy.allSpecialties}</option>
             {specialties.map((item) => <option key={item} value={item}>{names[item as keyof typeof names]}</option>)}
           </select>
-          <label className="flex h-11 w-full items-center gap-2 rounded-full border border-line bg-card px-4 text-sm shadow-[0_1px_0_rgba(67,38,63,0.04)] sm:w-auto">
+          <label className="flex h-11 w-full min-w-0 items-center gap-2 rounded-full border border-line bg-card px-4 text-sm shadow-[0_1px_0_rgba(67,38,63,0.04)] md:w-auto">
             <input type="checkbox" checked={female} onChange={(event) => setFemale(event.target.checked)} className="accent-plum" />
             {copy.female}
           </label>
-          <label className="flex h-11 w-full items-center gap-2 rounded-full border border-line bg-card px-4 text-sm shadow-[0_1px_0_rgba(67,38,63,0.04)] sm:w-auto">
+          <label className="flex h-11 w-full min-w-0 items-center gap-2 rounded-full border border-line bg-card px-4 text-sm shadow-[0_1px_0_rgba(67,38,63,0.04)] md:w-auto">
             <input type="checkbox" checked={online} onChange={(event) => setOnline(event.target.checked)} className="accent-plum" />
             {copy.online}
           </label>

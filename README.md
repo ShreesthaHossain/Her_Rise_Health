@@ -111,6 +111,8 @@ Run these files in order in the Supabase SQL editor, or with `supabase db push`.
 1. `supabase/migrations/20261122160000_phase2_accounts.sql`
 2. `supabase/migrations/20261125100000_phase3_tracking.sql`
 3. `supabase/migrations/20261125230000_phase4_education.sql`
+4. `supabase/migrations/20261202010000_support_requests.sql`
+5. `supabase/migrations/20261204020000_support_general_inquiry.sql` (needed for the Contact page)
 
 There is no default administrator. After the first account exists, grant the role in SQL:
 

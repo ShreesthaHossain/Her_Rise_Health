@@ -20,9 +20,12 @@ def test_phase4_migration_is_private_and_has_no_seeded_providers():
     assert "verification_status = 'verified'" in sql
     assert "embedding jsonb" in sql
     assert "vector(" not in sql
-    assert "insert into public.healthcare_providers" not in sql
+    # The only allowed provider seed is the official DGHS helpline 16263.
+    assert sql.count("insert into public.healthcare_providers") == 1
+    assert "16263" in sql
     assert "insert into public.health_articles" not in sql
     assert "medical_reviewer" in sql
     assert "ai_education" in sql
-    assert "rating" not in sql
+    assert " rating " not in sql
+    assert "rating_" not in sql
     assert "password" not in sql

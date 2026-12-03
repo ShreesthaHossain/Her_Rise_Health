@@ -2,11 +2,11 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { Area, AreaChart, Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { useLocale } from "@/components/providers";
 import { accountFetch } from "@/lib/api/account";
 import { addDays, chanceOn, dhakaToday, eachDate, monthCells, periodDays, phaseOn, phaseTone, readOpenPeriod, rememberOpenPeriod, trackingDownload, type ChanceId, type CycleItem, type CyclePhase, type CycleSummary, type PhaseId, type ReminderItem } from "@/lib/tracking";
-import { EmptyNote, LoadingNote, MetricStrip, Notice, PageHeading, Panel, SaveError, fieldClass, useTrackingCopy } from "./ui";
+import { EmptyNote, LoadingNote, MetricStrip, Panel, SaveError, fieldClass, useTrackingCopy } from "./ui";
 
 type Page = { items: CycleItem[]; total: number };
 
@@ -63,9 +63,9 @@ export function CyclePhaseCard({ summary, detailed = false }: { summary: CycleSu
     luteal: t.phaseLutealAbout,
   };
   return (
-    <div className="rounded-2xl bg-white/75 p-4 text-ink">
-      <p className="text-xs text-muted">{t.phaseToday}</p>
-      <p className="mt-1 text-xl tracking-tight">{phaseLabel(id, t)}</p>
+    <div className="hr-surface rounded-[1.7rem] p-5 text-ink sm:p-6">
+      <p className="text-xs tracking-[0.08em] text-muted uppercase">{t.phaseToday}</p>
+      <p className="mt-2 text-xl tracking-tight">{phaseLabel(id, t)}</p>
       <p className="mt-1 text-sm leading-relaxed text-muted">{phaseNote(phase, t)}</p>
       <div className="mt-3 rounded-2xl bg-white/80 px-3 py-2">
         <p className="text-xs text-muted">{t.chanceToday}</p>
@@ -98,12 +98,29 @@ export function CyclePhaseCard({ summary, detailed = false }: { summary: CycleSu
 
 export function CyclePredictionNotice({ summary }: { summary: CycleSummary | null }) {
   const t = useTrackingCopy();
+  const { locale } = useLocale();
   if (!summary) return null;
-  if (!summary.prediction) return <Notice>{summary.prediction_note ?? t.notEnough}</Notice>;
+  if (!summary.prediction) {
+    return (
+      <details className="hr-surface rounded-[1.1rem] px-4 py-3 text-sm">
+        <summary className="cursor-pointer font-medium text-ink">
+          {locale === "bn" ? "অনুমান এখনো তৈরি হয়নি" : "Estimate not ready yet"}
+        </summary>
+        <p className="mt-2 text-muted">{summary.prediction_note ?? t.notEnough}</p>
+      </details>
+    );
+  }
   return (
-    <Notice>
-      {summary.prediction.earliest} – {summary.prediction.latest}. {summary.prediction.label} ±{summary.prediction.uncertainty_days} {t.days}.
-    </Notice>
+    <details className="hr-surface rounded-[1.1rem] px-4 py-3 text-sm">
+      <summary className="cursor-pointer font-medium text-ink">
+        {locale === "bn" ? "আনুমানিক জানালা" : "Estimated window"} · {summary.prediction.earliest} – {summary.prediction.latest}
+      </summary>
+      <p className="mt-2 text-muted">
+        {summary.prediction.label} ±{summary.prediction.uncertainty_days} {t.days}.
+        {summary.disclaimer ? ` ${summary.disclaimer}` : ""}
+      </p>
+      <p className="mt-2 text-xs text-muted">{locale === "bn" ? "অনুমান কীভাবে কাজ করে: সংরক্ষিত শুরুর তারিখের ব্যবধান থেকে তৈরি। এটি পরিমাপ নয়।" : "How estimates work: calculated from gaps between saved start dates. Not a measured result."}</p>
+    </details>
   );
 }
 
@@ -650,37 +667,38 @@ function CycleRing({ summary }: { summary: CycleSummary | null }) {
   const picture = cycleSlices(summary?.phase, summary?.current_cycle_day ?? null);
   if (!picture) return <EmptyNote text={t.emptyPeriod} />;
   const { slices, total, dated } = picture;
-  const radius = 68;
+  const radius = 54;
   const circumference = 2 * Math.PI * radius;
   let cursor = 0;
   const day = summary?.current_cycle_day;
   const markerDay = day == null ? null : Math.min(Math.max(day, 1), total);
   const angle = markerDay == null ? 0 : ((markerDay - 0.5) / total) * Math.PI * 2 - Math.PI / 2;
-  const markerX = 90 + radius * Math.cos(angle);
-  const markerY = 90 + radius * Math.sin(angle);
+  const markerX = 80 + radius * Math.cos(angle);
+  const markerY = 80 + radius * Math.sin(angle);
   const caption = slices.map((slice) => `${phaseLabel(slice.key, t)} ${slice.days}`).join(", ");
   return (
-    <div className="grid items-center gap-4 sm:grid-cols-[11rem_minmax(0,1fr)]">
-      <svg viewBox="0 0 180 180" className="mx-auto size-44" role="img" aria-label={`${t.ringTitle}. ${caption}`}>
-        <g transform="rotate(-90 90 90)">
+    <div className="grid items-center gap-5 sm:grid-cols-[9.5rem_minmax(0,1fr)]">
+      <svg viewBox="0 0 160 160" className="mx-auto size-36" role="img" aria-label={`${t.ringTitle}. ${caption}`}>
+        <g transform="rotate(-90 80 80)">
           {slices.map((slice) => {
             const length = (slice.days / total) * circumference;
             const dash = Math.max(length - (slices.length > 1 ? 3 : 0), 0);
             const ring = (
-              <circle key={slice.key} cx="90" cy="90" r={radius} fill="none" stroke={slice.color} strokeWidth="18" strokeDasharray={`${dash} ${circumference - dash}`} strokeDashoffset={-cursor} />
+              <circle key={slice.key} cx="80" cy="80" r={radius} fill="none" stroke={slice.color} strokeWidth="14" strokeDasharray={`${dash} ${circumference - dash}`} strokeDashoffset={-cursor} />
             );
             cursor += length;
             return ring;
           })}
         </g>
-        {markerDay != null && <circle cx={markerX} cy={markerY} r="6" fill="#5c2d6b" stroke="#fff" strokeWidth="2" />}
-        <text x="90" y="96" textAnchor="middle" fill="#3b2a3a" fontSize="32">{day ?? "—"}</text>
-        <text x="90" y="114" textAnchor="middle" fill="#6d6278" fontSize="12">{t.dayOne}</text>
+        {markerDay != null && <circle cx={markerX} cy={markerY} r="5" fill="#43263F" stroke="#fff" strokeWidth="2" />}
+        <text x="80" y="84" textAnchor="middle" fill="#251D26" fontSize="28" fontFamily="var(--font-body)">{day ?? "—"}</text>
+        <text x="80" y="102" textAnchor="middle" fill="#736875" fontSize="11" fontFamily="var(--font-body)">{t.dayOne}</text>
       </svg>
-      <div className="grid gap-2">
+      <div className="grid gap-2.5">
+        <p className="text-sm font-medium text-ink">{t.cycleDay}: {day ?? "—"}</p>
         {slices.map((slice) => (
           <p key={slice.key} className="flex items-center justify-between gap-3 text-sm">
-            <span className="inline-flex items-center gap-2"><i className="size-3 rounded-full" style={{ background: slice.color }} />{phaseLabel(slice.key, t)}</span>
+            <span className="inline-flex items-center gap-2"><i className="size-2.5 rounded-full" style={{ background: slice.color }} />{phaseLabel(slice.key, t)}{dated ? ` · ${t.estimated}` : ""}</span>
             <span className="text-muted">{slice.days} {t.days}</span>
           </p>
         ))}
@@ -693,23 +711,48 @@ function CycleRing({ summary }: { summary: CycleSummary | null }) {
 
 function PeriodLengthChart({ items }: { items: CycleItem[] }) {
   const t = useTrackingCopy();
+  const { locale } = useLocale();
   const rows = items
     .filter((item) => item.period_end && item.period_end >= item.period_start)
     .sort((a, b) => a.period_start.localeCompare(b.period_start))
     .slice(-8)
-    .map((item) => ({ name: item.period_start.slice(5), days: inclusiveDays(item.period_start, item.period_end ?? item.period_start) }));
+    .map((item) => {
+      const days = inclusiveDays(item.period_start, item.period_end ?? item.period_start);
+      return {
+        name: item.period_start.slice(5),
+        days,
+        start: item.period_start,
+        end: item.period_end,
+        unusual: days > 10,
+      };
+    });
   if (rows.length === 0) return <EmptyNote text={t.emptyPeriod} />;
+  const unusual = rows.filter((row) => row.unusual);
   return (
-    <div className="h-52 min-w-0 w-full">
-      <ResponsiveContainer width="100%" height="100%">
-        <BarChart data={rows}>
-          <CartesianGrid vertical={false} stroke="#f1eaf6" />
-          <XAxis dataKey="name" tick={{ fontSize: 11, fill: "#5c516e" }} axisLine={false} tickLine={false} />
-          <YAxis allowDecimals={false} width={28} tick={{ fontSize: 11, fill: "#5c516e" }} axisLine={false} tickLine={false} />
-          <Tooltip formatter={(value) => [`${value} ${t.days}`, t.averagePeriod]} />
-          <Bar dataKey="days" fill="#E8A5CA" radius={[8, 8, 0, 0]} />
-        </BarChart>
-      </ResponsiveContainer>
+    <div className="grid gap-3">
+      <div className="h-52 min-w-0 w-full">
+        <ResponsiveContainer width="100%" height="100%">
+          <BarChart data={rows}>
+            <CartesianGrid vertical={false} stroke="#ECE4E9" />
+            <XAxis dataKey="name" tick={{ fontSize: 11, fill: "#736875", fontFamily: "var(--font-body)" }} axisLine={false} tickLine={false} />
+            <YAxis allowDecimals={false} width={28} tick={{ fontSize: 11, fill: "#736875", fontFamily: "var(--font-body)" }} axisLine={false} tickLine={false} />
+            <Tooltip
+              formatter={(value) => [`${value} ${t.days}`, t.periodChart]}
+              labelFormatter={(_, payload) => {
+                const row = payload?.[0]?.payload as { start?: string; end?: string } | undefined;
+                return row?.start && row?.end ? `${row.start} – ${row.end}` : "";
+              }}
+            />
+            <Bar dataKey="days" fill="#EBC4D2" radius={[8, 8, 0, 0]} />
+          </BarChart>
+        </ResponsiveContainer>
+      </div>
+      {unusual.length > 0 && (
+        <p className="text-xs text-muted">
+          {locale === "bn" ? "অস্বাভাবিক দীর্ঘ লগ পর্যালোচনার জন্য চিহ্নিত:" : "Long logs flagged for your review:"}{" "}
+          {unusual.map((row) => `${row.start} (${row.days}d)`).join(", ")}
+        </p>
+      )}
     </div>
   );
 }
@@ -721,13 +764,19 @@ function CycleGapChart({ lengths }: { lengths: number[] }) {
   return (
     <div className="h-52 min-w-0 w-full">
       <ResponsiveContainer width="100%" height="100%">
-        <BarChart data={rows}>
-          <CartesianGrid vertical={false} stroke="#f1eaf6" />
-          <XAxis dataKey="name" tick={{ fontSize: 11, fill: "#5c516e" }} axisLine={false} tickLine={false} />
-          <YAxis allowDecimals={false} width={28} tick={{ fontSize: 11, fill: "#5c516e" }} axisLine={false} tickLine={false} />
-          <Tooltip formatter={(value) => [`${value} ${t.days}`, t.averageCycle]} />
-          <Bar dataKey="days" fill="#c4b5fd" radius={[8, 8, 0, 0]} />
-        </BarChart>
+        <AreaChart data={rows}>
+          <defs>
+            <linearGradient id="cycleGapFill" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#DCCCE7" stopOpacity={0.9} />
+              <stop offset="100%" stopColor="#DCCCE7" stopOpacity={0.12} />
+            </linearGradient>
+          </defs>
+          <CartesianGrid vertical={false} stroke="#ECE4E9" />
+          <XAxis dataKey="name" tick={{ fontSize: 11, fill: "#736875", fontFamily: "var(--font-body)" }} axisLine={false} tickLine={false} />
+          <YAxis allowDecimals={false} width={28} tick={{ fontSize: 11, fill: "#736875", fontFamily: "var(--font-body)" }} axisLine={false} tickLine={false} />
+          <Tooltip formatter={(value) => [`${value} ${t.days}`, t.cycleChart]} />
+          <Area type="monotone" dataKey="days" stroke="#69405F" fill="url(#cycleGapFill)" strokeWidth={2} />
+        </AreaChart>
       </ResponsiveContainer>
     </div>
   );
@@ -775,8 +824,7 @@ function FlowPainChart({ items }: { items: CycleItem[] }) {
 function CycleDiagrams({ items, summary }: { items: CycleItem[]; summary: CycleSummary | null }) {
   const t = useTrackingCopy();
   return (
-    <div className="grid gap-4 @min-[36rem]:grid-cols-2">
-      <Panel title={t.ringTitle}><CycleRing summary={summary} /></Panel>
+    <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
       <Panel title={t.periodChart}><PeriodLengthChart items={items} /></Panel>
       <Panel title={t.cycleChart}>
         <CycleGapChart lengths={summary?.cycle_lengths ?? []} />
@@ -954,16 +1002,37 @@ export function PeriodTracker() {
   }
 
   return (
-    <div className="grid gap-4 pb-8">
-      <PageHeading title={t.periodTitle} lede={t.periodLede} />
-      <Link href={`/health-library/${locale === "bn" ? "bn-irregular" : "en-irregular"}`} className="text-sm text-plum">
-        {locale === "bn" ? "অনিয়মিত মাসিক সম্পর্কে পড়ুন" : "Learn about irregular periods"}
-      </Link>
+    <div className="page-in mx-auto grid w-full max-w-[1280px] gap-5 pb-8">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h1 className="text-[clamp(1.85rem,4vw,2.5rem)] tracking-tight text-ink">
+            {locale === "bn" ? "আপনার চক্র" : "Your Cycle"}
+          </h1>
+          <p className="mt-2 max-w-xl text-sm text-muted">
+            {locale === "bn" ? "নিজের ছন্দ বুঝুন, এক লগে এক ধাপ।" : "Understand your rhythm, one log at a time."}
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-3">
+          <button
+            type="button"
+            className="hr-cta hr-cta-primary"
+            onClick={() => {
+              setMarking("start");
+              document.getElementById("cycle-calendar")?.scrollIntoView({ behavior: "smooth", block: "start" });
+            }}
+          >
+            {t.logPeriod}
+          </button>
+          <Link href={`/health-library/${locale === "bn" ? "bn-irregular" : "en-irregular"}`} className="text-sm font-medium text-plum underline-offset-4 hover:underline">
+            {locale === "bn" ? "অনিয়মিত মাসিক" : "Learn about irregular periods"}
+          </Link>
+        </div>
+      </div>
       {loading && <LoadingNote text={t.loading} />}
       <SaveError message={error} />
       <CyclePredictionNotice summary={summary} />
-      <div className="grid min-w-0 items-start gap-4 min-[90rem]:grid-cols-[minmax(20rem,28rem)_minmax(0,1fr)]">
-        <div className="mx-auto w-full min-w-0 max-w-md self-start min-[90rem]:mx-0">
+      <div className="grid min-w-0 items-start gap-5 lg:grid-cols-[minmax(0,0.42fr)_minmax(0,0.58fr)]">
+        <div id="cycle-calendar" className="mx-auto w-full min-w-0 max-w-md self-start lg:mx-0">
           <Panel title={t.month} tone="gradient">
             <CycleCalendar
               items={items}
@@ -982,26 +1051,37 @@ export function PeriodTracker() {
             />
           </Panel>
         </div>
-        <div className="@container min-w-0">
-          <CycleDiagrams items={items} summary={summary} />
+        <div className="grid min-w-0 gap-4">
+          <Panel title={t.ringTitle}><CycleRing summary={summary} /></Panel>
+          <Panel title={t.history}>
+            <CycleHistoryList
+              items={items}
+              onEdit={fillFrom}
+              onDelete={(item) => {
+                void accountFetch(`/cycles/${item.id}`, { method: "DELETE" }).then(load).catch((reason: unknown) => {
+                  setError(reason instanceof Error ? reason.message : "Error");
+                });
+              }}
+            />
+            <button type="button" className="hr-cta hr-cta-secondary mt-4 w-full sm:w-fit" onClick={() => void trackingDownload("/reports/export", { kind: "cycle", range_days: 90, format: "csv" })}>
+              {t.csv}
+            </button>
+          </Panel>
         </div>
       </div>
-      <CyclePhaseCard summary={summary} detailed />
-      <CycleStatsCard summary={summary} />
-      <Panel title={t.history}>
-        <CycleHistoryList
-          items={items}
-          onEdit={fillFrom}
-          onDelete={(item) => {
-            void accountFetch(`/cycles/${item.id}`, { method: "DELETE" }).then(load).catch((reason: unknown) => {
-              setError(reason instanceof Error ? reason.message : "Error");
-            });
-          }}
-        />
-        <button type="button" className="mt-4 h-10 w-full rounded-full bg-mint px-4 text-sm text-plum sm:w-fit" onClick={() => void trackingDownload("/reports/export", { kind: "cycle", range_days: 90, format: "csv" })}>
-          {t.csv}
-        </button>
-      </Panel>
+      <section className="grid gap-3">
+        <h2 className="text-xl tracking-tight text-ink">{locale === "bn" ? "বিশ্লেষণ" : "Analytics"}</h2>
+        <CycleDiagrams items={items} summary={summary} />
+      </section>
+      <details className="hr-surface rounded-[1.25rem] p-5">
+        <summary className="cursor-pointer text-sm font-medium text-ink">
+          {locale === "bn" ? "পর্যায় ও সুযোগ সম্পর্কে আরও" : "More about phases and chance"}
+        </summary>
+        <div className="mt-4 grid gap-4">
+          <CyclePhaseCard summary={summary} detailed />
+          <CycleStatsCard summary={summary} />
+        </div>
+      </details>
     </div>
   );
 }

@@ -31,8 +31,8 @@ export function ForgotForm({ configured }: { configured: boolean }) {
   }
 
   return (
-    <AuthShell title="Reset access." lede="We email a single-use link. It does not reveal whether an address is registered beyond what the provider returns.">
-      <form onSubmit={form.handleSubmit(onSubmit)} className="grid gap-4 rounded-3xl border border-line bg-surface p-6 sm:p-8" noValidate>
+    <AuthShell title="Reset access." lede="We email a single-use link.">
+      <form onSubmit={form.handleSubmit(onSubmit)} className="hr-surface grid gap-4 rounded-[1.8rem] p-6 sm:p-8" noValidate>
         <div>
           <p className="eyebrow">Password</p>
           <h2 className="mt-2 text-3xl tracking-tight">Forgot password</h2>

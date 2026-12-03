@@ -70,7 +70,7 @@ export type ProviderCard = {
 const base = () => process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
 
 export async function postSupportRequest(body: {
-  kind: "subscription_interest" | "partnership_inquiry" | "organization_program";
+  kind: "subscription_interest" | "partnership_inquiry" | "organization_program" | "general_inquiry";
   contactName: string;
   email: string;
   organization?: string;

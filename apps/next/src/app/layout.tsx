@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { DM_Serif_Display, Hind_Siliguri, Plus_Jakarta_Sans } from "next/font/google";
 import { CornerDoodles } from "@/components/brand";
 import { Providers } from "@/components/providers";
@@ -31,12 +31,20 @@ export const metadata: Metadata = {
   description: "Trusted health education, a private wellness log, and a path to professional care for women in Bangladesh.",
 };
 
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+};
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="bn" className={`${display.variable} ${body.variable} ${editorial.variable} ${bangla.variable} h-full antialiased`}>
-      <body className="isolate min-h-full text-ink">
+      <body className="relative min-h-full text-ink">
         <CornerDoodles />
-        <Providers>{children}</Providers>
+        <div className="relative z-10 isolate">
+          <Providers>{children}</Providers>
+        </div>
       </body>
     </html>
   );
