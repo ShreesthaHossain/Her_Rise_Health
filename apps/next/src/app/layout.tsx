@@ -28,11 +28,13 @@ const bangla = Hind_Siliguri({
 export const metadata: Metadata = {
   title: "HerRise Health",
   description: "Trusted health education, a private wellness log, and a path to professional care for women in Bangladesh.",
+  // Browser translation rewrites text nodes and crashes React (insertBefore/removeChild). The app has its own bn/en switch.
+  other: { google: "notranslate" },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="bn" className={`${display.variable} ${body.variable} ${editorial.variable} ${bangla.variable} h-full antialiased`}>
+    <html lang="bn" translate="no" className={`${display.variable} ${body.variable} ${editorial.variable} ${bangla.variable} h-full antialiased`}>
       <body className="min-h-full text-ink">
         <Providers>{children}</Providers>
       </body>
