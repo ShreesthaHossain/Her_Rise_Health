@@ -23,3 +23,5 @@ create table if not exists public.support_requests (
 
 alter table public.healthcare_providers
   add column if not exists partnership_label varchar(80);
+
+alter table public.support_requests enable row level security;

@@ -99,7 +99,7 @@ export default function FeaturesPage() {
             <li key={title}>
               <Link href={href} className="group flex min-h-16 flex-col justify-center border-b border-line py-4 transition hover:text-plum">
                 <span className="flex items-baseline gap-3">
-                  <span className="w-7 text-xs tracking-[0.14em] text-lilac">0{index + 1}</span>
+                  <span className="w-7 text-xs tracking-[0.14em] text-plum">0{index + 1}</span>
                   <span className="text-lg tracking-tight">{title}</span>
                 </span>
                 <span className="mt-1 pl-10 text-sm text-muted group-hover:text-plum/80">{text}</span>

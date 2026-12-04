@@ -123,7 +123,7 @@ export function RegisterForm({ configured }: { configured: boolean }) {
         <label className="flex items-start gap-3 text-sm leading-relaxed">
           <input type="checkbox" className="mt-1 size-4" {...form.register("acceptedTerms")} />
           <span>
-            I agree to the <Link href="/terms" className="text-plum">terms</Link> and <Link href="/privacy" className="text-plum">privacy notice</Link>. I am 18 or older.
+            I agree to the <Link href="/terms" className="text-plum underline underline-offset-2">terms</Link> and <Link href="/privacy" className="text-plum underline underline-offset-2">privacy notice</Link>. I am 18 or older.
           </span>
         </label>
         {form.formState.errors.acceptedTerms && <p className="text-sm text-[#6e2e3c]">{form.formState.errors.acceptedTerms.message}</p>}
@@ -137,7 +137,7 @@ export function RegisterForm({ configured }: { configured: boolean }) {
           </button>
         )}
         <p className="text-sm text-muted">
-          Already registered? <Link href="/login" className="text-plum">Sign in</Link>
+          Already registered? <Link href="/login" className="text-plum underline underline-offset-2">Sign in</Link>
         </p>
       </form>
     </AuthShell>

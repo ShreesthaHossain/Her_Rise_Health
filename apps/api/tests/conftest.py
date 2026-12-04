@@ -1,4 +1,4 @@
-import os
+﻿import os
 from pathlib import Path
 
 from cryptography.fernet import Fernet
@@ -21,3 +21,4 @@ os.environ.setdefault("CHAT_ENCRYPTION_KEY", Fernet.generate_key().decode())
 os.environ.setdefault("AI_RATE_LIMIT", "100")
 os.environ.setdefault("LLM_API_KEY", "")
 os.environ.setdefault("EMBEDDING_API_KEY", "")
+os.environ.setdefault("EMBEDDING_DIMENSIONS", "0")

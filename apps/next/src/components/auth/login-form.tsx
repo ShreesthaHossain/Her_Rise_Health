@@ -135,7 +135,7 @@ export function LoginForm({ configured }: { configured: boolean }) {
           </button>
         )}
         <p className="text-sm text-muted">
-          New here? <Link href="/register" className="text-plum">Create an account</Link>
+          New here? <Link href="/register" className="text-plum underline underline-offset-2">Create an account</Link>
         </p>
       </form>
     </AuthShell>

@@ -18,6 +18,7 @@ async function AdminGate({ children }: { children: React.ReactNode }) {
   const session = await supabase.auth.getSession();
   const token = session.data.session?.access_token;
   let role = "";
+  let allowed = false;
   if (token) {
     const base = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
     try {
@@ -29,13 +30,14 @@ async function AdminGate({ children }: { children: React.ReactNode }) {
         const profile = (await response.json()) as { role?: string; roles?: string[] };
         role = profile.role ?? "";
         const roles = profile.roles ?? [];
-        if (role === "admin" || roles.some((item) => ["content_editor", "medical_reviewer", "researcher"].includes(item))) {
-          return <div className="mx-auto grid max-w-3xl gap-6 px-5 py-12">{children}</div>;
-        }
+        allowed = role === "admin" || roles.some((item) => ["content_editor", "medical_reviewer", "researcher"].includes(item));
       }
     } catch {
       role = "";
     }
+  }
+  if (allowed) {
+    return <div className="mx-auto grid max-w-3xl gap-6 px-5 py-12">{children}</div>;
   }
   if (role !== "admin") {
     return (
