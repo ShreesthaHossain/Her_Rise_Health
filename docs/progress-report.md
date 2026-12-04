@@ -2,12 +2,12 @@
 
 Department of Software Engineering, Daffodil International University  
 Capstone project  
-Date checked: 4 December 2026
+Date checked: 5 December 2026
 
 | Name | ID | GitHub evidence |
 |---|---|---|
-| Shreestha Pallabi Hossain | 232-35-668 | Commits on `Shreestha_668`, from `8a41abc` through `5b6234e`, plus later local work not yet committed. |
-| Md. Gaddafi | 232-35-678 | One commit, `850a03e`, on `origin/Gaddafi_678`. It is not in the history of `Shreestha_668`. |
+| Shreestha Pallabi Hossain | 232-35-668 | Commits on `Shreestha_668` through `fb8e0b7` (product work + integrated Gaddafi test/a11y cherry-pick). |
+| Md. Gaddafi | 232-35-678 | Own commit `850a03e` on `origin/Gaddafi_678`. PR #4 must **not** merge as-is (would drop Shreestha work). Test/a11y pieces cherry-picked onto `Shreestha_668` as `fb8e0b7`. He still needs own-account commits for marks. |
 | Md. Rafsan | 232-35-676 | One commit, `888f86c`, on `origin/Rafsan_676`. It is not in the history of `Shreestha_668`. |
 
 Mentor: Md. Mahedi Hassan  
@@ -36,10 +36,10 @@ The repository has two frontends and one API:
 | Area | Progress | Notes |
 |---|---|---|
 | Vite graded demo | ~100% for required features | API + browser verified; CORS fixed |
-| Next.js product | ~85% | Main flows work; signed-in browser verify still open |
-| FastAPI backend | ~92% | Dual routes + CI tests; SMTP/ops optional |
-| Database / migrations | Ready on this machine | Other machines must apply migrations |
-| GitHub (`Shreestha_668`) | Synced | Pushed through `6ca1533` |
+| Next.js product | ~90% | Main flows + signed-in period path verified; polish left |
+| FastAPI backend | ~95% | Dual routes + CI + RLS coverage tests; SMTP/ops optional |
+| Database / migrations | Ready on this machine | Other machines must apply migrations (incl. support RLS) |
+| GitHub (`Shreestha_668`) | Synced | Pushed through `fb8e0b7` |
 | Professional production bar | Not yet | CI added; no public host; SMTP optional |
 | Assessment / team process | Partial | Own teammate commits + individual reports still required |
 
@@ -153,11 +153,11 @@ Vite is bound to `127.0.0.1:5173` so Windows can open it reliably.
 | Item | Status |
 |---|---|
 | Feature code on `Shreestha_668` | Done for shared product |
-| Team progress report (this file) | Updated 4 December 2026 |
+| Team progress report (this file) | Updated 5 December 2026 |
 | Each student: own GitHub commits for their module | Remaining |
 | Each student: individual report (print + BLC) | Remaining |
-| Push / update `main` so GitHub matches the working system | Remaining |
-| Commit local Next dashboard + contact changes | Remaining |
+| Push / update `main` so GitHub matches the working system | Remaining (do **not** merge Gaddafi PR #4 as-is) |
+| Commit local Next dashboard + contact + tests | Done (`fb8e0b7`) |
 
 ---
 
@@ -183,7 +183,7 @@ Do these in order. Do not skip P0 items for polish work.
 
 ### Phase C — Product polish (P1)
 
-11. Browser QA pass: empty states, failed API, offline API, Bangla/English switch, mobile width. → **Partly done** (Vite library + article + Dhaka care verified in browser after CORS fix). Empty/offline/mobile still remaining.
+11. Browser QA pass: empty states, failed API, offline API, Bangla/English switch, mobile width. → **Mostly done** (empty/retry on Today; offline/API-down messages; contact error alert; mobile bottom nav already in shell). Spot-check mobile widths on demo day.
 12. Document SMTP setup or keep “local verify only” clearly labeled in README. → **Done** (README already states local Verify and continue; migration list updated).
 13. Add a short CI workflow: API pytest + Next typecheck/lint. → **Done** (`.github/workflows/ci.yml`).
 14. Smoke e2e checklist checked into `docs/` (pass/fail table). → **Done** (`docs/e2e-checklist.md`).
@@ -268,12 +268,12 @@ Author of commits on `Shreestha_668`, including:
 - Teaching library, verified Dhaka care, shared theme
 - Today calendar, notes, support paths, local verification link
 - Cleanup and run documentation (`5b6234e`)
-
-Later local work (dashboard redesign, contact `general_inquiry`, locale hydration harden, Vite `127.0.0.1` bind) was present on this machine on 4 December 2026 and still needed a clean commit/push at the time of this report.
+- Today dashboard redesign, contact `general_inquiry`, Vite CORS/`127.0.0.1`, CI, onboarding redirect (`8ec4854`–`bd35023`)
+- Cherry-picked Gaddafi vitest/Playwright/a11y + `support_requests` RLS (`fb8e0b7`)
 
 ### Md. Gaddafi (232-35-678)
 
-One commit `850a03e` on `origin/Gaddafi_678` (25 November 2026): Vite cycle screen and SQLite tracker router. That commit is not an ancestor of `Shreestha_668`. Equivalent files were later integrated onto `Shreestha_668` under Shreestha’s authorship. He still needs commits from his own account for individual coding marks.
+Own commit `850a03e` on `origin/Gaddafi_678` (25 November 2026): Vite cycle screen and SQLite tracker router. Equivalent product files are on `Shreestha_668` under Shreestha’s authorship. PR #4 (`Gaddafi_678` → `main`) is **not** safe to merge as-is. Test/a11y commits were selectively cherry-picked onto `Shreestha_668`. He still needs commits from his own account for individual coding marks.
 
 ### Md. Rafsan (232-35-676)
 

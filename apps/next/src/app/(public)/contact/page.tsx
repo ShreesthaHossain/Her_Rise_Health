@@ -85,7 +85,11 @@ export default function ContactPage() {
         >
           {pending ? (bn ? "রাখা হচ্ছে…" : "Saving…") : bn ? "বার্তা রাখুন" : "Save message"}
         </button>
-        {message && <p className="text-sm text-muted">{message}</p>}
+        {message && (
+          <p className={`text-sm ${saved ? "text-muted" : "text-[#6e2e3c]"}`} role={saved ? undefined : "alert"}>
+            {message}
+          </p>
+        )}
       </form>
     </SimplePage>
   );

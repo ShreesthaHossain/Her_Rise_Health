@@ -83,7 +83,21 @@ export function TodayDashboard() {
       const failed = [cycle, symptom, checkins].find((item) => item.status === "rejected");
       if (failed && failed.status === "rejected") {
         const message = failed.reason instanceof Error ? failed.reason.message : "";
-        setError(message && message !== "The request could not be completed." ? message : "Your saved records could not be loaded.");
+        if (message.includes("offline") || message.includes("could not be reached")) {
+          setError(
+            locale === "bn"
+              ? "API-তে পৌঁছানো যায়নি। সংযোগ বা লোকাল সার্ভার চালু আছে কিনা দেখুন।"
+              : message,
+          );
+        } else {
+          setError(
+            message && message !== "The request could not be completed."
+              ? message
+              : locale === "bn"
+                ? "আপনার সংরক্ষিত রেকর্ড লোড করা যায়নি।"
+                : "Your saved records could not be loaded.",
+          );
+        }
       } else setError("");
     }).finally(() => {
       if (active) setLoading(false);

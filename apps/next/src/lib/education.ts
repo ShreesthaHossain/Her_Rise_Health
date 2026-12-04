@@ -1,3 +1,5 @@
+import { apiUnreachableMessage } from "@/lib/api/reachability";
+
 export type Citation = {
   document_id: string | null;
   chunk_id?: string | null;
@@ -96,7 +98,7 @@ export async function postSupportRequest(body: {
     }
     return { ok: true, alreadySaved: Boolean(payload?.already_saved) };
   } catch {
-    return { ok: false, message: "The request was not saved." };
+    return { ok: false, message: apiUnreachableMessage() };
   }
 }
 
