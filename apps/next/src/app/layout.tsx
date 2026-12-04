@@ -39,8 +39,12 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="bn" className={`${display.variable} ${body.variable} ${editorial.variable} ${bangla.variable} h-full antialiased`}>
-      <body className="relative min-h-full text-ink">
+    <html
+      lang="bn"
+      className={`${display.variable} ${body.variable} ${editorial.variable} ${bangla.variable} h-full antialiased`}
+      suppressHydrationWarning
+    >
+      <body className="relative min-h-full text-ink" suppressHydrationWarning>
         <CornerDoodles />
         <div className="relative z-10 isolate">
           <Providers>{children}</Providers>

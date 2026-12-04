@@ -2,20 +2,24 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { MiniDoodle } from "@/components/brand";
 import { createClient, supabaseConfigured } from "@/lib/supabase/client";
 import { publicEducation, type ArticleCard } from "@/lib/education";
+import { noteThumb } from "@/lib/note-thumbs";
 import { useMountedLocale } from "@/components/providers";
 
-const benefits = [
-  ["menstrual", "/dashboard/period-tracker"],
-  ["symptoms", "/dashboard/symptoms"],
-  ["wellness", "/dashboard/mental-wellness"],
-  ["assistant", "/dashboard/ai-assistant"],
-  ["library", "/health-library"],
-  ["care", "/doctors"],
-  ["reports", "/dashboard/health-reports"],
-  ["privacy", "/privacy"],
+const features = [
+  ["menstrual", "/dashboard/period-tracker", "calendar"],
+  ["symptoms", "/dashboard/symptoms", "note"],
+  ["wellness", "/dashboard/mental-wellness", "bloom"],
+  ["assistant", "/dashboard/ai-assistant", "sun"],
+  ["library", "/health-library", "note"],
+  ["care", "/doctors", "leaf"],
+  ["reports", "/dashboard/health-reports", "calendar"],
+  ["privacy", "/privacy", "flower"],
 ] as const;
+
+const featureTones = ["benefit-tone-rose", "benefit-tone-mint", "benefit-tone-blush", "benefit-tone-soft"] as const;
 
 export default function FeaturesPage() {
   const { locale } = useMountedLocale();
@@ -27,6 +31,7 @@ export default function FeaturesPage() {
         title: "সুবিধা",
         lede: "হিসাব, নোট, এবং সেবা খোঁজা — এক জায়গায়।",
         start: "শুরু করুন",
+        open: "খুলুন",
         items: [
           ["মাসিকের হিসাব", "সংরক্ষিত চক্র। অনুমান আলাদা।"],
           ["লক্ষণের নোট", "তারিখ, ধরন, মাত্রা। নির্ণয় নয়।"],
@@ -49,6 +54,7 @@ export default function FeaturesPage() {
         title: "Features",
         lede: "Tracking, notes, and care discovery — in one place.",
         start: "Get started",
+        open: "Open",
         items: [
           ["Menstrual tracking", "Recorded cycles. Estimates stay labeled."],
           ["Symptom notes", "Date, type, severity. Not a diagnosis."],
@@ -86,42 +92,72 @@ export default function FeaturesPage() {
 
   return (
     <article className="page-in mx-auto min-w-0 max-w-6xl px-4 py-10 sm:px-5 sm:py-14 md:px-8">
-      <h1 className="editorial max-w-2xl text-[clamp(2rem,4vw,3.2rem)] text-ink">{copy.title}</h1>
+      <p className="text-xs tracking-[0.16em] text-muted uppercase">{bn ? "সুবিধাসমূহ" : "All features"}</p>
+      <h1 className="editorial mt-3 max-w-2xl text-[clamp(2rem,4vw,3.2rem)] text-ink">{copy.title}</h1>
       <p className="mt-3 max-w-lg text-muted">{copy.lede}</p>
       <Link href={signedIn ? "/dashboard" : "/register"} className="hr-cta hr-cta-primary mt-8 h-12 px-6">
         {copy.start}
       </Link>
 
-      <ul className="mt-12 grid gap-0 sm:grid-cols-2">
+      <ul className="mt-12 grid gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-2">
         {copy.items.map(([title, text], index) => {
-          const [, href] = benefits[index];
+          const [, href, doodle] = features[index];
+          const tone = featureTones[index % featureTones.length];
           return (
-            <li key={title}>
-              <Link href={href} className="group flex min-h-16 flex-col justify-center border-b border-line py-4 transition hover:text-plum">
-                <span className="flex items-baseline gap-3">
-                  <span className="w-7 text-xs tracking-[0.14em] text-plum">0{index + 1}</span>
-                  <span className="text-lg tracking-tight">{title}</span>
-                </span>
-                <span className="mt-1 pl-10 text-sm text-muted group-hover:text-plum/80">{text}</span>
+            <li key={title} className="benefit-tile" style={{ animationDelay: `${70 + index * 55}ms` }}>
+              <Link href={href} className={`benefit-card group ${tone}`}>
+                <MiniDoodle
+                  kind={doodle}
+                  className="pointer-events-none absolute -right-1 -bottom-1 w-16 opacity-40 transition duration-300 group-hover:translate-x-[-4px] group-hover:translate-y-[-6px] group-hover:opacity-70 sm:w-[4.5rem]"
+                />
+                <div className="relative z-[1] flex items-start justify-between gap-3">
+                  <span className="editorial text-[1.85rem] leading-none text-plum/40">0{index + 1}</span>
+                  <span
+                    className="grid size-9 place-items-center rounded-full border border-line/80 bg-surface/70 text-sm text-plum opacity-70 transition duration-300 group-hover:translate-x-0.5 group-hover:bg-plum group-hover:text-primary-foreground group-hover:opacity-100"
+                    aria-hidden
+                  >
+                    →
+                  </span>
+                </div>
+                <div className="relative z-[1] mt-auto pt-8">
+                  <h2 className="text-xl tracking-tight text-ink transition group-hover:text-plum">{title}</h2>
+                  <p className="mt-2 max-w-[18rem] text-sm leading-relaxed text-muted">{text}</p>
+                  <span className="mt-4 inline-flex text-sm font-medium text-plum underline-offset-4 group-hover:underline">
+                    {copy.open}
+                  </span>
+                </div>
               </Link>
             </li>
           );
         })}
       </ul>
 
-      <section className="mt-14">
-        <h2 className="text-xl tracking-tight">{copy.topics}</h2>
+      <section className="mt-16">
+        <h2 className="editorial text-[clamp(1.6rem,3vw,2.2rem)] tracking-tight text-ink">{copy.topics}</h2>
         {articles === null ? (
           <p className="mt-3 text-sm text-muted">{copy.topicsLoading}</p>
         ) : articles.length === 0 ? (
           <p className="mt-3 text-sm text-muted">{copy.topicsEmpty}</p>
         ) : (
-          <ul className="mt-5 grid gap-3 md:grid-cols-2 lg:grid-cols-3">
-            {articles.map((article) => (
-              <li key={article.id}>
-                <Link href={`/health-library/${article.slug}`} className="block rounded-[1.35rem] border border-line bg-surface p-4 transition hover:border-plum/25">
-                  <h3 className="text-base tracking-tight">{article.title}</h3>
-                  <p className="mt-3 text-sm font-medium text-plum">{copy.read}</p>
+          <ul className="mt-6 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+            {articles.map((article, index) => (
+              <li key={article.id} className="benefit-tile" style={{ animationDelay: `${60 + index * 50}ms` }}>
+                <Link
+                  href={`/health-library/${article.slug}`}
+                  className="group flex h-full min-h-[8.5rem] gap-3 overflow-hidden rounded-[1.45rem] border border-line bg-surface p-4 transition duration-300 hover:-translate-y-1 hover:border-plum/25 hover:shadow-[0_18px_36px_-28px_color-mix(in_srgb,var(--plum)_55%,transparent)] sm:p-5"
+                >
+                  <img
+                    src={noteThumb(article.slug)}
+                    alt=""
+                    className="size-16 shrink-0 rounded-2xl object-cover sm:size-[4.5rem]"
+                  />
+                  <div className="flex min-w-0 flex-1 flex-col justify-between">
+                    <div>
+                      <p className="text-xs tracking-[0.12em] text-plum uppercase">{article.topic.replaceAll("_", " ")}</p>
+                      <h3 className="mt-1.5 text-base tracking-tight transition group-hover:text-plum">{article.title}</h3>
+                    </div>
+                    <p className="mt-4 text-sm font-medium text-plum underline-offset-4 group-hover:underline">{copy.read}</p>
+                  </div>
                 </Link>
               </li>
             ))}

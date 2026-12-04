@@ -11,6 +11,10 @@ import {
   PetalDivider,
 } from "@/components/brand";
 
+const benefitTones = ["benefit-tone-rose", "benefit-tone-mint", "benefit-tone-blush", "benefit-tone-soft"] as const;
+
+const benefitDoodles = ["note", "calendar", "bloom", "leaf"] as const;
+
 export function Landing() {
   const t = useCopy();
 
@@ -25,25 +29,42 @@ export function Landing() {
       />
 
       <section className="mx-auto max-w-6xl px-4 section-space sm:px-5 md:px-8" id="benefits">
-        <HerRiseSectionLabel>{t.features}</HerRiseSectionLabel>
-        <EditorialHeading className="mt-4 max-w-lg">{t.featureTitle}</EditorialHeading>
-        <ul className="mt-10 grid gap-0 sm:grid-cols-2">
-          {t.benefits.map(([title, , href], index) => (
-            <li key={title}>
-              <Link
-                href={href}
-                className="group flex min-h-14 items-center justify-between gap-4 border-b border-line py-4 transition hover:text-plum"
-              >
-                <span className="flex min-w-0 items-baseline gap-4">
-                  <span className="w-7 shrink-0 text-xs tracking-[0.14em] text-lilac">0{index + 1}</span>
-                  <span className="text-lg tracking-tight">{title}</span>
-                </span>
-                <span className="text-sm text-plum opacity-0 transition group-hover:opacity-100" aria-hidden>
-                  →
-                </span>
-              </Link>
-            </li>
-          ))}
+        <div className="max-w-xl">
+          <HerRiseSectionLabel>{t.features}</HerRiseSectionLabel>
+          <EditorialHeading className="mt-4">{t.featureTitle}</EditorialHeading>
+          <p className="mt-3 text-muted">{t.featureText}</p>
+        </div>
+        <ul className="mt-10 grid gap-4 sm:grid-cols-2 sm:gap-5">
+          {t.benefits.map(([title, text, href], index) => {
+            const tone = benefitTones[index % benefitTones.length];
+            const doodle = benefitDoodles[index % benefitDoodles.length];
+            return (
+              <li key={title} className="benefit-tile" style={{ animationDelay: `${80 + index * 70}ms` }}>
+                <Link href={href} className={`benefit-card group ${tone}`}>
+                  <MiniDoodle
+                    kind={doodle}
+                    className="pointer-events-none absolute -right-1 -bottom-1 w-16 opacity-40 transition duration-300 group-hover:translate-x-[-4px] group-hover:translate-y-[-6px] group-hover:opacity-70 sm:w-[4.5rem]"
+                  />
+                  <div className="relative z-[1] flex items-start justify-between gap-3">
+                    <span className="editorial text-[1.85rem] leading-none text-plum/40">0{index + 1}</span>
+                    <span
+                      className="grid size-9 place-items-center rounded-full border border-line/80 bg-surface/70 text-sm text-plum opacity-70 transition duration-300 group-hover:translate-x-0.5 group-hover:bg-plum group-hover:text-primary-foreground group-hover:opacity-100"
+                      aria-hidden
+                    >
+                      →
+                    </span>
+                  </div>
+                  <div className="relative z-[1] mt-auto pt-8">
+                    <h3 className="text-xl tracking-tight text-ink transition group-hover:text-plum">{title}</h3>
+                    <p className="mt-2 max-w-[18rem] text-sm leading-relaxed text-muted">{text}</p>
+                    <span className="mt-4 inline-flex text-sm font-medium text-plum underline-offset-4 group-hover:underline">
+                      {t.openBenefit}
+                    </span>
+                  </div>
+                </Link>
+              </li>
+            );
+          })}
         </ul>
       </section>
 
