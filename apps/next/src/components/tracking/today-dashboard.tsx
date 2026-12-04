@@ -139,9 +139,9 @@ export function TodayDashboard() {
   const featured = articles[0] ?? null;
   const compactArticles = articles.slice(1, 4);
   const fallbackNotes = [
-    { slug: "stress", image: noteThumb("en-stress"), en: "Stress and sleep", bn: "চাপ ও ঘুম" },
-    { slug: "cramps", image: noteThumb("en-cramps"), en: "Period cramps", bn: "মাসিকের ব্যথা" },
-    { slug: "cycle", image: noteThumb("en-cycle"), en: "Tracking a cycle", bn: "চক্র নোট রাখা" },
+    { slug: "stress", image: noteThumb("en-stress"), en: "Some days feel too heavy — what helps?", bn: "কিছুদিন খুব ভারী লাগে — কী করতে পারি?" },
+    { slug: "cramps", image: noteThumb("en-cramps"), en: "Why does period pain make it hard to stand?", bn: "মাসিকের ব্যথায় উঠে দাঁড়ানো কেন কঠিন?" },
+    { slug: "cycle", image: noteThumb("en-cycle"), en: "How do I track my period without guessing?", bn: "মাসিকের হিসাব কীভাবে রাখব?" },
   ];
 
   async function saveCheckIn() {

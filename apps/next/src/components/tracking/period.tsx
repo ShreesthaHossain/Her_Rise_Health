@@ -207,7 +207,11 @@ export function PeriodEntryDialog({
       }}
     >
       <label className="grid gap-1 text-sm"><span className="text-muted">{t.start}</span><input className={fieldClass} type="date" required value={start} onChange={(event) => onStart(event.target.value)} /></label>
-      <label className="grid gap-1 text-sm"><span className="text-muted">{t.end}</span><input className={fieldClass} type="date" min={start || undefined} value={end} onChange={(event) => onEnd(event.target.value)} /></label>
+      <label className="grid gap-1 text-sm">
+        <span className="text-muted">{t.markEnd}</span>
+        <input className={fieldClass} type="date" min={start || undefined} value={end} onChange={(event) => onEnd(event.target.value)} />
+        <span className="text-xs text-muted">{t.endOptional}</span>
+      </label>
       <details className="rounded-2xl bg-ivory/80 px-3 py-2">
         <summary className="cursor-pointer py-2 text-sm text-muted">{t.optionalDetails}</summary>
         <div className="grid gap-3 pt-2">
@@ -235,6 +239,7 @@ export function CycleCalendar({
   onDay,
   onPreview,
   onSave,
+  onStopToday,
   onClear,
   saving,
   compact = false,
@@ -248,6 +253,7 @@ export function CycleCalendar({
   onDay: (day: string) => void;
   onPreview?: (start: string, end: string) => void;
   onSave: () => void;
+  onStopToday?: () => void;
   onClear: () => void;
   saving: boolean;
   compact?: boolean;
@@ -275,10 +281,8 @@ export function CycleCalendar({
   const cells = cursor ? monthCells(Number(cursor.slice(0, 4)), Number(cursor.slice(5, 7)) - 1) : [];
   const recorded = useMemo(() => {
     const days = new Set<string>();
-    items.forEach((item) => {
-      if (!item.period_end) return;
-      periodDays(item.period_start, item.period_end, today).forEach((day) => days.add(day));
-    });
+    // Open periods (no end) stretch through today until the user returns to close them.
+    items.forEach((item) => periodDays(item.period_start, item.period_end, today).forEach((day) => days.add(day)));
     return days;
   }, [items, today]);
   const estimated = useMemo(() => {
@@ -291,11 +295,11 @@ export function CycleCalendar({
   }, [recorded, summary]);
   const liveDays = useMemo(() => {
     const days = new Set<string>();
-    items.filter((item) => !item.period_end).forEach((item) => periodDays(item.period_start, null, today).forEach((day) => days.add(day)));
     if (draftStart) periodDays(draftStart, draftEnd || null, today).forEach((day) => days.add(day));
     return days;
-  }, [draftEnd, draftStart, items, today]);
+  }, [draftEnd, draftStart, today]);
   const count = liveDays.size;
+  const openSaved = items.some((item) => !item.period_end);
   const noted = useMemo(() => new Set(dayNotes.map((item) => item.schedule_config.date).filter((day): day is string => Boolean(day))), [dayNotes]);
 
   async function loadNotes() {
@@ -352,8 +356,26 @@ export function CycleCalendar({
     ? { period: "মাসিক", note: "নোট", hint: "একটি দিন চাপুন, তারপর নোট লিখুন। এটি ড্যাশবোর্ডে দেখা যাবে।", save: "নোট রাখুন", empty: "এই দিনে কোনো নোট নেই।", remove: "মুছুন" }
     : { period: "Period", note: "Note", hint: "Press a day, then write a reminder. It appears on the dashboard.", save: "Save note", empty: "No note on this day yet.", remove: "Remove" };
   const steps = locale === "bn"
-    ? { start: "শুরুর তারিখ", end: "শেষের তারিখ", pick: "দিন বেছে নিন", needStart: "আগে শুরু বেছে নিন", stepStart: "১ · ক্যালেন্ডারে শুরুর দিন চাপুন।", stepEnd: "২ · শেষের দিন চাপুন। একই দিনও হতে পারে।", ready: "দুই তারিখই দেওয়া আছে। সেভ করুন, অথবা শেষ বদলাতে অন্য দিন চাপুন।" }
-    : { start: "Start date", end: "End date", pick: "Choose a day", needStart: "Set the start first", stepStart: "1 · Tap the start day on the calendar.", stepEnd: "2 · Tap the end day. It can be the same day.", ready: "Both dates are set. Save them, or tap another day to change the end." };
+    ? {
+        start: "শুরুর তারিখ",
+        end: "শেষের তারিখ",
+        pick: "দিন বেছে নিন",
+        needStart: "আগে শুরু বেছে নিন",
+        open: "চলছে",
+        stepStart: "১ · শুরুর দিন চাপুন, তারপর সেভ করুন। শেষ পরেও দেওয়া যায়।",
+        stepEnd: "২ · এখনো চললে শেষ খালি রেখে সেভ করুন। শেষ হলে সেই দিন চাপুন।",
+        ready: "দুই তারিখই দেওয়া আছে। সেভ করুন, অথবা শেষ বদলাতে অন্য দিন চাপুন।",
+      }
+    : {
+        start: "Start date",
+        end: "End date",
+        pick: "Choose a day",
+        needStart: "Set the start first",
+        open: "Ongoing",
+        stepStart: "1 · Tap the start day, then save. You can add the end later.",
+        stepEnd: "2 · Leave the end empty while it continues, or tap the day it ends.",
+        ready: "Both dates are set. Save them, or tap another day to change the end.",
+      };
   const pretty = (iso: string) => new Intl.DateTimeFormat(locale === "bn" ? "bn-BD" : "en-GB", { day: "numeric", month: "short" }).format(new Date(`${iso}T12:00:00`));
   const chosenNotes = dayNotes.filter((item) => item.schedule_config.date === noteDay);
 
@@ -370,10 +392,13 @@ export function CycleCalendar({
             <span className="mt-1 block text-sm font-medium">{draftStart ? pretty(draftStart) : steps.pick}</span>
           </button>
           <button type="button" role="radio" aria-checked={marking === "end"} className={`min-h-16 rounded-2xl px-3 py-2 text-left transition disabled:opacity-50 ${marking === "end" ? "bg-plum text-white" : "bg-white/80 text-ink"}`} onClick={() => onMarking("end")} disabled={!draftStart}>
-            <span className={`block text-[0.68rem] ${marking === "end" ? "text-white/75" : "text-muted"}`}>{steps.end}</span>
-            <span className="mt-1 block text-sm font-medium">{draftEnd ? pretty(draftEnd) : draftStart ? steps.pick : steps.needStart}</span>
+            <span className={`block text-[0.68rem] ${marking === "end" ? "text-white/75" : "text-muted"}`}>{t.markEnd}</span>
+            <span className="mt-1 block text-sm font-medium">{draftEnd ? pretty(draftEnd) : draftStart ? steps.open : steps.needStart}</span>
           </button>
         </div>
+      )}
+      {mode === "period" && continuing && (
+        <p className="mb-2 rounded-2xl border border-rose/50 bg-rose/20 px-3 py-2 text-sm text-ink">{t.stillGoing}</p>
       )}
       <p className="mb-2 text-sm leading-relaxed">{mode === "note" ? noteCopy.hint : marking === "start" ? steps.stepStart : draftStart && draftEnd ? steps.ready : steps.stepEnd}</p>
       <div className="mb-2 flex items-center justify-between">
@@ -479,9 +504,14 @@ export function CycleCalendar({
       )}
       <div className={mode === "note" || (compact && !draftStart) ? "hidden" : `${compact ? "mt-3" : "sticky bottom-24 z-20 mt-4 lg:static"} flex flex-wrap items-center gap-2 rounded-2xl bg-card/95 py-2`}>
         <button type="button" className="h-11 min-w-0 flex-1 rounded-full bg-plum px-3 text-xs text-white disabled:opacity-50 sm:px-5 sm:text-sm" disabled={!draftStart || saving} onClick={onSave}>
-          {continuing ? (locale === "bn" ? "শুধু শুরুর তারিখ সেভ করুন" : "Save the start date") : `${t.saveOnCalendar}${count > 0 ? ` · ${count} ${count === 1 ? t.dayOne : t.daysMarked}` : ""}`}
+          {continuing ? t.saveStartOnly : `${t.saveOnCalendar}${count > 0 ? ` · ${count} ${count === 1 ? t.dayOne : t.daysMarked}` : ""}`}
         </button>
-        <button type="button" className="h-11 rounded-full bg-white/70 px-4 text-sm" onClick={onClear} disabled={!draftStart}>{t.clearMarks}</button>
+        {continuing && onStopToday && (
+          <button type="button" className="h-11 rounded-full bg-rose px-4 text-sm text-paper-ink disabled:opacity-50" disabled={saving || !draftStart} onClick={onStopToday}>
+            {t.stopToday}
+          </button>
+        )}
+        <button type="button" className="h-11 rounded-full bg-white/70 px-4 text-sm" onClick={onClear} disabled={!draftStart && !openSaved}>{t.clearMarks}</button>
       </div>
     </div>
   );
@@ -601,6 +631,10 @@ export function HomeCycleCalendar() {
         onSave={() => {
           if (!draftStart) return;
           void persist(draftStart, draftEnd || null, editing);
+        }}
+        onStopToday={() => {
+          if (!draftStart || !today) return;
+          void persist(draftStart, today, editing);
         }}
         onClear={() => {
           setEditing(null);
@@ -1045,6 +1079,9 @@ export function PeriodTracker() {
               onPreview={onPreview}
               onSave={() => {
                 void save();
+              }}
+              onStopToday={() => {
+                void save(today);
               }}
               onClear={clearDraft}
               saving={saving}

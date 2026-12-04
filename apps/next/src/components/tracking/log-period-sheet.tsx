@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import { accountFetch } from "@/lib/api/account";
-import { dhakaToday, type CycleItem } from "@/lib/tracking";
+import { dhakaToday, rememberOpenPeriod, type CycleItem } from "@/lib/tracking";
 import { SaveError, fieldClass, useTrackingCopy } from "./ui";
 
 function FlowSelector({ value, onChange }: { value: string; onChange: (value: "light" | "medium" | "heavy") => void }) {
@@ -104,6 +104,7 @@ export function LogPeriodSheet({
     try {
       if (editing) await accountFetch(`/cycles/${editing.id}`, { method: "PATCH", body: JSON.stringify(body) });
       else await accountFetch("/cycles", { method: "POST", body: JSON.stringify(body) });
+      rememberOpenPeriod(end ? null : { start, end: null });
       setDone(true);
       await onSaved();
       window.setTimeout(() => onClose(), 500);
@@ -134,14 +135,28 @@ export function LogPeriodSheet({
             void save();
           }}
         >
+          <p className="rounded-2xl border border-line bg-secondary/70 px-3 py-2 text-sm text-muted">{t.periodLede}</p>
           <label className="grid gap-1.5 text-sm">
             <span className="text-muted">1 · {t.start}</span>
             <input className={fieldClass} type="date" required value={start} max={dhakaToday()} onChange={(event) => setStart(event.target.value)} />
           </label>
           <label className="grid gap-1.5 text-sm">
-            <span className="text-muted">2 · {t.end}</span>
+            <span className="text-muted">2 · {t.markEnd}</span>
             <input className={fieldClass} type="date" min={start || undefined} max={dhakaToday()} value={end} onChange={(event) => setEnd(event.target.value)} />
+            <span className="text-xs text-muted">{t.endOptional}</span>
           </label>
+          {!end && start && (
+            <p className="rounded-2xl border border-rose/40 bg-rose/15 px-3 py-2 text-sm text-ink">{t.stillGoing}</p>
+          )}
+          {start && !end && (
+            <button
+              type="button"
+              className="hr-cta hr-cta-secondary w-full sm:w-fit"
+              onClick={() => setEnd(dhakaToday())}
+            >
+              {t.stopToday}
+            </button>
+          )}
           <details className="rounded-2xl border border-line bg-secondary px-3 py-2">
             <summary className="cursor-pointer py-2 text-sm text-muted">{t.optionalDetails}</summary>
             <div className="grid gap-3 pt-2 pb-2">
