@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Status } from "@/components/ui";
 import { accountFetch } from "@/lib/api/account";
@@ -17,7 +16,6 @@ const interests = [
 ] as const;
 
 export default function OnboardingPage() {
-  const router = useRouter();
   const { setLocale } = useLocale();
   const [step, setStep] = useState(0);
   const [language, setLanguage] = useState<"bn" | "en">("bn");
@@ -55,11 +53,10 @@ export default function OnboardingPage() {
         body: JSON.stringify({ consent_type: "medical_disclaimer", policy_version: POLICY_VERSION, consent_status: "granted" }),
       });
       setLocale(language);
-      router.push("/dashboard");
-      router.refresh();
+      // Full navigation avoids staying on Finish after a successful save.
+      window.location.assign("/dashboard");
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "Onboarding was not saved.");
-    } finally {
       setSaving(false);
     }
   }

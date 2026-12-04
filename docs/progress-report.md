@@ -35,12 +35,13 @@ The repository has two frontends and one API:
 
 | Area | Progress | Notes |
 |---|---|---|
-| Vite graded demo | ~100% for required features | Ready to show for marks |
-| Next.js product | ~80–85% | Main flows work locally; polish and ship work remain |
-| FastAPI backend | ~90% | Dual routes working; SMTP/ops optional |
+| Vite graded demo | ~100% for required features | API + browser verified; CORS fixed |
+| Next.js product | ~85% | Main flows work; signed-in browser verify still open |
+| FastAPI backend | ~92% | Dual routes + CI tests; SMTP/ops optional |
 | Database / migrations | Ready on this machine | Other machines must apply migrations |
-| Professional production bar | Not yet | No CI, no public host, SMTP optional |
-| Assessment / team process | Partial | Own commits + individual reports still required |
+| GitHub (`Shreestha_668`) | Synced | Pushed through `6ca1533` |
+| Professional production bar | Not yet | CI added; no public host; SMTP optional |
+| Assessment / team process | Partial | Own teammate commits + individual reports still required |
 
 ---
 
@@ -74,7 +75,7 @@ Vite is bound to `127.0.0.1:5173` so Windows can open it reliably.
 | Register / login / forgot / reset UI | Working |
 | Local **Verify and continue** (localhost only) | Working |
 | Supabase session → FastAPI bearer routes | Working when env + Postgres are set |
-| Today dashboard, calendar, period log | Working (recent redesign partly uncommitted) |
+| Today dashboard, calendar, period log | Working (redesign pushed on `Shreestha_668`) |
 | Symptoms, wellness check-ins, reminders, reports | Present and API-backed |
 | Health library (Postgres educational notes) | Working |
 | Verified provider directory | Working (verified rows only) |
@@ -166,9 +167,9 @@ Do these in order. Do not skip P0 items for polish work.
 
 ### Phase A — Capstone demo safe (P0)
 
-1. **Commit current local product work** on `Shreestha_668` (dashboard redesign, contact, support kind, Vite host bind, docs). Do not commit `.env`, zips, or junk files. → **Done** (product files committed; junk zips/handoff left untracked).
-2. **Run the Vite graded script end-to-end** on a clean browser session and keep screenshots. → **Done (API smoke 4 Dec 2026, A1–A7 Pass).** Browser screenshots still recommended once.
-3. **Run the Next path once**: register → Verify and continue → dashboard → save period → open library → open doctors. → **Partly done (home/login/register/library/doctors/contact API Pass).** Signed-in verify + period UI still needs one browser pass.
+1. **Commit current local product work** on `Shreestha_668` (dashboard redesign, contact, support kind, Vite host bind, docs). Do not commit `.env`, zips, or junk files. → **Done** (and **pushed** through `6ca1533`).
+2. **Run the Vite graded script end-to-end** on a clean browser session and keep screenshots. → **Done (API + browser 4 Dec 2026).** Optional: keep one screenshot set for the report.
+3. **Run the Next path once**: register → Verify and continue → dashboard → save period → open library → open doctors. → **Done (browser 4 Dec 2026).** Saved period `2026-12-01`–`2026-12-04` on period tracker.
 4. **Apply migrations** on any other laptop used for demo, including `general_inquiry`. → **Done on this machine.** Other laptops still need the SQL files.
 5. **Freeze the demo script** (section 5 below). Do not change demo data on assessment day without a backup. → **Done** (script frozen in this report + `docs/e2e-checklist.md`).
 

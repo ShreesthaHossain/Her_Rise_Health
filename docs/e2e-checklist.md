@@ -22,9 +22,9 @@ API smoke for A1–A7 and B1/B2 pages/B5–B7 was run automatically on 4 Decembe
 | # | Step | Pass |
 |---|---|---|
 | B1 | Home loads at http://localhost:3000 | Pass |
-| B2 | Register, then **Verify and continue** on localhost | Browser |
-| B3 | Dashboard Today loads without a hard error | Route redirects (307) when signed out — browser |
-| B4 | Log a period → it appears in calendar / history | Browser |
+| B2 | Register, then **Verify and continue** on localhost | Pass |
+| B3 | Dashboard Today loads without a hard error | Pass |
+| B4 | Log a period → it appears in calendar / history | Pass (`2026-12-01`–`2026-12-04`) |
 | B5 | Open Health Library → published notes list | Pass (API) |
 | B6 | Open Doctors → verified providers for Dhaka | Pass (API) |
 | B7 | Contact form saves a general inquiry (API 201) | Pass |
