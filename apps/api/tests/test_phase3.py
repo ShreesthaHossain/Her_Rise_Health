@@ -127,3 +127,13 @@ def test_tracking_is_private_and_validated():
         assert client.delete(f"/api/v1/cycles/{cycle_id}", headers=_auth(owner)).status_code == 204
         assert client.get(f"/api/v1/cycles/{cycle_id}", headers=_auth(owner)).status_code == 404
     AccountBase.metadata.drop_all(bind=engine)
+
+
+def test_report_summary_without_a_range_is_a_client_error():
+    with TestClient(app) as client:
+        AccountBase.metadata.create_all(account_engine())
+        owner = uuid4()
+        missing = client.get("/api/v1/reports/summary", headers=_auth(owner))
+        assert missing.status_code == 422
+        ok = client.get("/api/v1/reports/summary?kind=combined&range_days=30", headers=_auth(owner))
+        assert ok.status_code == 200

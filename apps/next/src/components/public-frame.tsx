@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { Suspense, useEffect, useRef, useState, type ReactNode } from "react";
 import { Menu, Moon, Sun, X } from "lucide-react";
 import { HerRiseBrandMark } from "@/components/brand";
 import { useCopy, useLocale, useTheme } from "@/components/providers";
@@ -15,11 +15,24 @@ const links = [
   ["/about", "about"],
 ] as const;
 
+// usePathname() is request data on dynamic routes such as /doctors/[id].
+// Keeping it inside <Suspense> lets those routes prerender their shell.
+function WithPathname({ render }: { render: (pathname: string | null) => ReactNode }) {
+  return render(usePathname());
+}
+
+function ActiveLinks({ render }: { render: (pathname: string | null) => ReactNode }) {
+  return (
+    <Suspense fallback={render(null)}>
+      <WithPathname render={render} />
+    </Suspense>
+  );
+}
+
 export function PublicFrame({ children }: { children: React.ReactNode }) {
   const t = useCopy();
   const { locale, setLocale } = useLocale();
   const { theme, setTheme } = useTheme();
-  const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const panelRef = useRef<HTMLElement>(null);
@@ -52,11 +65,15 @@ export function PublicFrame({ children }: { children: React.ReactNode }) {
             <HerRiseBrandMark compact />
           </Link>
           <nav className="hidden items-center gap-7 text-sm text-muted lg:flex" aria-label={t.home}>
-            {links.map(([href, key]) => (
-              <Link key={href} href={href} aria-current={pathname === href ? "page" : undefined} className={`transition hover:text-plum ${pathname === href ? "text-plum" : ""}`}>
-                {t[key]}
-              </Link>
-            ))}
+            <ActiveLinks
+              render={(pathname) =>
+                links.map(([href, key]) => (
+                  <Link key={href} href={href} aria-current={pathname === href ? "page" : undefined} className={`transition hover:text-plum ${pathname === href ? "text-plum" : ""}`}>
+                    {t[key]}
+                  </Link>
+                ))
+              }
+            />
           </nav>
           <div className="flex h-10 items-center gap-1">
             <button type="button" className="hidden h-10 items-center justify-center rounded-full px-3 text-sm leading-none text-plum sm:inline-flex" onClick={() => setLocale(locale === "bn" ? "en" : "bn")}>
@@ -86,11 +103,15 @@ export function PublicFrame({ children }: { children: React.ReactNode }) {
         <div className="fixed inset-0 z-30 lg:hidden">
           <button type="button" className="absolute inset-0 bg-ink/30" aria-label={t.closeMenu} onClick={() => setOpen(false)} />
           <nav ref={panelRef} id="public-menu" className="absolute top-16 right-0 bottom-0 flex w-[min(100%,22rem)] flex-col gap-1 overflow-y-auto border-l border-line bg-ivory px-4 py-4" aria-label={t.home}>
-            {links.map(([href, key]) => (
-              <Link key={href} href={href} aria-current={pathname === href ? "page" : undefined} className="flex min-h-12 items-center rounded-2xl px-3 text-sm" onClick={() => setOpen(false)}>
-                {t[key]}
-              </Link>
-            ))}
+            <ActiveLinks
+              render={(pathname) =>
+                links.map(([href, key]) => (
+                  <Link key={href} href={href} aria-current={pathname === href ? "page" : undefined} className="flex min-h-12 items-center rounded-2xl px-3 text-sm" onClick={() => setOpen(false)}>
+                    {t[key]}
+                  </Link>
+                ))
+              }
+            />
             <button type="button" className="flex min-h-12 items-center rounded-2xl px-3 text-left text-sm text-plum" onClick={() => setLocale(locale === "bn" ? "en" : "bn")}>
               {t.language}
             </button>

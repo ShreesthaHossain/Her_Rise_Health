@@ -5,6 +5,7 @@ from fastapi import APIRouter, Depends, HTTPException, Response
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.core.config import settings
 from app.core.security import create_access_token, hash_password, verify_password
 from app.db import get_db
 from app.deps import get_current_user
@@ -19,6 +20,7 @@ def _set_cookie(response: Response, user_id: str) -> None:
         key="access_token",
         value=create_access_token(user_id),
         httponly=True,
+        secure=not settings.is_local,
         samesite="lax",
         max_age=60 * 60 * 24 * 7,
         path="/",
