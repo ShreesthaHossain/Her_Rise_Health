@@ -873,6 +873,24 @@ input[type="range"] {
   color: #2f2232;
 }
 
+.phase-tip-panel {
+  top: calc(100% + 0.45rem);
+  visibility: hidden;
+}
+
+.phase-tip:hover .phase-tip-panel,
+.phase-tip:focus-visible .phase-tip-panel,
+.phase-tip:focus-within .phase-tip-panel {
+  visibility: visible;
+}
+
+@media (hover: none) {
+  .phase-tip:focus .phase-tip-panel {
+    visibility: visible;
+    opacity: 1;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .today-hero-cta,
   .today-chip,

@@ -50,6 +50,146 @@ function phaseNote(phase: CyclePhase | null | undefined, t: ReturnType<typeof us
   return phase.ovulation_date ? t.phaseFollicularNote : t.phaseEarlyNote;
 }
 
+const phaseToneClass: Record<(typeof phaseOrder)[number], string> = {
+  menstrual: "bg-rose text-plum",
+  follicular: "bg-[#d7eee8] text-ink",
+  ovulation: "bg-[#f3e4f6] text-plum",
+  luteal: "bg-[#f8d5e8] text-plum",
+};
+
+function countInclusive(start: string, end: string) {
+  if (!start || !end || end < start) return 0;
+  return eachDate(start, end).length;
+}
+
+/** Day lengths for the four teaching phases from logged/estimated dates. */
+function phaseDayCounts(phase: CyclePhase | null | undefined): Record<(typeof phaseOrder)[number], number | null> {
+  const blank = { menstrual: null, follicular: null, ovulation: null, luteal: null } as const;
+  if (!phase?.cycle_start || !phase.bleed_end || phase.bleed_end < phase.cycle_start) {
+    return { ...blank };
+  }
+  const menstrual = countInclusive(phase.cycle_start, phase.bleed_end);
+  const dated =
+    Boolean(phase.ovulation_date) &&
+    Boolean(phase.next_period_date) &&
+    phase.ovulation_date! > phase.bleed_end &&
+    phase.next_period_date! > phase.ovulation_date!;
+  if (!dated || !phase.ovulation_date || !phase.next_period_date) {
+    return { menstrual, follicular: null, ovulation: null, luteal: null };
+  }
+  return {
+    menstrual,
+    follicular: countInclusive(addDays(phase.bleed_end, 1), addDays(phase.ovulation_date, -1)),
+    ovulation: 1,
+    luteal: countInclusive(addDays(phase.ovulation_date, 1), addDays(phase.next_period_date, -1)),
+  };
+}
+
+function formatPhaseDays(days: number | null, t: ReturnType<typeof useTrackingCopy>) {
+  if (days == null) return t.phaseDaysUnknown;
+  if (days <= 1) return t.phaseDaysOne;
+  return `${t.phaseDaysLabel} ${days} ${t.phaseDaysUnit}`;
+}
+
+/** Compact strip: all four phases + which one is now. */
+export function CyclePhaseNow({ summary }: { summary: CycleSummary | null }) {
+  const t = useTrackingCopy();
+  const { locale } = useLocale();
+  const phase = summary?.phase;
+  const id = phase?.id ?? "unlogged";
+  const nowLabel = phaseLabel(id, t);
+  const inFour = phaseOrder.includes(id as (typeof phaseOrder)[number]);
+  const daysByPhase = phaseDayCounts(phase ?? null);
+  const about = {
+    menstrual: t.phaseMenstrualAbout,
+    follicular: t.phaseFollicularAbout,
+    ovulation: t.phaseOvulationAbout,
+    luteal: t.phaseLutealAbout,
+  };
+  const chanceBand = {
+    menstrual: t.phaseChanceMenstrualBand,
+    follicular: t.phaseChanceFollicularBand,
+    ovulation: t.phaseChanceOvulationBand,
+    luteal: t.phaseChanceLutealBand,
+  };
+  const chanceTip = {
+    menstrual: t.phaseChanceMenstrualTip,
+    follicular: t.phaseChanceFollicularTip,
+    ovulation: t.phaseChanceOvulationTip,
+    luteal: t.phaseChanceLutealTip,
+  };
+  return (
+    <div aria-label={t.phaseToday}>
+      <div className="flex flex-wrap items-end justify-between gap-2">
+        <div>
+          <p className="text-xs tracking-[0.08em] text-muted uppercase">{t.phaseToday}</p>
+          <p className="mt-1 text-xl font-medium tracking-tight text-plum">
+            {locale === "bn" ? `এখন · ${nowLabel}` : `Now · ${nowLabel}`}
+          </p>
+        </div>
+        {summary?.current_cycle_day != null && (
+          <p className="text-sm text-muted">
+            {t.cycleDay} {summary.current_cycle_day}
+          </p>
+        )}
+      </div>
+      <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
+        {phaseOrder.map((item) => {
+          const active = id === item;
+          const daysText = formatPhaseDays(daysByPhase[item], t);
+          const tip = `${phaseLabel(item, t)}. ${about[item]} ${daysText}. ${t.phaseChanceLabel}: ${chanceBand[item]}. ${chanceTip[item]}`;
+          return (
+            <button
+              key={item}
+              type="button"
+              className={`phase-tip group relative rounded-2xl px-2.5 py-2.5 text-center transition outline-none focus-visible:ring-2 focus-visible:ring-plum ${active ? `${phaseToneClass[item]} ring-2 ring-plum shadow-sm` : "bg-secondary/70 text-muted hover:bg-secondary"}`}
+              aria-current={active ? "true" : undefined}
+              aria-describedby={`phase-tip-${item}`}
+            >
+              <p className={`text-[0.7rem] font-medium ${active ? "" : "opacity-80"}`}>{phaseLabel(item, t)}</p>
+              <p className={`mt-1 text-[0.65rem] tabular-nums ${active ? "font-semibold text-ink" : "opacity-70"}`}>
+                {daysByPhase[item] == null ? "—" : daysByPhase[item] === 1 ? t.phaseDaysOne : `${daysByPhase[item]} ${t.phaseDaysUnit}`}
+              </p>
+              <p className={`mt-0.5 text-[0.62rem] leading-snug ${active ? "font-semibold text-plum/90" : "opacity-70"}`}>
+                {t.phaseChanceLabel}: {chanceBand[item]}
+              </p>
+              {active && (
+                <p className="mt-1 text-[0.65rem] font-semibold uppercase tracking-[0.06em]">
+                  {locale === "bn" ? "চলছে" : "Now"}
+                </p>
+              )}
+              <span
+                id={`phase-tip-${item}`}
+                role="tooltip"
+                className="phase-tip-panel pointer-events-none absolute left-1/2 z-30 w-[min(17rem,72vw)] -translate-x-1/2 rounded-2xl border border-line bg-surface px-3 py-2.5 text-left text-xs leading-relaxed text-ink opacity-0 shadow-lg transition duration-150 group-hover:opacity-100 group-focus-visible:opacity-100"
+              >
+                <span className="block font-medium text-plum">{phaseLabel(item, t)}</span>
+                <span className="mt-1 block text-muted">{about[item]}</span>
+                <span className="mt-2 block rounded-xl bg-secondary/80 px-2 py-1.5 font-medium text-ink">
+                  {daysText}
+                </span>
+                <span className="mt-1.5 block rounded-xl bg-secondary/80 px-2 py-1.5 font-medium text-ink">
+                  {t.phaseChanceLabel}: {chanceBand[item]}
+                </span>
+                <span className="mt-1.5 block text-muted">{chanceTip[item]}</span>
+              </span>
+              <span className="sr-only">{tip}</span>
+            </button>
+          );
+        })}
+      </div>
+      {!inFour && (
+        <p className="mt-2 text-xs text-muted">
+          {id === "due"
+            ? (locale === "bn" ? "আনুমানিক পরের মাসিকের কাছাকাছি।" : "Around the estimated next period.")
+            : (locale === "bn" ? "পর্ব দেখতে মাসিক লগ করুন।" : "Log a period to place today’s phase.")}
+        </p>
+      )}
+      {inFour && <p className="mt-2 text-sm leading-relaxed text-muted">{phaseNote(phase, t)}</p>}
+    </div>
+  );
+}
+
 export function CyclePhaseCard({ summary, detailed = false }: { summary: CycleSummary | null; detailed?: boolean }) {
   const t = useTrackingCopy();
   if (!summary) return null;
@@ -64,9 +204,7 @@ export function CyclePhaseCard({ summary, detailed = false }: { summary: CycleSu
   };
   return (
     <div className="hr-surface rounded-[1.7rem] p-5 text-ink sm:p-6">
-      <p className="text-xs tracking-[0.08em] text-muted uppercase">{t.phaseToday}</p>
-      <p className="mt-2 text-xl tracking-tight">{phaseLabel(id, t)}</p>
-      <p className="mt-1 text-sm leading-relaxed text-muted">{phaseNote(phase, t)}</p>
+      <CyclePhaseNow summary={summary} />
       <div className="mt-3 rounded-2xl bg-white/80 px-3 py-2">
         <p className="text-xs text-muted">{t.chanceToday}</p>
         <p className="mt-1 text-base">{chanceLabel(chanceId, t)}</p>
@@ -76,11 +214,6 @@ export function CyclePhaseCard({ summary, detailed = false }: { summary: CycleSu
             <span key={item} className={`rounded-full px-1 py-1 ${chanceId === item ? "bg-plum text-white" : "bg-white text-muted"}`}>{chanceLabel(item, t)}</span>
           ))}
         </div>
-      </div>
-      <div className="mt-3 grid grid-cols-4 gap-1 text-center text-[11px]">
-        {phaseOrder.map((item) => (
-          <span key={item} className={`rounded-full px-1 py-1 ${id === item ? "bg-plum text-white" : "bg-white/70 text-muted"}`}>{phaseLabel(item, t)}</span>
-        ))}
       </div>
       {detailed && (
         <div className="mt-4 grid gap-2">
