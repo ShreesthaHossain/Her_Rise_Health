@@ -229,7 +229,8 @@ def create_symptom(db: Session, user_id: str, body: SymptomWrite) -> dict:
 
 def update_symptom(db: Session, user_id: str, symptom_id: str, body: SymptomPatch) -> dict:
     row = _own_symptom(db, user_id, symptom_id)
-    if body.cycle_log_id is not None:
+    sent = body.model_fields_set  # an explicit null clears an optional field
+    if "cycle_log_id" in sent:
         _same_user_cycle(db, user_id, body.cycle_log_id)
         row.cycle_log_id = body.cycle_log_id
     if body.recorded_date is not None:
@@ -238,9 +239,9 @@ def update_symptom(db: Session, user_id: str, symptom_id: str, body: SymptomPatc
         row.category = body.category
     if body.severity is not None:
         row.severity = body.severity
-    if body.duration_minutes is not None:
+    if "duration_minutes" in sent:
         row.duration_minutes = body.duration_minutes
-    if body.notes is not None:
+    if "notes" in sent:
         row.notes = body.notes
     row.updated_at = _now()
     db.commit()
