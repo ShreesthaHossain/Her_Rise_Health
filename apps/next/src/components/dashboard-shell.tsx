@@ -3,9 +3,9 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Bell, BookOpen, CalendarDays, Moon, Plus, Search, Sparkles, Stethoscope, Sun, UserRound } from "lucide-react";
+import { Bell, BookOpen, Bot, CalendarDays, Moon, Plus, Search, Sparkles, Stethoscope, Sun, UserRound } from "lucide-react";
 import { useCopy, useLocale, useTheme } from "@/components/providers";
-import { Mark } from "@/components/ui";
+import { BrandLogo } from "@/components/ui";
 import { accountFetch, type AccountProfile } from "@/lib/api/account";
 import { trackingCopy } from "@/lib/tracking-copy";
 import { createClient, supabaseConfigured } from "@/lib/supabase/client";
@@ -18,6 +18,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
   const items = [
     { href: "/dashboard", label: labels.navToday, icon: Sparkles, exact: true, center: false },
     { href: "/dashboard/period-tracker", label: labels.navCalendar, icon: CalendarDays, exact: false, center: false },
+    { href: "/dashboard/ai-assistant", label: labels.navAssistant, icon: Bot, exact: false, center: false },
     { href: "/dashboard/symptoms", label: labels.navTrack, icon: Plus, exact: false, center: true },
     { href: "/dashboard/health-library", label: labels.navLibrary, icon: BookOpen, exact: false, center: false },
     { href: "/dashboard/doctors", label: labels.navDoctors, icon: Stethoscope, exact: false, center: false },
@@ -25,7 +26,6 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
   ];
   const more = [
     ["/dashboard/mental-wellness", labels.navWellness],
-    ["/dashboard/ai-assistant", labels.navAssistant],
     ["/dashboard/health-reports", labels.navReports],
     ["/dashboard/reminders", labels.navReminders],
     ["/dashboard/settings", labels.navSettings],
@@ -77,9 +77,8 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
       <div className="dashboard-shell mx-auto flex min-h-screen w-full min-w-0 max-w-[1440px] flex-col text-card-foreground">
         <header className={`hr-header sticky top-0 z-20 border-b pt-[env(safe-area-inset-top)] ${scrolled ? "is-scrolled" : ""}`}>
           <div className="flex min-h-[4.5rem] items-center gap-1 px-4 py-2 sm:gap-2 sm:px-6 md:px-8 lg:px-10">
-            <Link href="/dashboard" className="hr-nav-link min-w-0 gap-2.5 px-2 py-1.5">
-              <Mark className="size-8 shrink-0" />
-              <span className="hidden truncate text-[0.95rem] font-medium tracking-tight sm:inline">HerRise</span>
+            <Link href="/dashboard" className="hr-nav-link min-w-0 px-1.5 py-1" aria-label="HerRise Health">
+              <BrandLogo size="sm" compact />
             </Link>
             <nav className="hidden min-w-0 items-center gap-0.5 xl:flex" aria-label={labels.navHome}>
               {items.map((item) => {
@@ -141,7 +140,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
         </header>
         <div className="min-w-0 overflow-x-clip px-4 pt-6 pb-28 sm:px-6 md:px-8 lg:px-10 xl:pb-12">{children}</div>
       </div>
-      <nav className="fixed inset-x-2 bottom-2 z-30 mx-auto grid max-w-lg grid-cols-6 rounded-[1.5rem] border border-line bg-surface/95 px-0.5 pt-2 pb-[max(0.45rem,env(safe-area-inset-bottom))] text-ink backdrop-blur-xl sm:inset-x-3 sm:bottom-3 sm:max-w-xl xl:hidden" aria-label={labels.navToday}>
+      <nav className="fixed inset-x-2 bottom-2 z-30 mx-auto grid max-w-xl grid-cols-7 rounded-[1.5rem] border border-line bg-surface/95 px-0.5 pt-2 pb-[max(0.45rem,env(safe-area-inset-bottom))] text-ink backdrop-blur-xl sm:inset-x-3 sm:bottom-3 sm:max-w-2xl xl:hidden" aria-label={labels.navToday}>
         {items.map((item) => {
           const active = item.exact ? path === item.href : path.startsWith(item.href);
           const Icon = item.icon;

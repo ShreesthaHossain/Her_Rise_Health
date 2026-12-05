@@ -1,18 +1,10 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { ArrowUpRight } from "lucide-react";
-import { Mark } from "@/components/ui";
+import { BrandLogo, Mark } from "@/components/ui";
 
 export function HerRiseBrandMark({ compact = false }: { compact?: boolean }) {
-  return (
-    <span className="inline-flex items-center gap-2.5 text-plum">
-      <Mark className="size-8 shrink-0" />
-      <span className="font-heading text-lg tracking-tight">
-        HerRise
-        {compact ? <span className="hidden sm:inline"> Health</span> : " Health"}
-      </span>
-    </span>
-  );
+  return <BrandLogo size={compact ? "sm" : "md"} compact={compact} />;
 }
 
 export function HerRiseSectionLabel({ index, children }: { index?: string; children: ReactNode }) {
@@ -33,7 +25,7 @@ export function PetalDivider() {
   return (
     <div className="mx-auto flex max-w-6xl items-center gap-4 px-5 py-2 text-lilac md:px-8" aria-hidden>
       <span className="h-px flex-1 bg-line" />
-      <Mark className="size-7" />
+      <Mark className="size-7 text-lilac" />
       <span className="h-px flex-1 bg-line" />
     </div>
   );
@@ -75,7 +67,7 @@ export function EditorialArticleCard({
   children: ReactNode;
 }) {
   return (
-    <Link href={href} className="group block overflow-hidden rounded-[1.75rem] border border-line bg-surface transition duration-200 hover:border-plum/30">
+    <Link href={href} className="hr-card group block overflow-hidden rounded-[1.75rem]">
       <div className="aspect-[16/10] bg-sage/50" />
       <div className="p-6">
         <p className="text-xs tracking-[0.14em] text-plum uppercase">{kicker}</p>
@@ -98,11 +90,11 @@ export function CareServiceCard({
   action: string;
 }) {
   return (
-    <article className="rounded-[1.75rem] border border-line bg-surface p-6">
+    <article className="hr-card rounded-[1.75rem] p-6">
       <p className="text-xs tracking-[0.14em] text-plum uppercase">{action}</p>
       <h3 className="mt-3 text-2xl tracking-tight">{name}</h3>
       <p className="mt-2 text-sm leading-relaxed text-muted">{detail}</p>
-      <Link href={href} className="mt-5 inline-flex h-11 items-center text-sm font-medium text-plum">
+      <Link href={href} className="hr-cta hr-cta-secondary mt-5 h-11">
         {action}
       </Link>
     </article>
@@ -132,11 +124,11 @@ export function HerRiseCTASection({
 }) {
   return (
     <section className="mx-auto max-w-6xl px-4 py-10 sm:px-5 sm:py-16 md:px-8">
-      <div className="relative overflow-hidden rounded-[2rem] bg-panel px-5 py-10 text-panel-foreground sm:px-7 md:px-12 md:py-12">
-        <Mark className="pointer-events-none absolute -top-8 -right-4 size-36 text-white/10" />
-        <h2 className="editorial relative max-w-lg text-[clamp(1.9rem,3.5vw,3rem)] text-panel-foreground">{title}</h2>
-        <p className="relative mt-3 max-w-md text-sm text-panel-foreground/75">{text}</p>
-        <Link href={href} className="relative mt-7 inline-flex h-12 items-center rounded-full bg-paper px-6 text-sm font-medium text-paper-ink transition hover:bg-white">
+      <div className="hr-panel relative overflow-hidden rounded-[2rem] px-5 py-10 sm:px-7 md:px-12 md:py-12">
+        <Mark className="pointer-events-none absolute -top-8 -right-4 size-36 text-plum/10" />
+        <h2 className="editorial relative max-w-lg text-[clamp(1.9rem,3.5vw,3rem)] text-ink">{title}</h2>
+        <p className="relative mt-3 max-w-md text-sm text-muted">{text}</p>
+        <Link href={href} className="hr-cta hr-cta-primary relative mt-7 h-12 px-6">
           {action}
         </Link>
       </div>
@@ -351,7 +343,9 @@ export function HerRisePageHero({
   return (
     <section className="mx-auto grid min-w-0 max-w-6xl items-center gap-8 px-4 pt-10 pb-12 soft-fade sm:px-5 sm:pt-14 sm:pb-16 md:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] md:gap-12 md:px-8 md:pt-20 md:pb-20">
       <div className="min-w-0">
-        <p className="editorial text-[clamp(2rem,3.2vw,2.8rem)] leading-none text-plum">HerRise Health</p>
+        <p className="hr-wordmark text-[clamp(1.85rem,3.2vw,2.65rem)] leading-none text-plum">
+          HerRise <span className="hr-wordmark-sub">Health</span>
+        </p>
         <p className="mt-4 text-sm tracking-[0.14em] text-muted uppercase">{overline}</p>
         <h1 className="editorial mt-4 text-[clamp(2.2rem,4vw,3.6rem)] text-ink">
           {lines.map((line) => (

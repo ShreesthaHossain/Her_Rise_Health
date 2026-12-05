@@ -18,7 +18,31 @@ function shiftMonth(cursor: string, delta: number) {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
 }
 
-export function CyclePreviewCalendar({ refreshKey = 0 }: { refreshKey?: number }) {
+function cycleOnDay(items: CycleItem[], day: string, today: string) {
+  return (
+    items.find((item) => {
+      const end = item.period_end ?? today;
+      return day >= item.period_start && day <= end;
+    }) ?? null
+  );
+}
+
+function shortRange(item: CycleItem, locale: string, ongoing: string) {
+  const fmt = (iso: string) =>
+    new Intl.DateTimeFormat(locale === "bn" ? "bn-BD" : "en-GB", { day: "numeric", month: "short" }).format(new Date(`${iso}T12:00:00`));
+  if (!item.period_end) return `${fmt(item.period_start)} · ${ongoing}`;
+  return `${fmt(item.period_start)} – ${fmt(item.period_end)}`;
+}
+
+export function CyclePreviewCalendar({
+  refreshKey = 0,
+  onEditCycle,
+  onLogPeriod,
+}: {
+  refreshKey?: number;
+  onEditCycle?: (item: CycleItem) => void;
+  onLogPeriod?: () => void;
+}) {
   const t = useTrackingCopy();
   const { locale } = useLocale();
   const [items, setItems] = useState<CycleItem[]>([]);
@@ -73,18 +97,41 @@ export function CyclePreviewCalendar({ refreshKey = 0 }: { refreshKey?: number }
     return days;
   }, [recorded, summary]);
 
+  const recent = items.slice(0, 4);
+  const canEdit = Boolean(onEditCycle);
+
+  function openDay(day: string) {
+    if (!onEditCycle || !today) return;
+    const hit = cycleOnDay(items, day, today);
+    if (hit) onEditCycle(hit);
+  }
+
   return (
     <section className="hr-surface rounded-[1.5rem] p-4 text-ink sm:p-6">
       <div className="flex items-center justify-between gap-3">
         <h2 className="text-base font-medium tracking-tight">{locale === "bn" ? "চক্রের পূর্বরূপ" : "Cycle preview"}</h2>
-        <Link href="/dashboard/period-tracker" className="text-sm font-medium text-plum underline-offset-4 hover:underline">
-          {locale === "bn" ? "পূর্ণ ক্যালেন্ডার" : "View calendar"}
-        </Link>
+        <div className="flex flex-wrap items-center gap-3">
+          {onLogPeriod && (
+            <button type="button" className="text-sm font-medium text-plum underline-offset-4 hover:underline" onClick={onLogPeriod}>
+              {t.logPeriod}
+            </button>
+          )}
+          <Link href="/dashboard/period-tracker" className="text-sm font-medium text-plum underline-offset-4 hover:underline">
+            {locale === "bn" ? "পূর্ণ ক্যালেন্ডার" : "View calendar"}
+          </Link>
+        </div>
       </div>
       {loading && <div className="mt-4"><LoadingNote text={t.loading} /></div>}
       <SaveError message={error} />
       {!loading && items.length === 0 && !summary?.prediction && (
         <div className="mt-4"><EmptyNote text={t.emptyPeriod} /></div>
+      )}
+      {canEdit && !loading && items.length > 0 && (
+        <p className="mt-3 text-sm text-muted">
+          {locale === "bn"
+            ? "গোলাপি দিনে চাপুন বা নিচের এডিট দিয়ে তারিখ বদলান, তারপর সেভ করুন।"
+            : "Tap a recorded (pink) day or Edit below to change dates, then save."}
+        </p>
       )}
       <div className="mt-4 flex items-center justify-between">
         <button type="button" className="grid size-10 place-items-center rounded-full bg-secondary text-lg" onClick={() => cursor && setCursor(shiftMonth(cursor, -1))} aria-label="Previous month">‹</button>
@@ -94,17 +141,45 @@ export function CyclePreviewCalendar({ refreshKey = 0 }: { refreshKey?: number }
       <div className="mt-3 grid grid-cols-7 text-center text-[0.7rem] text-muted">
         {t.weekLetters.map((letter) => <span key={letter}>{letter}</span>)}
       </div>
-      <div className="mt-2 grid grid-cols-7 justify-items-center gap-y-1.5">
+      <div className="mt-2 grid grid-cols-7 justify-items-center gap-y-2">
         {cells.map((cell) => {
           const isRecorded = recorded.has(cell.key);
           const isEstimated = estimated.has(cell.key);
+          const isToday = Boolean(today) && cell.key === today;
           const phaseDay = !isRecorded && !isEstimated ? phaseOn(cell.key, summary?.phase, today) : null;
           const chanceDay = chanceOn(cell.key, summary?.phase);
+          const fill = isRecorded
+            ? "bg-rose font-semibold text-plum"
+            : isEstimated
+              ? "bg-mint/80 text-ink"
+              : phaseTone(phaseDay) || "bg-secondary/70";
+          const mark = isToday
+            ? "font-semibold outline outline-[2.5px] outline-plum outline-offset-2"
+            : isEstimated
+              ? "ring-1 ring-mint"
+              : "";
+          const interactive = canEdit && isRecorded;
+          const className = `relative grid aspect-square w-full max-w-9 place-items-center rounded-full text-sm ${cell.inMonth ? "" : "opacity-35"} ${fill} ${mark} ${chanceDay ? "shadow-[inset_0_-3px_0_#E8A5CA]" : ""} ${interactive ? "cursor-pointer transition hover:brightness-95 active:scale-95" : ""}`;
+          if (interactive) {
+            return (
+              <button
+                key={cell.key}
+                type="button"
+                className={className}
+                title={locale === "bn" ? "এডিট করুন" : "Edit period"}
+                aria-label={`${cell.key}, ${locale === "bn" ? "এডিট" : "edit"}`}
+                onClick={() => openDay(cell.key)}
+              >
+                {cell.label}
+              </button>
+            );
+          }
           return (
             <span
               key={cell.key}
-              className={`relative grid aspect-square w-full max-w-9 place-items-center rounded-full text-sm ${cell.inMonth ? "" : "opacity-35"} ${isRecorded ? "bg-rose font-semibold text-plum" : isEstimated ? "bg-mint/80 text-ink ring-1 ring-mint" : phaseTone(phaseDay) || "bg-secondary/70"} ${cell.key === today ? "ring-2 ring-plum" : ""} ${chanceDay ? "shadow-[inset_0_-3px_0_#E8A5CA]" : ""}`}
-              title={isRecorded ? t.recorded : isEstimated ? t.estimated : undefined}
+              className={className}
+              title={isToday ? (locale === "bn" ? "আজ" : "Today") : isRecorded ? t.recorded : isEstimated ? t.estimated : undefined}
+              aria-current={isToday ? "date" : undefined}
             >
               {cell.label}
             </span>
@@ -114,8 +189,22 @@ export function CyclePreviewCalendar({ refreshKey = 0 }: { refreshKey?: number }
       <div className="mt-4 flex flex-wrap gap-3 text-xs text-muted">
         <span className="inline-flex items-center gap-2"><i className="size-3 rounded-full bg-rose ring-1 ring-plum/20" />{t.recorded}</span>
         <span className="inline-flex items-center gap-2"><i className="size-3 rounded-full bg-mint" />{t.estimated}</span>
-        <span className="inline-flex items-center gap-2"><i className="size-3 rounded-full ring-2 ring-plum" />{locale === "bn" ? "আজ" : "Today"}</span>
+        <span className="inline-flex items-center gap-2"><i className="size-3 rounded-full outline outline-[2px] outline-plum outline-offset-1" />{locale === "bn" ? "আজ" : "Today"}</span>
       </div>
+      {recent.length > 0 && (
+        <ul className="mt-4 grid gap-2">
+          {recent.map((item) => (
+            <li key={item.id} className="flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-secondary/70 px-3 py-2.5 text-sm">
+              <span className="min-w-0">{shortRange(item, locale, t.ongoing)} · {t[item.flow_level]}</span>
+              {onEditCycle && (
+                <button type="button" className="shrink-0 font-medium text-plum underline-offset-4 hover:underline" onClick={() => onEditCycle(item)}>
+                  {t.edit}
+                </button>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
     </section>
   );
 }

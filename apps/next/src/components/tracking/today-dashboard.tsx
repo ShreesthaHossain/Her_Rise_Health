@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
+import { MiniDoodle } from "@/components/brand";
 import { useCopy, useLocale } from "@/components/providers";
 import { accountFetch, type AccountProfile } from "@/lib/api/account";
 import { publicEducation, type ArticleCard } from "@/lib/education";
@@ -41,6 +42,7 @@ export function TodayDashboard() {
   const [today, setToday] = useState("");
   const [hello, setHello] = useState(copy.welcome);
   const [logOpen, setLogOpen] = useState(false);
+  const [editingCycle, setEditingCycle] = useState<CycleItem | null>(null);
   const [checkMood, setCheckMood] = useState("neutral");
   const [checkSleep, setCheckSleep] = useState("");
   const [checkStress, setCheckStress] = useState(2);
@@ -125,13 +127,24 @@ export function TodayDashboard() {
 
   const activity = useMemo(() => {
     const rows = [
-      ...cycles.slice(0, 5).map((item) => ({ id: item.id, date: item.period_start, label: `${t.logPeriod}${item.period_end ? "" : ` · ${t.ongoing}`}` })),
+      ...cycles.slice(0, 5).map((item) => ({
+        id: item.id,
+        date: item.period_start,
+        label: `${t.logPeriod}${item.period_end ? "" : ` · ${t.ongoing}`}`,
+        cycle: item as CycleItem | null,
+      })),
       ...((trends?.points ?? []) as Trends["points"]).slice(0, 5).map((item, index) => ({
         id: `sym-${item.recorded_date}-${index}`,
         date: item.recorded_date,
         label: item.category ? (t.categories[item.category as keyof typeof t.categories] ?? item.category) : t.navSymptoms,
+        cycle: null as CycleItem | null,
       })),
-      ...wellness.slice(0, 5).map((item) => ({ id: item.id, date: item.recorded_date, label: `${t.checkIn} · ${moodText(t, item.mood)}` })),
+      ...wellness.slice(0, 5).map((item) => ({
+        id: item.id,
+        date: item.recorded_date,
+        label: `${t.checkIn} · ${moodText(t, item.mood)}`,
+        cycle: null as CycleItem | null,
+      })),
     ];
     return rows.sort((a, b) => b.date.localeCompare(a.date)).slice(0, 5);
   }, [cycles, trends, wellness, t]);
@@ -178,68 +191,92 @@ export function TodayDashboard() {
 
   return (
     <div className="page-in mx-auto grid w-full max-w-[1280px] gap-5 lg:gap-6">
-      <section className="relative overflow-hidden rounded-[1.5rem] bg-panel px-5 py-6 text-panel-foreground sm:px-7 sm:py-7 md:min-h-[12.5rem]">
-        <div className="pointer-events-none absolute -right-8 -top-10 size-40 rounded-full bg-white/5" aria-hidden />
-        <div className="pointer-events-none absolute right-16 bottom-0 size-24 rounded-full bg-rose/15" aria-hidden />
-        <div className="relative grid gap-5 md:grid-cols-[1fr_auto] md:items-end">
+      <section className="today-hero relative overflow-hidden rounded-[1.4rem] px-5 py-5 sm:px-6 sm:py-5">
+        <div className="today-hero-glow" aria-hidden />
+        <div className="pointer-events-none absolute -left-1 top-2 opacity-80" aria-hidden>
+          <MiniDoodle kind="leaf" className="w-10 rotate-[-14deg] sm:w-11" />
+        </div>
+        <div className="pointer-events-none absolute top-10 right-3 opacity-90 sm:top-11 sm:right-4" aria-hidden>
+          <MiniDoodle kind="flower" className="hr-doodle-float-slow w-10 rotate-8 sm:w-11" />
+        </div>
+        <div className="pointer-events-none absolute right-12 bottom-0.5 hidden opacity-75 sm:block" aria-hidden>
+          <MiniDoodle kind="bloom" className="hr-doodle-float w-9 rotate-6" />
+        </div>
+
+        <div className="relative z-[1] grid gap-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end">
           <div className="min-w-0">
-            <p className="text-[0.7rem] font-semibold tracking-[0.16em] text-panel-foreground/65 uppercase">
+            <span className="today-hero-kicker">
               {locale === "bn" ? "আপনার সুস্থতার জায়গা" : "Your wellness space"}
-            </p>
-            <h1 className="mt-2 text-[clamp(1.85rem,4vw,2.6rem)] leading-tight tracking-tight">
+            </span>
+            <h1 className="editorial today-hero-title mt-2">
               {firstName ? `${hello}, ${firstName}` : (locale === "bn" ? "HerRise-এ স্বাগতম" : "Welcome to HerRise")}
             </h1>
-            <p className="mt-4 text-sm text-panel-foreground/70">
-              {locale === "bn" ? "আনুমানিক পরের মাসিক" : "Estimated next period"}
-            </p>
-            {canEstimate ? (
-              <p className="mt-1 text-[clamp(1.6rem,3vw,2.1rem)] font-medium leading-none">{heroValue}</p>
-            ) : (
-              <p className="mt-1 max-w-md text-sm leading-relaxed text-panel-foreground/75">
-                {locale === "bn" ? "চক্রের ধারণা দেখতে মাসিক লগ করুন।" : "Log your period to start seeing cycle insights."}
+
+            <div className="mt-2.5">
+              <p className="today-hero-label">
+                {locale === "bn" ? "আনুমানিক পরের মাসিক" : "Estimated next period"}
               </p>
+              {canEstimate ? (
+                <p className="today-hero-accent mt-1">{heroValue}</p>
+              ) : (
+                <p className="today-hero-body mt-1 max-w-md">
+                  {locale === "bn" ? "চক্রের ধারণা দেখতে মাসিক লগ করুন।" : "Log your period to start seeing cycle insights."}
+                </p>
+              )}
+            </div>
+
+            {(lastPeriod || (canEstimate && nextDate) || cycleDay != null) && (
+              <div className="mt-3.5 flex flex-wrap gap-2">
+                {lastPeriod && (
+                  <div className="today-chip">
+                    <span className="today-chip-label">{locale === "bn" ? "শেষ লগ" : "Last logged"}</span>
+                    <span className="today-chip-value">{lastPeriod}</span>
+                  </div>
+                )}
+                {canEstimate && nextDate && (
+                  <div className="today-chip">
+                    <span className="today-chip-label">{locale === "bn" ? "আনুমানিক তারিখ" : "Estimated date"}</span>
+                    <span className="today-chip-value">{nextDate}</span>
+                  </div>
+                )}
+                {cycleDay != null && (
+                  <div className="today-chip today-chip-accent">
+                    <span className="today-chip-label">{t.cycleDay}</span>
+                    <span className="today-chip-value">{cycleDay}</span>
+                  </div>
+                )}
+              </div>
             )}
-            <dl className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-xs text-panel-foreground/70">
-              {lastPeriod && (
-                <div>
-                  <dt className="inline">{locale === "bn" ? "শেষ লগ" : "Last logged"}: </dt>
-                  <dd className="inline text-panel-foreground">{lastPeriod}</dd>
-                </div>
-              )}
-              {canEstimate && nextDate && (
-                <div>
-                  <dt className="inline">{locale === "bn" ? "আনুমানিক তারিখ" : "Estimated date"}: </dt>
-                  <dd className="inline text-panel-foreground">{nextDate}</dd>
-                </div>
-              )}
-              {cycleDay != null && (
-                <div>
-                  <dt className="inline">{t.cycleDay}: </dt>
-                  <dd className="inline text-panel-foreground">{cycleDay}</dd>
-                </div>
-              )}
-            </dl>
+
             {summary?.prediction && (
-              <p className="mt-3 max-w-xl text-xs leading-relaxed text-panel-foreground/60">
+              <p className="today-hero-meta mt-2.5 max-w-xl">
                 {summary.prediction.label}
                 {summary.disclaimer ? ` · ${summary.disclaimer}` : ""}
               </p>
             )}
-            {loading && <p className="mt-3 text-sm text-panel-foreground/70">{t.loading}</p>}
+            {loading && <p className="today-hero-body mt-2">{t.loading}</p>}
             {error && (
-              <div className="mt-3 flex flex-wrap items-center gap-3">
-                <p className="text-sm">{error}</p>
-                <button type="button" className="h-9 rounded-full bg-panel-foreground/15 px-3 text-sm" onClick={() => { setLoading(true); setReloadKey((value) => value + 1); }}>
+              <div className="mt-2 flex flex-wrap items-center gap-3">
+                <p className="text-sm font-medium text-[#8a3a4c]">{error}</p>
+                <button type="button" className="h-8 rounded-full bg-[#43263f]/10 px-3 text-sm font-medium text-[#43263f]" onClick={() => { setLoading(true); setReloadKey((value) => value + 1); }}>
                   {locale === "bn" ? "আবার" : "Retry"}
                 </button>
               </div>
             )}
           </div>
+
           <div className="flex flex-wrap gap-2">
-            <button type="button" className="hr-cta h-11 rounded-full bg-rose px-5 text-sm font-medium text-paper-ink" onClick={() => setLogOpen(true)}>
+            <button
+              type="button"
+              className="today-hero-cta today-hero-cta-primary"
+              onClick={() => {
+                setEditingCycle(null);
+                setLogOpen(true);
+              }}
+            >
               {t.logPeriod}
             </button>
-            <Link href="/dashboard/period-tracker" className="hr-cta h-11 rounded-full border border-white/25 bg-white/10 px-5 text-sm text-panel-foreground">
+            <Link href="/dashboard/period-tracker" className="today-hero-cta today-hero-cta-ghost">
               {locale === "bn" ? "ক্যালেন্ডার দেখুন" : "View calendar"}
             </Link>
           </div>
@@ -247,11 +284,23 @@ export function TodayDashboard() {
       </section>
 
       <div className="grid gap-5 lg:grid-cols-12 lg:gap-6">
-        <div className="lg:col-span-7 xl:col-span-8">
-          <CyclePreviewCalendar refreshKey={reloadKey} />
+        <div className="relative lg:col-span-7 xl:col-span-8">
+          <MiniDoodle kind="leaf" className="pointer-events-none absolute -top-3 -right-2 z-[1] hidden w-10 rotate-12 opacity-50 lg:block" />
+          <CyclePreviewCalendar
+            refreshKey={reloadKey}
+            onLogPeriod={() => {
+              setEditingCycle(null);
+              setLogOpen(true);
+            }}
+            onEditCycle={(item) => {
+              setEditingCycle(item);
+              setLogOpen(true);
+            }}
+          />
         </div>
-        <section className="hr-surface rounded-[1.5rem] p-5 text-ink sm:p-6 lg:col-span-5 xl:col-span-4">
-          <h2 className="text-lg font-medium tracking-tight">{locale === "bn" ? "আজ কেমন লাগছে?" : "How are you feeling today?"}</h2>
+        <section className="hr-surface relative overflow-hidden rounded-[1.5rem] p-5 text-ink sm:p-6 lg:col-span-5 xl:col-span-4">
+          <MiniDoodle kind="bloom" className="pointer-events-none absolute -right-1 -bottom-1 w-14 opacity-35" />
+          <h2 className="relative text-lg font-medium tracking-tight">{locale === "bn" ? "আজ কেমন লাগছে?" : "How are you feeling today?"}</h2>
           {todayCheck && (
             <p className="mt-2 text-sm text-muted">
               {moodText(t, todayCheck.mood)}
@@ -276,8 +325,9 @@ export function TodayDashboard() {
       </div>
 
       <div className="grid gap-5 lg:grid-cols-12 lg:gap-6">
-        <section className="hr-surface rounded-[1.5rem] p-5 text-ink sm:p-6 lg:col-span-8">
-          <div className="flex flex-wrap items-end justify-between gap-3">
+        <section className="hr-surface relative overflow-hidden rounded-[1.5rem] p-5 text-ink sm:p-6 lg:col-span-8">
+          <MiniDoodle kind="note" className="pointer-events-none absolute top-4 right-4 w-11 opacity-30" />
+          <div className="relative flex flex-wrap items-end justify-between gap-3">
             <div>
               <h2 className="text-lg font-medium tracking-tight">{locale === "bn" ? "জানা ভালো" : "Good things to know"}</h2>
               <p className="mt-1 text-sm text-muted">{locale === "bn" ? "দৈনন্দিন সুস্থতার জন্য সহায়ক পড়া।" : "Helpful reads for everyday wellbeing."}</p>
@@ -288,7 +338,7 @@ export function TodayDashboard() {
           </div>
           {featured ? (
             <div className="mt-5 grid gap-4 md:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]">
-              <Link href={`/health-library/${featured.slug}`} className="group overflow-hidden rounded-[1.25rem] border border-line bg-secondary/50 transition hover:border-plum/25">
+              <Link href={`/health-library/${featured.slug}`} className="hr-card group overflow-hidden rounded-[1.25rem]">
                 <div className="aspect-[16/10] bg-soft-pink/60">
                   <img src={noteThumb(featured.slug.startsWith("bn-") ? featured.slug.replace(/^bn-/, "en-") : featured.slug)} alt="" className="size-full object-cover" />
                 </div>
@@ -304,7 +354,7 @@ export function TodayDashboard() {
                   if ("slug" in item && "en" in item) {
                     return (
                       <li key={item.slug}>
-                        <Link href={`/health-library/${locale === "bn" ? "bn" : "en"}-${item.slug}`} className="flex items-center gap-3 rounded-[1.1rem] border border-line bg-surface p-2.5 pr-3 transition hover:border-plum/25">
+                        <Link href={`/health-library/${locale === "bn" ? "bn" : "en"}-${item.slug}`} className="hr-card flex items-center gap-3 rounded-[1.1rem] p-2.5 pr-3">
                           <img src={item.image} alt="" className="size-14 shrink-0 rounded-xl object-cover" />
                           <span className="min-w-0">
                             <span className="block text-xs text-plum">{locale === "bn" ? "নোট" : "Note"}</span>
@@ -317,7 +367,7 @@ export function TodayDashboard() {
                   const article = item as ArticleCard;
                   return (
                     <li key={article.id}>
-                      <Link href={`/health-library/${article.slug}`} className="flex items-center gap-3 rounded-[1.1rem] border border-line bg-surface p-2.5 pr-3 transition hover:border-plum/25">
+                      <Link href={`/health-library/${article.slug}`} className="hr-card flex items-center gap-3 rounded-[1.1rem] p-2.5 pr-3">
                         <img src={noteThumb(article.slug.startsWith("bn-") ? article.slug.replace(/^bn-/, "en-") : article.slug)} alt="" className="size-14 shrink-0 rounded-xl object-cover" />
                         <span className="min-w-0">
                           <span className="block text-xs text-plum">{article.topic.replaceAll("_", " ")}</span>
@@ -333,7 +383,7 @@ export function TodayDashboard() {
             <ul className="mt-5 grid gap-3 sm:grid-cols-3">
               {fallbackNotes.map((note) => (
                 <li key={note.slug}>
-                  <Link href={`/health-library/${locale === "bn" ? "bn" : "en"}-${note.slug}`} className="flex h-full items-center gap-3 rounded-[1.1rem] border border-line p-2.5 transition hover:border-plum/25">
+                  <Link href={`/health-library/${locale === "bn" ? "bn" : "en"}-${note.slug}`} className="hr-card flex h-full items-center gap-3 rounded-[1.1rem] p-2.5">
                     <img src={note.image} alt="" className="size-12 rounded-xl object-cover" />
                     <span className="text-sm font-medium">{locale === "bn" ? note.bn : note.en}</span>
                   </Link>
@@ -344,26 +394,51 @@ export function TodayDashboard() {
         </section>
 
         <div className="grid gap-5 lg:col-span-4">
-          <section className="hr-surface-soft rounded-[1.25rem] p-5 text-ink">
-            <h2 className="text-base font-medium tracking-tight">{locale === "bn" ? "প্রয়োজনে সেবা খুঁজুন" : "Find care when you need it."}</h2>
-            <p className="mt-2 text-sm text-muted">{locale === "bn" ? "যাচাই করা সেবার তালিকা।" : "Verified provider directory only."}</p>
-            <Link href="/dashboard/doctors" className="hr-cta hr-cta-primary mt-4">
+          <section className="hr-surface-soft relative overflow-hidden rounded-[1.35rem] p-5 text-ink">
+            <MiniDoodle kind="leaf" className="pointer-events-none absolute -right-1 bottom-2 w-12 opacity-40" />
+            <h2 className="relative text-base font-medium tracking-tight">{locale === "bn" ? "প্রয়োজনে সেবা খুঁজুন" : "Find care when you need it."}</h2>
+            <p className="relative mt-2 text-sm text-muted">{locale === "bn" ? "যাচাই করা সেবার তালিকা।" : "Verified provider directory only."}</p>
+            <Link href="/dashboard/doctors" className="hr-cta hr-cta-primary relative mt-4">
               {t.findCare}
             </Link>
           </section>
-          <section className="hr-surface rounded-[1.25rem] p-5 text-ink">
-            <h2 className="text-base font-medium tracking-tight">{locale === "bn" ? "সাম্প্রতিক" : "Recent activity"}</h2>
+          <section className="hr-surface relative overflow-hidden rounded-[1.35rem] p-5 text-ink">
+            <MiniDoodle kind="sun" className="pointer-events-none absolute top-3 right-3 w-9 opacity-30" />
+            <h2 className="relative text-base font-medium tracking-tight">{locale === "bn" ? "সাম্প্রতিক" : "Recent activity"}</h2>
             {activity.length === 0 ? (
               <div className="mt-3">
                 <EmptyNote text={locale === "bn" ? "এখনো কোনো লগ নেই। শুরু করতে মাসিক লগ করুন।" : "Nothing logged yet. Start by logging a period."} />
-                <button type="button" className="hr-cta hr-cta-secondary mt-3" onClick={() => setLogOpen(true)}>{t.logPeriod}</button>
+                <button
+                  type="button"
+                  className="hr-cta hr-cta-secondary mt-3"
+                  onClick={() => {
+                    setEditingCycle(null);
+                    setLogOpen(true);
+                  }}
+                >
+                  {t.logPeriod}
+                </button>
               </div>
             ) : (
               <ul className="mt-3 grid gap-2">
                 {activity.map((item) => (
                   <li key={item.id} className="flex items-center justify-between gap-3 rounded-xl bg-secondary/70 px-3 py-2.5 text-sm">
                     <span className="min-w-0 truncate">{item.label}</span>
-                    <span className="shrink-0 text-xs text-muted">{item.date}</span>
+                    <span className="flex shrink-0 items-center gap-2">
+                      {item.cycle && (
+                        <button
+                          type="button"
+                          className="text-xs font-medium text-plum underline-offset-2 hover:underline"
+                          onClick={() => {
+                            setEditingCycle(item.cycle);
+                            setLogOpen(true);
+                          }}
+                        >
+                          {t.edit}
+                        </button>
+                      )}
+                      <span className="text-xs text-muted">{item.date}</span>
+                    </span>
                   </li>
                 ))}
               </ul>
@@ -377,7 +452,11 @@ export function TodayDashboard() {
 
       <LogPeriodSheet
         open={logOpen}
-        onClose={() => setLogOpen(false)}
+        editing={editingCycle}
+        onClose={() => {
+          setLogOpen(false);
+          setEditingCycle(null);
+        }}
         onSaved={async () => {
           setReloadKey((value) => value + 1);
         }}

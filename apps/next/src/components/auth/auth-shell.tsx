@@ -6,7 +6,7 @@ import type { UseFormRegisterReturn } from "react-hook-form";
 import { Eye, EyeOff } from "lucide-react";
 import { HeroDoodles } from "@/components/brand";
 import { MoonSticker } from "@/components/stickers";
-import { Mark } from "@/components/ui";
+import { BrandLogo } from "@/components/ui";
 
 export function AuthShell({
   title,
@@ -38,12 +38,12 @@ export function AuthShell({
           </div>
         </aside>
       ) : (
-        <aside className="hidden overflow-hidden rounded-[2rem] bg-panel px-8 py-10 text-panel-foreground lg:block lg:px-10 lg:py-14">
-          <Mark className="size-12 text-white" />
-          <p className="mt-8 text-sm tracking-[0.16em] text-white/70 uppercase">HerRise Health</p>
-          <h1 className="mt-3 max-w-sm text-4xl tracking-tight text-white md:text-5xl">{title}</h1>
-          <p className="mt-4 max-w-sm text-sm leading-relaxed text-white/80">{lede}</p>
-          <Link href="/" className="mt-8 inline-flex text-sm text-white underline-offset-4 hover:underline">
+        <aside className="hr-panel hidden overflow-hidden rounded-[2rem] px-8 py-10 lg:block lg:px-10 lg:py-14">
+          <BrandLogo size="lg" />
+          <p className="mt-8 text-sm tracking-[0.16em] text-muted uppercase">HerRise Health</p>
+          <h1 className="mt-3 max-w-sm text-4xl tracking-tight text-ink md:text-5xl">{title}</h1>
+          <p className="mt-4 max-w-sm text-sm leading-relaxed text-muted">{lede}</p>
+          <Link href="/" className="mt-8 inline-flex text-sm text-plum underline-offset-4 hover:underline">
             Back to the public site
           </Link>
         </aside>

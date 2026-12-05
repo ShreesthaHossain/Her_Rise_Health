@@ -172,7 +172,7 @@ export function LogPeriodSheet({
           {done && <p className="text-sm text-plum">{t.saved}</p>}
           <div className="flex flex-wrap gap-2">
             <button type="submit" disabled={saving || !start} className="hr-cta hr-cta-primary disabled:opacity-50">
-              {saving ? t.loading : t.save}
+              {saving ? t.loading : editing ? t.edit : t.save}
             </button>
             <button type="button" className="hr-cta hr-cta-secondary" onClick={onClose}>
               {t.cancel}

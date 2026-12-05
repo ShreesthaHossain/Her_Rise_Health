@@ -178,7 +178,7 @@ def test_phase4_privacy_review_and_directory():
         )
         body = answer.json()
         assert body["response_type"] == "retrieved_excerpt"
-        assert "software tests" in body["response"]
+        assert "recorded period start" in body["response"].lower()
         assert body["citations"][0]["source_url"] == "https://example.com/herrise-test-cycle"
         assert body["citations"][0]["title"] == "Cycle length fixture"
         assert "secret draft marker" not in body["response"]

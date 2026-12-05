@@ -445,7 +445,7 @@ export function DashboardHome({ view = "home" }: { view?: "home" | "insights" } 
           ["/dashboard/ai-assistant", locale === "bn" ? "জিজ্ঞাসা" : "Ask AI", false],
           ["/dashboard/doctors", locale === "bn" ? "সেবা খুঁজুন" : "Find care", false],
         ] as const).map(([href, label, soon]) => (
-          <Link key={href} href={href} className="rounded-[1.4rem] bg-surface px-4 py-4 text-sm ring-1 ring-line hover:bg-ivory">
+          <Link key={href} href={href} className="hr-card rounded-[1.4rem] px-4 py-4 text-sm">
             <span className="block font-medium">{label}</span>
             {soon && <span className="mt-1 block text-xs text-muted">{locale === "bn" ? "শীঘ্রই আসছে" : "Coming soon"}</span>}
           </Link>
@@ -454,7 +454,7 @@ export function DashboardHome({ view = "home" }: { view?: "home" | "insights" } 
       <div className="grid gap-4 lg:grid-cols-2">
         <Panel title={locale === "bn" ? "লাইব্রেরি" : "Library"}>
           <p className="text-sm text-muted">{locale === "bn" ? "প্রকাশিত লেখাগুলো রিভিউর পরে এখানে আসে।" : "Published articles appear after review."}</p>
-          <Link href="/health-library" className="mt-3 inline-flex h-10 items-center rounded-full bg-plum px-4 text-sm text-white">{locale === "bn" ? "লাইব্রেরি খুলুন" : "Open the library"}</Link>
+          <Link href="/health-library" className="hr-cta hr-cta-primary mt-3 h-10 px-4">{locale === "bn" ? "লাইব্রেরি খুলুন" : "Open the library"}</Link>
         </Panel>
         <Panel title={locale === "bn" ? "সাম্প্রতিক কাজ" : "Recent activity"}>
           {activity.length === 0 && todayNotes.length === 0 ? <EmptyNote text={t.empty} /> : (

@@ -73,14 +73,22 @@ export function Landing() {
       <section className="mx-auto max-w-6xl px-4 section-space sm:px-5 md:px-8">
         <HerRiseSectionLabel>{t.howTitle}</HerRiseSectionLabel>
         <EditorialHeading className="mt-4">{t.howTitle}</EditorialHeading>
-        <ol className="relative mt-10 grid gap-8 sm:grid-cols-3">
+        <ol className="relative mt-10 grid gap-4 sm:grid-cols-3 sm:gap-5">
           <MiniDoodle kind="leaf" className="pointer-events-none absolute -top-8 left-1/3 hidden w-9 -translate-x-1/2 -rotate-12 lg:block" />
-          {t.journey.map(([title], index) => (
-            <li key={title} className="min-w-0">
-              <p className="editorial text-4xl text-lilac">0{index + 1}</p>
-              <h3 className="mt-3 text-lg tracking-tight">{title}</h3>
-            </li>
-          ))}
+          {t.journey.map(([title], index) => {
+            const tone = benefitTones[index % benefitTones.length];
+            const doodle = (["leaf", "calendar", "bloom"] as const)[index % 3];
+            return (
+              <li key={title} className={`benefit-card group relative min-h-[8.5rem] ${tone}`}>
+                <MiniDoodle
+                  kind={doodle}
+                  className="pointer-events-none absolute top-4 right-3 w-11 rotate-6 opacity-70 transition duration-300 group-hover:translate-y-[-3px] group-hover:rotate-3 group-hover:opacity-95 sm:w-12"
+                />
+                <p className="editorial text-4xl text-lilac">0{index + 1}</p>
+                <h3 className="mt-auto pt-6 text-lg tracking-tight text-ink">{title}</h3>
+              </li>
+            );
+          })}
         </ol>
       </section>
 

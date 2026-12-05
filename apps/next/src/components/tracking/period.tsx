@@ -238,6 +238,7 @@ export function CycleCalendar({
   onMarking,
   onDay,
   onPreview,
+  onDraftDates,
   onSave,
   onStopToday,
   onClear,
@@ -252,6 +253,7 @@ export function CycleCalendar({
   onMarking: (mode: "start" | "end") => void;
   onDay: (day: string) => void;
   onPreview?: (start: string, end: string) => void;
+  onDraftDates?: (start: string, end: string) => void;
   onSave: () => void;
   onStopToday?: () => void;
   onClear: () => void;
@@ -397,6 +399,36 @@ export function CycleCalendar({
           </button>
         </div>
       )}
+      {mode === "period" && onDraftDates && (
+        <div className="mb-3 grid gap-2 sm:grid-cols-2">
+          <label className="grid gap-1 text-sm">
+            <span className="text-muted">{steps.start}</span>
+            <input
+              className="h-11 rounded-2xl border border-line bg-white/90 px-3 text-sm outline-none"
+              type="date"
+              value={draftStart}
+              max={today || undefined}
+              onChange={(event) => {
+                const next = event.target.value;
+                onDraftDates(next, draftEnd && next && draftEnd < next ? "" : draftEnd);
+                onMarking(next ? "end" : "start");
+              }}
+            />
+          </label>
+          <label className="grid gap-1 text-sm">
+            <span className="text-muted">{t.markEnd}</span>
+            <input
+              className="h-11 rounded-2xl border border-line bg-white/90 px-3 text-sm outline-none disabled:opacity-50"
+              type="date"
+              value={draftEnd}
+              min={draftStart || undefined}
+              max={today || undefined}
+              disabled={!draftStart}
+              onChange={(event) => onDraftDates(draftStart, event.target.value)}
+            />
+          </label>
+        </div>
+      )}
       {mode === "period" && continuing && (
         <p className="mb-2 rounded-2xl border border-rose/50 bg-rose/20 px-3 py-2 text-sm text-ink">{t.stillGoing}</p>
       )}
@@ -449,7 +481,7 @@ export function CycleCalendar({
                   const to = cell.key < anchor.current ? anchor.current : cell.key;
                   onPreview(from, to === from ? "" : to);
                 }}
-                className={`relative grid aspect-square w-full max-w-10 place-items-center rounded-full text-sm transition duration-150 ease-out active:scale-95 ${mode === "note" && noteDay === cell.key ? "bg-plum font-semibold text-white" : isEnd ? "bg-plum font-semibold text-white shadow-sm ring-2 ring-white" : isStart ? "bg-plum font-semibold text-white shadow-sm" : isRecorded ? "bg-rose font-semibold text-plum" : isEstimated ? "bg-white/50" : phaseTone(phaseDay) || "bg-white/70"} ${chanceDay && mode === "period" ? "shadow-[inset_0_-3px_0_#E8A5CA]" : ""} ${cell.key === today && noteDay !== cell.key && !isStart && !isEnd ? "ring-2 ring-plum" : ""}`}
+                className={`relative grid aspect-square w-full max-w-10 place-items-center rounded-full text-sm transition duration-150 ease-out active:scale-95 ${mode === "note" && noteDay === cell.key ? "bg-plum font-semibold text-white" : isEnd ? "bg-plum font-semibold text-white shadow-sm ring-2 ring-white" : isStart ? "bg-plum font-semibold text-white shadow-sm" : isRecorded ? "bg-rose font-semibold text-plum" : isEstimated ? "bg-white/50" : phaseTone(phaseDay) || "bg-white/70"} ${chanceDay && mode === "period" ? "shadow-[inset_0_-3px_0_#E8A5CA]" : ""} ${cell.key === today && noteDay !== cell.key && !isStart && !isEnd ? "outline outline-[2.5px] outline-plum outline-offset-2" : ""}`}
                 aria-pressed={mode === "note" ? noteDay === cell.key : inDraft || isRecorded}
                 aria-label={`${cell.key}${cell.key === draftStart ? `, ${steps.start}` : ""}${cell.key === draftEnd ? `, ${steps.end}` : ""}`}
               >
@@ -580,26 +612,33 @@ export function HomeCycleCalendar() {
     }
   }
 
+  function cycleCovering(day: string) {
+    return items.find((item) => {
+      const end = item.period_end ?? today;
+      return Boolean(today) && day >= item.period_start && day <= end;
+    }) ?? null;
+  }
+
   function onDay(day: string) {
     if (today && day > today) {
       setError(t.notFuture);
       return;
     }
     setError("");
+    const hit = cycleCovering(day);
+    if (hit && (!editing || hit.id !== editing.id)) {
+      setEditing(hit);
+      setDraftStart(hit.period_start);
+      setDraftEnd(hit.period_end ?? "");
+      setMarking("end");
+      return;
+    }
     if (marking === "end") {
       if (!draftStart || day < draftStart) {
         setError(t.endAfter);
         return;
       }
       setDraftEnd(day);
-      return;
-    }
-    const closed = items.find((item) => item.period_end && day >= item.period_start && day <= item.period_end);
-    if (closed) {
-      setEditing(closed);
-      setDraftStart(closed.period_start);
-      setDraftEnd(closed.period_end ?? "");
-      setMarking("end");
       return;
     }
     setEditing(null);
@@ -628,6 +667,10 @@ export function HomeCycleCalendar() {
         onMarking={setMarking}
         onDay={onDay}
         onPreview={onPreview}
+        onDraftDates={(start, end) => {
+          setDraftStart(start);
+          setDraftEnd(end);
+        }}
         onSave={() => {
           if (!draftStart) return;
           void persist(draftStart, draftEnd || null, editing);
@@ -954,23 +997,30 @@ export function PeriodTracker() {
     rememberOpenPeriod(null);
   }
 
+  function cycleCovering(day: string) {
+    return items.find((item) => {
+      const end = item.period_end ?? today;
+      return Boolean(today) && day >= item.period_start && day <= end;
+    }) ?? null;
+  }
+
   function onDay(day: string) {
     if (today && day > today) {
       setError(t.notFuture);
       return;
     }
     setError("");
+    const hit = cycleCovering(day);
+    if (hit && (!editing || hit.id !== editing.id)) {
+      fillFrom(hit);
+      return;
+    }
     if (marking === "end") {
       if (!draftStart || day < draftStart) {
         setError(t.endAfter);
         return;
       }
       setDraftEnd(day);
-      return;
-    }
-    const closed = items.find((item) => item.period_end && day >= item.period_start && day <= item.period_end);
-    if (closed) {
-      fillFrom(closed);
       return;
     }
     setEditing(null);
@@ -1051,6 +1101,7 @@ export function PeriodTracker() {
             type="button"
             className="hr-cta hr-cta-primary"
             onClick={() => {
+              clearDraft();
               setMarking("start");
               document.getElementById("cycle-calendar")?.scrollIntoView({ behavior: "smooth", block: "start" });
             }}
@@ -1077,6 +1128,11 @@ export function PeriodTracker() {
               onMarking={setMarking}
               onDay={onDay}
               onPreview={onPreview}
+              onDraftDates={(start, end) => {
+                setDraftStart(start);
+                setDraftEnd(end);
+                if (start) setMarking("end");
+              }}
               onSave={() => {
                 void save();
               }}
@@ -1093,7 +1149,10 @@ export function PeriodTracker() {
           <Panel title={t.history}>
             <CycleHistoryList
               items={items}
-              onEdit={fillFrom}
+              onEdit={(item) => {
+                fillFrom(item);
+                document.getElementById("cycle-calendar")?.scrollIntoView({ behavior: "smooth", block: "start" });
+              }}
               onDelete={(item) => {
                 void accountFetch(`/cycles/${item.id}`, { method: "DELETE" }).then(load).catch((reason: unknown) => {
                   setError(reason instanceof Error ? reason.message : "Error");

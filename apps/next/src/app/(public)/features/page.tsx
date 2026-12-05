@@ -144,7 +144,7 @@ export default function FeaturesPage() {
               <li key={article.id} className="benefit-tile" style={{ animationDelay: `${60 + index * 50}ms` }}>
                 <Link
                   href={`/health-library/${article.slug}`}
-                  className="group flex h-full min-h-[8.5rem] gap-3 overflow-hidden rounded-[1.45rem] border border-line bg-surface p-4 transition duration-300 hover:-translate-y-1 hover:border-plum/25 hover:shadow-[0_18px_36px_-28px_color-mix(in_srgb,var(--plum)_55%,transparent)] sm:p-5"
+                  className="hr-card group flex h-full min-h-[8.5rem] gap-3 overflow-hidden rounded-[1.45rem] p-4 sm:p-5"
                 >
                   <img
                     src={noteThumb(article.slug)}
@@ -165,9 +165,9 @@ export default function FeaturesPage() {
         )}
       </section>
 
-      <section className="mt-14 rounded-[1.75rem] bg-panel px-5 py-10 text-panel-foreground sm:px-7">
-        <p className="max-w-md text-lg">{copy.end}</p>
-        <Link href={signedIn ? "/dashboard" : "/register"} className="mt-6 inline-flex h-12 items-center rounded-full bg-paper px-6 text-sm font-medium text-paper-ink">
+      <section className="hr-panel mt-14 rounded-[1.75rem] px-5 py-10 sm:px-7">
+        <p className="max-w-md text-lg text-ink">{copy.end}</p>
+        <Link href={signedIn ? "/dashboard" : "/register"} className="hr-cta hr-cta-primary mt-6 h-12 px-6">
           {signedIn ? copy.dash : copy.cta}
         </Link>
       </section>

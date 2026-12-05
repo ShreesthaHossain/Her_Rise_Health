@@ -229,7 +229,7 @@ export function ProviderDirectory({ detailBase }: { detailBase: string }) {
                   const phone = phoneHref(provider.phone ?? "");
                   return (
                     <Fragment key={provider.id}>
-                    <article className="flex h-full flex-col rounded-[1.75rem] border border-line bg-card/95 p-5 shadow-[0_22px_50px_-34px_rgba(67,38,63,0.7)]">
+                    <article className="hr-card flex h-full flex-col rounded-[1.75rem] p-5">
                       <div className="flex flex-wrap items-start justify-between gap-2">
                         <p className="min-w-0 text-xs font-medium text-plum">{provider.profession || names[provider.specialty as keyof typeof names] || copy.notListed}</p>
                         {provider.partnership_label ? <p className="mt-1 text-[0.7rem] text-muted">{provider.partnership_label}</p> : null}
@@ -247,7 +247,7 @@ export function ProviderDirectory({ detailBase }: { detailBase: string }) {
                       <div className="mt-auto flex flex-col items-start gap-3 pt-5 sm:flex-row sm:items-end sm:justify-between">
                         <p className="line-clamp-2 min-w-0 text-xs leading-relaxed text-muted">{schedule || copy.notListed}</p>
                         {provider.phone && phone ? (
-                          <a href={phone} className="max-w-full shrink-0 rounded-full bg-plum px-3 py-2 text-xs tracking-tight break-all text-primary-foreground">{provider.phone.split(/[;/]/)[0]?.trim()}</a>
+                          <a href={phone} className="hr-cta hr-cta-primary max-w-full shrink-0 px-3 py-2 text-xs tracking-tight break-all">{provider.phone.split(/[;/]/)[0]?.trim()}</a>
                         ) : null}
                       </div>
                     </article>
@@ -302,13 +302,13 @@ export function ProviderDetail({ id }: { id: string }) {
       <p className="mt-3 text-xs text-muted">{provider.verification_status}{provider.verified_at ? ` · ${provider.verified_at.slice(0, 10)}` : ""}</p>
       <div className="mt-8 grid gap-3 sm:grid-cols-2">
         {facts.map((fact) => (
-          <div key={fact.label} className="rounded-[1.5rem] border border-line bg-card/95 p-5 shadow-[0_18px_40px_-32px_rgba(67,38,63,0.7)]">
+          <div key={fact.label} className="hr-card rounded-[1.5rem] p-5">
             <p className="text-xs text-muted">{fact.label}</p>
             <p className="mt-2 text-sm leading-relaxed text-ink">{fact.value}</p>
           </div>
         ))}
       </div>
-      <div className="mt-4 rounded-[1.5rem] border border-line bg-card/95 p-5 shadow-[0_18px_40px_-32px_rgba(67,38,63,0.7)]">
+      <div className="hr-card mt-4 rounded-[1.5rem] p-5">
         <p className="text-xs text-muted">{locale === "bn" ? "যোগাযোগ" : "Contact"}</p>
         {provider.phone && phone ? (
           <a href={phone} className="mt-2 inline-flex max-w-full text-lg tracking-tight break-all text-plum">{provider.phone}</a>

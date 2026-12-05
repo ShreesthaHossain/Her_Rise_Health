@@ -374,8 +374,12 @@ NOTES: tuple[TeachingNote, ...] = (
         source_url="https://www.who.int/news-room/fact-sheets/detail/menstrual-health",
         text=(
             "Irregular periods means the gap from one period to the next keeps changing, or bleeding happens between periods. "
-            "One late period is not a diagnosis. Pregnancy is one reason bleeding stops. Stress, weight change, and hormones can also shift timing. "
-            "A clinician can help sort this out. HerRise cannot explain your own cycle or say what is causing it."
+            "If your period is not arriving on its usual timetable, start by writing the last start date and how many days have passed since then. "
+            "Many cycles fall near 21 to 35 days, but one late period is not a diagnosis by itself. "
+            "Pregnancy is one reason bleeding stops. Stress, big weight change, illness, travel, and hormone shifts can also move timing. "
+            "Track a few cycles in a private calendar so a clinician can see the pattern. "
+            "Seek in-person care sooner if periods stop for months when you are not pregnant, bleeding is very heavy, pain blocks daily life, or you have dizziness or fainting. "
+            "HerRise cannot explain your own cycle or say what is causing the delay."
             + _CLOSE
         ),
     ),
@@ -387,8 +391,12 @@ NOTES: tuple[TeachingNote, ...] = (
         source_url="https://www.who.int/news-room/fact-sheets/detail/menstrual-health",
         text=(
             "অনিয়মিত মাসিক মানে এক মাসিক থেকে পরের মাসিকের ফাঁক বারবার বদলায়, বা মাসিকের মাঝেও রক্ত দেখা যায়। "
-            "একবার দেরি হওয়া রোগ নির্ণয় নয়। গর্ভ একটি কারণ হতে পারে। চাপ, ওজন বদল, এবং হরমোনও সময় বদলাতে পারে। "
-            "একজন স্বাস্থ্যকর্মী এটা গুছিয়ে দেখতে পারেন। HerRise আপনার নিজের চক্রের কারণ বলে না।"
+            "মাসিক সময়মতো না এলে আগের শুরুর তারিখ এবং কত দিন পার হয়েছে লিখে রাখুন। "
+            "অনেক চক্র প্রায় ২১ থেকে ৩৫ দিনের হয়, কিন্তু একবার দেরি হওয়াই রোগ নির্ণয় নয়। "
+            "গর্ভ একটি কারণ হতে পারে। চাপ, বড় ওজন বদল, অসুস্থতা, ভ্রমণ, এবং হরমোনও সময় সরায়। "
+            "কয়েকটি চক্র ক্যালেন্ডারে নোট রাখলে স্বাস্থ্যকর্মী ধরন দেখতে পারেন। "
+            "গর্ভবতী না হয়ে মাসিক কয়েক মাস বন্ধ থাকলে, রক্তপাত খুব বেশি হলে, ব্যথায় দৈনন্দিন কাজ অসম্ভব হলে, বা মাথা ঘোরা/অজ্ঞান হলে দ্রুত সরাসরি সেবা নিন। "
+            "HerRise আপনার নিজের চক্রের কারণ বলে না।"
             + _CLOSE_BN
         ),
     ),

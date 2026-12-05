@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { useCopy, useLocale } from "@/components/providers";
-import { Eyebrow, Mark, Status } from "@/components/ui";
+import { BrandLogo, Eyebrow, Status } from "@/components/ui";
 
 export function AuthCard({ mode }: { mode: "login" | "register" | "reset" }) {
   const t = useCopy();
@@ -20,18 +20,18 @@ export function AuthCard({ mode }: { mode: "login" | "register" | "reset" }) {
   return (
     <div className="page-in mx-auto grid w-full max-w-5xl items-center gap-12 px-5 py-16 md:grid-cols-2 md:px-8 md:py-24">
       <div className="hidden md:block">
-        <Mark className="size-14 text-plum" />
+        <BrandLogo size="lg" />
         <Eyebrow>{t.brand}</Eyebrow>
         <h1 className="mt-4 max-w-sm text-5xl tracking-tight">{t.heroTitle}</h1>
         <p className="mt-4 max-w-sm text-muted leading-relaxed">{t.shellNote}</p>
       </div>
-      <form onSubmit={onSubmit} className="grid gap-4 rounded-3xl border border-line bg-surface p-6 shadow-[0_1px_0_rgb(36_27_53/0.04)] sm:p-8">
+      <form onSubmit={onSubmit} className="hr-surface grid gap-4 rounded-3xl p-6 sm:p-8">
         <h2 className="text-3xl tracking-tight">{title}</h2>
         <p className="text-sm leading-relaxed text-muted">{t.shellNote}</p>
         {mode === "register" && <Field label={bn ? "নাম" : "Name"} type="text" />}
         <Field label={bn ? "ইমেইল" : "Email"} type="email" />
         {mode !== "reset" && <Field label={bn ? "পাসওয়ার্ড" : "Password"} type="password" />}
-        <button type="submit" className="mt-2 inline-flex h-12 items-center justify-center rounded-full bg-plum px-4 text-sm font-medium text-primary-foreground">
+        <button type="submit" className="hr-cta hr-cta-primary mt-2 h-12">
           {title}
         </button>
         {notice && (

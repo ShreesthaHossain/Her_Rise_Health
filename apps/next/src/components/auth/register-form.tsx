@@ -128,11 +128,11 @@ export function RegisterForm({ configured }: { configured: boolean }) {
         </label>
         {form.formState.errors.acceptedTerms && <p className="text-sm text-[#6e2e3c]">{form.formState.errors.acceptedTerms.message}</p>}
         {verifyReady ? (
-          <button type="button" onClick={verifyNow} disabled={verifying} className="inline-flex h-12 w-full items-center justify-center rounded-full bg-plum text-sm font-medium text-primary-foreground disabled:opacity-60">
+          <button type="button" onClick={verifyNow} disabled={verifying} className="hr-cta hr-cta-primary h-12 w-full disabled:opacity-60">
             {verifying ? "Verifying…" : "Verify and continue"}
           </button>
         ) : (
-          <button type="submit" disabled={!configured || form.formState.isSubmitting} className="inline-flex h-12 w-full items-center justify-center rounded-full bg-plum text-sm font-medium text-primary-foreground disabled:opacity-60">
+          <button type="submit" disabled={!configured || form.formState.isSubmitting} className="hr-cta hr-cta-primary h-12 w-full disabled:opacity-60">
             {form.formState.isSubmitting ? "Creating account…" : "Create account"}
           </button>
         )}

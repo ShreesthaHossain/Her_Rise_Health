@@ -126,7 +126,7 @@ export function LibraryBrowser({ detailBase }: { detailBase: string }) {
 
   return (
     <section className="page-in mx-auto grid min-w-0 max-w-6xl gap-8 pb-6">
-      <header className="library-hero relative overflow-hidden rounded-[1.8rem] border border-line/80 p-6 sm:p-8">
+      <header className="library-hero hr-panel relative overflow-hidden rounded-[1.8rem] p-6 sm:p-8">
         <MiniDoodle kind="note" className="pointer-events-none absolute -right-2 top-4 w-16 opacity-35 sm:w-20" />
         <MiniDoodle kind="leaf" className="pointer-events-none absolute right-16 -bottom-2 hidden w-12 opacity-30 sm:block" />
         <p className="text-xs tracking-[0.16em] text-plum uppercase">{copy.kicker}</p>
