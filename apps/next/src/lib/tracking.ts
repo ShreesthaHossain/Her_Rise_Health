@@ -1,5 +1,7 @@
 import { createClient, supabaseConfigured } from "@/lib/supabase/client";
 
+export { periodDateProblem } from "./tracking-dates";
+
 export type CycleItem = {
   id: string;
   period_start: string;
@@ -54,7 +56,7 @@ export type ReminderItem = {
   id: string;
   title: string;
   reminder_type: string;
-  schedule_config: { frequency: "daily" | "weekly"; time: string; weekday?: number | null; timezone: "Asia/Dhaka" };
+  schedule_config: { frequency: "daily" | "weekly" | "once"; time: string; weekday?: number | null; date?: string | null; timezone: "Asia/Dhaka" };
   enabled: boolean;
   on_todays_list: boolean;
   delivery_note: string;

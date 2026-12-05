@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Status } from "@/components/ui";
 import { accountFetch } from "@/lib/api/account";
@@ -17,7 +16,6 @@ const interests = [
 ] as const;
 
 export default function OnboardingPage() {
-  const router = useRouter();
   const { setLocale } = useLocale();
   const [step, setStep] = useState(0);
   const [language, setLanguage] = useState<"bn" | "en">("bn");
@@ -55,11 +53,10 @@ export default function OnboardingPage() {
         body: JSON.stringify({ consent_type: "medical_disclaimer", policy_version: POLICY_VERSION, consent_status: "granted" }),
       });
       setLocale(language);
-      router.push("/dashboard");
-      router.refresh();
+      // Full navigation avoids staying on Finish after a successful save.
+      window.location.assign("/dashboard");
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "Onboarding was not saved.");
-    } finally {
       setSaving(false);
     }
   }
@@ -78,14 +75,14 @@ export default function OnboardingPage() {
   }
 
   return (
-    <main className="page-in mx-auto max-w-lg px-5 py-16">
+    <main className="page-in mx-auto max-w-lg px-4 py-10 sm:px-5 sm:py-16">
       <p className="eyebrow">
         {step + 1} / {steps.length}
       </p>
       <div className="mt-3 h-1 rounded-full bg-line">
         <div className="h-1 rounded-full bg-plum" style={{ width: `${((step + 1) / steps.length) * 100}%` }} />
       </div>
-      <h1 className="mt-6 text-4xl tracking-tight">{steps[step]}</h1>
+      <h1 className="mt-6 text-[clamp(1.8rem,7vw,2.25rem)] tracking-tight">{steps[step]}</h1>
       {step === 0 && <p className="mt-4 text-sm leading-relaxed text-muted">Welcome to HerRise Health. This setup chooses a language and records that you have read the notices. It is not a clinical screening.</p>}
       {step === 1 && (
         <div className="mt-6 grid gap-2">
@@ -125,7 +122,7 @@ export default function OnboardingPage() {
           <Status tone="error" title="Cannot continue">{error}</Status>
         </div>
       )}
-      <div className="mt-8 flex gap-3">
+      <div className="mt-8 flex flex-wrap gap-3">
         {step > 0 && (
           <button type="button" className="inline-flex h-11 items-center rounded-full px-4 text-sm text-plum" onClick={() => setStep((value) => value - 1)}>
             Back

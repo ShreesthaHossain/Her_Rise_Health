@@ -53,7 +53,7 @@ export function SymptomFrequencyChart({ rows }: { rows: { category: string; coun
   if (rows.length === 0) return <EmptyNote text={t.empty} />;
   const data = rows.map((row) => ({ name: t.categories[row.category as keyof typeof t.categories] ?? row.category, count: row.count }));
   return (
-    <div className="h-56">
+    <div className="h-56 min-w-0 w-full">
       <ResponsiveContainer width="100%" height="100%">
         <BarChart data={data}>
           <CartesianGrid strokeDasharray="3 3" />
@@ -71,7 +71,7 @@ export function SymptomTrendChart({ points }: { points: { recorded_date: string;
   const t = useTrackingCopy();
   if (points.length === 0) return <EmptyNote text={t.empty} />;
   return (
-    <div className="h-56">
+    <div className="h-56 min-w-0 w-full">
       <ResponsiveContainer width="100%" height="100%">
         <LineChart data={points}>
           <CartesianGrid strokeDasharray="3 3" />
@@ -107,6 +107,7 @@ export function SymptomEntryForm({
   const [notes, setNotes] = useState("");
   const [cycleId, setCycleId] = useState("");
   const [error, setError] = useState("");
+  const [saving, setSaving] = useState(false);
   useEffect(() => {
     if (!editing) return;
     setDate(editing.recorded_date);
@@ -122,6 +123,7 @@ export function SymptomEntryForm({
       onSubmit={(event) => {
         event.preventDefault();
         setError("");
+        setSaving(true);
         const body = {
           recorded_date: date,
           category,
@@ -133,7 +135,10 @@ export function SymptomEntryForm({
         const request = editing
           ? accountFetch(`/symptoms/${editing.id}`, { method: "PATCH", body: JSON.stringify(body) })
           : accountFetch("/symptoms", { method: "POST", body: JSON.stringify(body) });
-        void request.then(() => onSaved()).catch((reason: unknown) => setError(reason instanceof Error ? reason.message : "Error"));
+        void request
+          .then(() => onSaved())
+          .catch((reason: unknown) => setError(`${t.saveFailed} ${reason instanceof Error ? reason.message : ""}`))
+          .finally(() => setSaving(false));
       }}
     >
       <label className="grid gap-1 text-sm"><span className="text-muted">{t.date}</span><input className={fieldClass} type="date" required value={date} onChange={(event) => setDate(event.target.value)} /></label>
@@ -150,21 +155,21 @@ export function SymptomEntryForm({
       <label className="grid gap-1 text-sm"><span className="text-muted">{t.notes}</span><textarea className="min-h-20 rounded-2xl border border-line bg-ivory px-3 py-2 text-sm" value={notes} onChange={(event) => setNotes(event.target.value)} /></label>
       <SaveError message={error} />
       <div className="flex gap-2">
-        <button className="h-11 rounded-full bg-plum px-5 text-sm text-white" type="submit">{editing ? t.edit : t.save}</button>
+        <button className="h-11 rounded-full bg-plum px-5 text-sm text-white disabled:opacity-50" type="submit" disabled={saving}>{editing ? t.saveChanges : t.save}</button>
         {editing && onCancel && <button className="h-11 rounded-full px-4 text-sm" type="button" onClick={onCancel}>{t.cancel}</button>}
       </div>
     </form>
   );
 }
 
-export function SymptomHistory({ items, onEdit, onDelete }: { items: SymptomItem[]; onEdit: (item: SymptomItem) => void; onDelete: (id: string) => void }) {
+export function SymptomHistory({ items, emptyText, onEdit, onDelete }: { items: SymptomItem[]; emptyText: string; onEdit: (item: SymptomItem) => void; onDelete: (id: string) => void }) {
   const t = useTrackingCopy();
-  if (items.length === 0) return <EmptyNote text={t.empty} />;
+  if (items.length === 0) return <EmptyNote text={emptyText} />;
   return (
     <ul className="grid gap-2">
       {items.map((item) => (
-        <li key={item.id} className="flex items-center justify-between gap-2 rounded-2xl bg-ivory px-3 py-2 text-sm">
-          <span>{item.recorded_date} · {t.categories[item.category as keyof typeof t.categories] ?? item.category} · {item.severity}{item.notes ? ` · ${item.notes}` : ""}</span>
+        <li key={item.id} className="flex flex-col gap-2 rounded-2xl bg-ivory px-3 py-2 text-sm sm:flex-row sm:items-center sm:justify-between">
+          <span className="min-w-0 break-words">{item.recorded_date} · {t.categories[item.category as keyof typeof t.categories] ?? item.category} · {item.severity}{item.notes ? ` · ${item.notes}` : ""}</span>
           <span className="flex shrink-0 gap-3">
             <button type="button" className="text-plum" onClick={() => onEdit(item)}>{t.edit}</button>
             <button type="button" className="text-[#6e2e3c]" onClick={() => onDelete(item.id)}>{t.remove}</button>
@@ -184,12 +189,15 @@ export function SymptomJournal() {
   const [category, setCategory] = useState("");
   const [query, setQuery] = useState(() => params.get("q") ?? "");
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
+  const [loadError, setLoadError] = useState("");
+  const [deleteError, setDeleteError] = useState("");
   const [editing, setEditing] = useState<SymptomItem | null>(null);
+  // Bumped after each save so the form remounts empty instead of keeping the saved values.
+  const [formVersion, setFormVersion] = useState(0);
 
   async function load(nextCategory = category, nextQuery = query) {
     setLoading(true);
-    setError("");
+    setLoadError("");
     const params = new URLSearchParams({ limit: "100" });
     if (nextCategory) params.set("category", nextCategory);
     if (nextQuery.trim()) params.set("q", nextQuery.trim());
@@ -203,7 +211,7 @@ export function SymptomJournal() {
       setTrends(trend);
       setCycles(periods.items);
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : "Error");
+      setLoadError(reason instanceof Error ? reason.message : "Error");
     } finally {
       setLoading(false);
     }
@@ -220,35 +228,55 @@ export function SymptomJournal() {
     <div className="grid gap-4 pb-8">
       <PageHeading title={t.symptomTitle} lede={t.symptomLede} />
       <Notice>{trends?.safety.message ?? t.safety}</Notice>
-      {loading && <LoadingNote text={t.loading} />}
-      <SaveError message={error} />
-      <div className="grid gap-4 lg:grid-cols-2">
-        <Panel title={editing ? t.edit : t.addSymptom}>
-          <SymptomEntryForm
-            cycles={cycles}
-            editing={editing}
-            onSaved={async () => {
-              setEditing(null);
-              await load();
-            }}
-            onCancel={() => setEditing(null)}
-          />
-        </Panel>
+      <div className="grid min-w-0 gap-4 lg:grid-cols-2">
+        <div id="symptom-form" className="min-w-0">
+          <Panel title={editing ? t.edit : t.addSymptom}>
+            <SymptomEntryForm
+              key={`${editing?.id ?? "new"}-${formVersion}`}
+              cycles={cycles}
+              editing={editing}
+              onSaved={async () => {
+                setEditing(null);
+                setFormVersion((version) => version + 1);
+                await load();
+              }}
+              onCancel={() => setEditing(null)}
+            />
+          </Panel>
+        </div>
         <Panel title={t.history}>
           <div className="mb-3 grid gap-2 sm:grid-cols-2">
             <SymptomCategorySelector allowAll value={category} onChange={(value) => { setCategory(value); void load(value, query); }} />
             <label className="grid gap-1 text-sm"><span className="text-muted">{t.search}</span><input className={fieldClass} value={query} onChange={(event) => setQuery(event.target.value)} onBlur={(event) => void load(category, event.currentTarget.value)} onKeyDown={(event) => { if (event.key === "Enter") void load(category, event.currentTarget.value); }} /></label>
           </div>
-          <SymptomHistory
-            items={items}
-            onEdit={setEditing}
-            onDelete={(id) => {
-              void accountFetch(`/symptoms/${id}`, { method: "DELETE" }).then(() => {
-                if (editing?.id === id) setEditing(null);
-                return load();
-              });
-            }}
-          />
+          <SaveError message={deleteError} />
+          {loading ? (
+            <div role="status"><LoadingNote text={t.loading} /></div>
+          ) : loadError ? (
+            <div className="grid justify-items-start gap-2">
+              <SaveError message={`${t.loadFailed} ${loadError}`} />
+              <button type="button" className="text-sm text-plum underline" onClick={() => void load()}>{t.retry}</button>
+            </div>
+          ) : (
+            <SymptomHistory
+              items={items}
+              emptyText={category || query.trim() ? t.noSymptomMatches : t.noSymptoms}
+              onEdit={(item) => {
+                setEditing(item);
+                document.getElementById("symptom-form")?.scrollIntoView({ behavior: "smooth", block: "start" });
+              }}
+              onDelete={(id) => {
+                if (!window.confirm(t.confirmDelete)) return;
+                setDeleteError("");
+                void accountFetch(`/symptoms/${id}`, { method: "DELETE" })
+                  .then(() => {
+                    if (editing?.id === id) setEditing(null);
+                    return load();
+                  })
+                  .catch((reason: unknown) => setDeleteError(`${t.deleteFailed} ${reason instanceof Error ? reason.message : ""}`));
+              }}
+            />
+          )}
         </Panel>
       </div>
       <Panel title={t.frequency}>

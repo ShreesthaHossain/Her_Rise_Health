@@ -98,3 +98,6 @@ def test_weekly_reminder_uses_the_weekday_only():
     assert reminder_applies(schedule, date(2026, 11, 23))
     assert not reminder_applies(schedule, date(2026, 11, 24))
     assert reminder_applies({"frequency": "daily", "timezone": "Asia/Dhaka", "time": "09:00"}, date(2026, 11, 24))
+    once = {"frequency": "once", "date": "2026-12-02", "timezone": "Asia/Dhaka", "time": "09:00"}
+    assert reminder_applies(once, date(2026, 12, 2))
+    assert not reminder_applies(once, date(2026, 12, 3))

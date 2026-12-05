@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Copy, Plus, Send, Sparkles, Trash2 } from "lucide-react";
 import { useMountedLocale } from "@/components/providers";
-import { Mark } from "@/components/ui";
+import { BrandLogo } from "@/components/ui";
 import { accountFetch } from "@/lib/api/account";
 import type { ChatMessage, ChatReply, ConversationItem } from "@/lib/education";
 
@@ -51,6 +51,8 @@ export function HealthAssistant() {
         privacy: "গোপনীয়তা",
         disclaimer: "দাবিত্যাগ",
         consent: "এই আলাপ আমার অ্যাকাউন্টে সেভ হতে পারে।",
+        consentNeeded: "প্রশ্ন পাঠাতে নিচের সেভ সম্মতি দিন।",
+        allowSend: "সম্মতি দিয়ে পাঠান",
         placeholder: "একটি স্বাস্থ্য প্রশ্ন লিখুন…",
         send: "পাঠান",
         copy: "উত্তর কপি করুন",
@@ -78,6 +80,8 @@ export function HealthAssistant() {
         privacy: "Privacy",
         disclaimer: "Disclaimer",
         consent: "This conversation may be saved on my account.",
+        consentNeeded: "Turn on save consent below before asking.",
+        allowSend: "Allow & send",
         placeholder: "Ask a health question…",
         send: "Send",
         copy: "Copy reply",
@@ -141,11 +145,23 @@ export function HealthAssistant() {
     setConsent(true);
   }
 
-  async function send(text: string) {
+  async function onConsentChange(checked: boolean) {
+    setConsent(checked);
+    setError("");
+    if (!checked) return;
+    try {
+      await ensureConsent();
+    } catch {
+      setNotice(locale === "bn" ? "সম্মতি সেভ হয়নি। পরে আবার চেষ্টা করুন।" : "Consent was not saved. Try again in a moment.");
+    }
+  }
+
+  async function send(text: string, options?: { grantConsent?: boolean }) {
     const message = text.trim();
     if (!message || loading) return;
-    if (!consent) {
-      setError(locale === "bn" ? "প্রশ্ন পাঠানোর আগে সেভের সম্মতি দিন।" : "Accept the save consent before asking.");
+    if (!consent && !options?.grantConsent) {
+      setLastQuestion(message);
+      setError(copy.consentNeeded);
       return;
     }
     setLoading(true);
@@ -258,11 +274,11 @@ export function HealthAssistant() {
   );
 
   return (
-    <section className="rounded-[1.8rem] bg-surface p-4 ring-1 ring-line md:p-6">
+    <section className="hr-surface rounded-[1.8rem] p-4 md:p-6">
       <header className="flex flex-wrap items-center gap-3 border-b border-line pb-4">
-        <Mark className="size-10 text-plum" />
+        <BrandLogo size="md" />
         <div className="min-w-0 flex-1">
-          <h1 className="font-heading text-xl">{copy.brand}</h1>
+          <h1 className="sr-only">{copy.brand}</h1>
           <p className="text-sm text-muted">{copy.tagline}</p>
         </div>
         <span className="rounded-full bg-ivory px-3 py-1 text-xs text-ink">{copy.badge}</span>
@@ -278,7 +294,7 @@ export function HealthAssistant() {
         <Link href="/dashboard/privacy" className="text-plum">{copy.privacy}</Link>
         <Link href="/disclaimer" className="text-plum">{copy.disclaimer}</Link>
       </div>
-      <div className="mt-4 grid gap-4 md:grid-cols-[14rem_1fr]">
+      <div className="mt-4 grid min-w-0 gap-4 lg:grid-cols-[minmax(0,14rem)_minmax(0,1fr)]">
         {sidebar}
         <div className="rounded-[1.6rem] bg-secondary p-4">
           <div className="grid min-h-72 gap-3">
@@ -296,11 +312,11 @@ export function HealthAssistant() {
             )}
             {messages.map((message) =>
               message.role === "user" ? (
-                <div key={message.id} className="ml-auto max-w-[80%] rounded-2xl rounded-br-md bg-[#e7b4d8] px-4 py-2 text-sm text-ink">
+                <div key={message.id} className="ml-auto max-w-[min(85%,28rem)] rounded-2xl rounded-br-md bg-[#e7b4d8] px-4 py-2 text-sm break-words text-ink">
                   {message.content}
                 </div>
               ) : (
-                <article key={message.id} className="rounded-3xl bg-white/90 p-4 text-ink ring-1 ring-white">
+                <article key={message.id} className="min-w-0 rounded-3xl bg-white/90 p-4 break-words text-ink ring-1 ring-white">
                   <p className="flex items-center gap-2 text-sm font-medium">
                     <Sparkles className="size-4 text-plum" aria-hidden />
                     HerRise Assistant
@@ -336,16 +352,34 @@ export function HealthAssistant() {
             )}
             {loading && <p className="text-sm text-muted motion-safe:animate-pulse">{copy.loading}</p>}
             {error && (
-              <p role="alert" className="text-sm text-[#6e2e3c]">
-                {error}{" "}
-                <button type="button" className="underline" onClick={() => void send(lastQuestion)}>
-                  {copy.retry}
-                </button>
-              </p>
+              <div role="alert" className="rounded-2xl border border-[#e4c5d3] bg-[#fff5f9] px-3 py-2.5 text-sm text-[#6e2e3c]">
+                <p>{error}</p>
+                <div className="mt-2 flex flex-wrap gap-2">
+                  {!consent && lastQuestion ? (
+                    <button type="button" className="hr-cta hr-cta-primary h-9 px-4 text-xs" onClick={() => void send(lastQuestion, { grantConsent: true })}>
+                      {copy.allowSend}
+                    </button>
+                  ) : null}
+                  <button type="button" className="hr-cta hr-cta-secondary h-9 px-4 text-xs" onClick={() => void send(lastQuestion || draft, consent ? undefined : { grantConsent: true })}>
+                    {copy.retry}
+                  </button>
+                </div>
+              </div>
             )}
             {notice && <p className="text-xs text-muted">{notice}</p>}
           </div>
           <div className="sticky bottom-24 z-20 mt-4 rounded-[1.6rem] bg-card/95 p-2 lg:static">
+          {!consent ? (
+            <label className="mb-2 flex cursor-pointer items-start gap-2 rounded-2xl border border-[#e4c5d3] bg-[#fff5f9] px-3 py-2.5 text-xs text-ink">
+              <input
+                type="checkbox"
+                className="mt-0.5"
+                checked={consent}
+                onChange={(event) => void onConsentChange(event.target.checked)}
+              />
+              <span>{copy.consent}</span>
+            </label>
+          ) : null}
           <form
             className="flex items-end gap-2 rounded-full bg-white px-3 py-2 ring-1 ring-white"
             onSubmit={(event) => {
@@ -366,17 +400,19 @@ export function HealthAssistant() {
               }}
               rows={1}
               placeholder={copy.placeholder}
-              className="max-h-28 min-h-10 flex-1 resize-none bg-transparent px-2 py-2 text-sm outline-none"
+              className="max-h-28 min-h-10 min-w-0 flex-1 resize-none bg-transparent px-2 py-2 text-sm outline-none"
             />
             <button type="submit" aria-label={copy.send} disabled={loading} className="grid size-10 place-items-center rounded-full bg-plum text-white disabled:opacity-60">
               <Send className="size-4" />
             </button>
           </form>
           <div className="mt-3 flex flex-wrap items-center gap-3 text-xs text-muted">
-            <label className="flex items-center gap-2">
-              <input type="checkbox" checked={consent} onChange={(event) => setConsent(event.target.checked)} />
-              {copy.consent}
-            </label>
+            {consent ? (
+              <label className="flex items-center gap-2">
+                <input type="checkbox" checked={consent} onChange={(event) => void onConsentChange(event.target.checked)} />
+                {copy.consent}
+              </label>
+            ) : null}
             <button type="button" className="inline-flex items-center gap-1" onClick={() => void copyLast()}>
               <Copy className="size-3.5" />
               {copy.copy}

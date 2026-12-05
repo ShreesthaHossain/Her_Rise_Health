@@ -1,3 +1,5 @@
+import { apiUnreachableMessage } from "@/lib/api/reachability";
+
 export type Citation = {
   document_id: string | null;
   chunk_id?: string | null;
@@ -61,12 +63,44 @@ export type ProviderCard = {
   booking_url: string | null;
   female_clinician: boolean | null;
   online_consultation: boolean | null;
+  partnership_label?: string | null;
   verification_status: string;
   verified_at: string | null;
   verification_source?: string | null;
 };
 
 const base = () => process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
+
+export async function postSupportRequest(body: {
+  kind: "subscription_interest" | "partnership_inquiry" | "organization_program" | "general_inquiry";
+  contactName: string;
+  email: string;
+  organization?: string;
+  note?: string;
+}): Promise<{ ok: true; alreadySaved: boolean } | { ok: false; message: string }> {
+  try {
+    const response = await fetch(`${base()}/api/v1/support-requests`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        kind: body.kind,
+        contact_name: body.contactName,
+        email: body.email,
+        organization: body.organization || null,
+        note: body.note || null,
+      }),
+    });
+    const payload = await response.json().catch(() => null);
+    if (!response.ok) {
+      const detail = payload?.detail;
+      const message = typeof detail === "object" && detail?.message ? detail.message : "The request was not saved.";
+      return { ok: false, message };
+    }
+    return { ok: true, alreadySaved: Boolean(payload?.already_saved) };
+  } catch {
+    return { ok: false, message: apiUnreachableMessage() };
+  }
+}
 
 export async function publicEducation<T>(path: string): Promise<T | null> {
   try {

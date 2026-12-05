@@ -36,14 +36,33 @@ export default function App() {
   return (
     <div className="min-h-screen text-foreground">
       <aside className="fixed inset-y-0 left-0 z-20 hidden w-60 flex-col border-r border-[#e6eef3] bg-white px-4 py-6 md:flex">
-        <Link to="/" className="mb-8 flex items-center gap-3 px-2">
-          <div className="flex size-10 items-center justify-center rounded-2xl bg-[#d5e7f2] font-heading text-lg text-primary">
-            H
-          </div>
-          <div>
-            <p className="font-heading text-lg leading-none text-primary">HerRise</p>
-            <p className="mt-1 text-[11px] text-muted-foreground">{locale === "bn" ? "শান্ত তথ্য" : "Clear health notes"}</p>
-          </div>
+        <Link to="/" className="mb-8 flex items-center px-2" aria-label="HerRise Health">
+          <span style={{ display: "inline-flex", alignItems: "center", gap: 10 }}>
+            <span
+              style={{
+                width: 36,
+                height: 36,
+                borderRadius: 999,
+                overflow: "hidden",
+                border: "1px solid #e0d0da",
+                background: "#fff8fb",
+                flex: "0 0 auto",
+              }}
+            >
+              <img
+                src="/brand/herrise-mark.png"
+                alt=""
+                width={36}
+                height={36}
+                style={{ display: "block", width: "100%", height: "100%", maxWidth: "none", objectFit: "cover" }}
+                draggable={false}
+              />
+            </span>
+            <span>
+              <p className="font-heading text-lg leading-none text-primary">HerRise</p>
+              <p className="mt-1 text-[11px] text-muted-foreground">{locale === "bn" ? "শান্ত তথ্য" : "Clear health notes"}</p>
+            </span>
+          </span>
         </Link>
         <nav className="grid gap-1">
           {careLinks.map((item) => (

@@ -1,7 +1,9 @@
 from datetime import date
 
 from fastapi import APIRouter, Depends, Query, Response
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import Response as RawResponse
+from pydantic import ValidationError
 from sqlalchemy.orm import Session
 
 from app.account_db import get_account_db
@@ -213,7 +215,11 @@ def read_report(
     identity: Identity = Depends(get_identity),
 ) -> dict:
     _private(response)
-    body = ReportRequest.model_validate({"kind": kind, "range_days": range_days, "start": start, "end": end})
+    try:
+        body = ReportRequest.model_validate({"kind": kind, "range_days": range_days, "start": start, "end": end})
+    except ValidationError as exc:
+        # A missing or bad range is the caller's mistake: answer 422, not 500.
+        raise RequestValidationError(exc.errors(include_url=False, include_context=False)) from None
     return tracking.build_report(db, identity.user_id, body)
 
 

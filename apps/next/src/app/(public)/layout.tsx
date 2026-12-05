@@ -1,10 +1,16 @@
 import { Suspense } from "react";
 import { PublicFrame } from "@/components/public-frame";
 
+function PublicFallback() {
+  return <p className="px-8 py-16 text-sm text-muted">Loading…</p>;
+}
+
 export default function PublicLayout({ children }: { children: React.ReactNode }) {
   return (
-    <PublicFrame>
-      <Suspense fallback={<p className="px-8 py-16 text-sm text-muted">Loading…</p>}>{children}</Suspense>
-    </PublicFrame>
+    <Suspense fallback={<PublicFallback />}>
+      <PublicFrame>
+        <Suspense fallback={<PublicFallback />}>{children}</Suspense>
+      </PublicFrame>
+    </Suspense>
   );
 }

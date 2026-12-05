@@ -182,4 +182,6 @@ def reminder_applies(schedule: dict, today: date) -> bool:
         return True
     if schedule.get("frequency") == "weekly":
         return today.weekday() == schedule.get("weekday")
+    if schedule.get("frequency") == "once":
+        return schedule.get("date") == today.isoformat()
     return False

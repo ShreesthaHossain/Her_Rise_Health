@@ -12,16 +12,52 @@ import { createClient } from "@/lib/supabase/client";
 
 type FormValues = z.infer<typeof registerSchema>;
 
+function isMailProblem(message: string) {
+  const text = message.toLowerCase();
+  return text.includes("not authorized") || text.includes("rate limit") || text.includes("confirmation email") || text.includes("error sending");
+}
+
+function explainMailError(message: string) {
+  if (isMailProblem(message)) {
+    return "Inbox delivery is unavailable on this project. Use Verify and continue below.";
+  }
+  return message;
+}
+
 export function RegisterForm({ configured }: { configured: boolean }) {
   const [formError, setFormError] = useState("");
-  const [done, setDone] = useState(false);
+  const [sentTo, setSentTo] = useState("");
+  const [verify, setVerify] = useState<{ tokenHash: string; type: "signup" | "magiclink" } | null>(null);
+  const [verifying, setVerifying] = useState(false);
   const form = useForm<FormValues>({
     resolver: zodResolver(registerSchema),
     defaultValues: { displayName: "", email: "", password: "", confirmPassword: "", acceptedTerms: false },
   });
+  const emailNow = form.watch("email").trim().toLowerCase();
+  const verifyReady = Boolean(verify) && emailNow === sentTo;
+
+  async function prepareLocalLink(values: FormValues) {
+    const response = await fetch("/api/auth/verification-link", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        email: values.email.trim().toLowerCase(),
+        password: values.password,
+        displayName: values.displayName.trim(),
+      }),
+    });
+    const payload = (await response.json().catch(() => ({}))) as { tokenHash?: string; type?: string; error?: string };
+    if (!response.ok || !payload.tokenHash) {
+      return payload.error || "The verification link could not be prepared. Confirm the API is running on this computer.";
+    }
+    setSentTo(values.email.trim().toLowerCase());
+    setVerify({ tokenHash: payload.tokenHash, type: payload.type === "magiclink" ? "magiclink" : "signup" });
+    return "";
+  }
 
   async function onSubmit(values: FormValues) {
     setFormError("");
+    setVerify(null);
     const supabase = createClient();
     const redirectTo = `${window.location.origin}/auth/callback?next=/onboarding`;
     const { data, error } = await supabase.auth.signUp({
@@ -32,40 +68,50 @@ export function RegisterForm({ configured }: { configured: boolean }) {
         data: { display_name: values.displayName, terms_version: "2026-11-22" },
       },
     });
-    if (error) {
-      setFormError(error.message);
+    if (data.session) {
+      window.location.assign("/onboarding");
       return;
     }
-    // An existing address comes back with no identity and no new email. Send a fresh link.
-    if (data.user && (data.user.identities?.length ?? 0) === 0) {
-      const { error: resendError } = await supabase.auth.resend({
-        type: "signup",
-        email: values.email,
-        options: { emailRedirectTo: redirectTo },
-      });
-      if (resendError) {
-        setFormError(resendError.message);
-        return;
-      }
+
+    // Local projects cannot rely on Supabase inbox delivery. Always prepare an in-app verify step.
+    const localError = await prepareLocalLink(values);
+    if (!localError) return;
+    if (error) {
+      setFormError(`${explainMailError(error.message)} ${localError}`);
+      return;
     }
-    setDone(true);
+    setFormError(localError);
+  }
+
+  async function verifyNow() {
+    if (!verify) return;
+    setFormError("");
+    setVerifying(true);
+    const supabase = createClient();
+    const { data, error } = await supabase.auth.verifyOtp({ token_hash: verify.tokenHash, type: verify.type });
+    if (error || !data.session) {
+      setVerifying(false);
+      setFormError("That verification link has expired. Create the account again, then press Verify and continue.");
+      return;
+    }
+    window.location.assign("/onboarding");
   }
 
   return (
-    <AuthShell title="Your health. Your pace." lede="Create an account with your name and email. You will not be asked for a diagnosis or a medical history here.">
-      <form onSubmit={form.handleSubmit(onSubmit)} className="grid gap-4 rounded-3xl border border-line bg-surface p-6 sm:p-8" noValidate aria-busy={form.formState.isSubmitting}>
+    <AuthShell doodles title="Your health. Your pace." lede="Name and email only. No medical history here.">
+      <form onSubmit={form.handleSubmit(onSubmit)} className="hr-surface grid gap-4 rounded-[1.8rem] p-6 sm:p-8" noValidate aria-busy={form.formState.isSubmitting}>
         <div>
-          <p className="eyebrow">Create account</p>
-          <h2 className="mt-2 text-3xl tracking-tight">Start with HerRise</h2>
+          <h2 className="text-2xl tracking-tight">Create account</h2>
+          <p className="mt-2 text-sm text-muted">On this computer, confirmation uses Verify and continue. Inbox mail is optional.</p>
         </div>
         {!configured && (
           <Status tone="error" title="Supabase is not configured">
             Registration stays closed until the Supabase URL and publishable key are set.
           </Status>
         )}
-        {done && (
-          <Status tone="success" title="Check your email">
-            We sent a verification link. Open that newest message in this same browser. A link opened from another browser or the old email cannot finish sign-in.
+        {verifyReady && (
+          <Status tone="success" title="Ready to verify">
+            Account prepared for {sentTo}. Press Verify and continue in this browser.
           </Status>
         )}
         {formError && <Status tone="error" title="Registration failed">{formError}</Status>}
@@ -77,15 +123,21 @@ export function RegisterForm({ configured }: { configured: boolean }) {
         <label className="flex items-start gap-3 text-sm leading-relaxed">
           <input type="checkbox" className="mt-1 size-4" {...form.register("acceptedTerms")} />
           <span>
-            I agree to the <Link href="/terms" className="text-plum">terms</Link> and <Link href="/privacy" className="text-plum">privacy notice</Link>. I am 18 or older.
+            I agree to the <Link href="/terms" className="text-plum underline underline-offset-2">terms</Link> and <Link href="/privacy" className="text-plum underline underline-offset-2">privacy notice</Link>. I am 18 or older.
           </span>
         </label>
         {form.formState.errors.acceptedTerms && <p className="text-sm text-[#6e2e3c]">{form.formState.errors.acceptedTerms.message}</p>}
-        <button type="submit" disabled={!configured || form.formState.isSubmitting || done} className="inline-flex h-12 items-center justify-center rounded-full bg-plum text-sm font-medium text-primary-foreground disabled:opacity-60">
-          {form.formState.isSubmitting ? "Creating account…" : "Create account"}
-        </button>
+        {verifyReady ? (
+          <button type="button" onClick={verifyNow} disabled={verifying} className="hr-cta hr-cta-primary h-12 w-full disabled:opacity-60">
+            {verifying ? "Verifying…" : "Verify and continue"}
+          </button>
+        ) : (
+          <button type="submit" disabled={!configured || form.formState.isSubmitting} className="hr-cta hr-cta-primary h-12 w-full disabled:opacity-60">
+            {form.formState.isSubmitting ? "Creating account…" : "Create account"}
+          </button>
+        )}
         <p className="text-sm text-muted">
-          Already registered? <Link href="/login" className="text-plum">Sign in</Link>
+          Already registered? <Link href="/login" className="text-plum underline underline-offset-2">Sign in</Link>
         </p>
       </form>
     </AuthShell>

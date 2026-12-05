@@ -23,7 +23,7 @@ _CLOSE_BN = " এই নোট শিক্ষামূলক তথ্য, র�
 NOTES: tuple[TeachingNote, ...] = (
     TeachingNote(
         id="en-cycle",
-        title="Tracking a menstrual cycle",
+        title="How do I track my period without guessing?",
         language="en",
         source_title="WHO fact sheet: Menstrual health",
         source_url="https://www.who.int/news-room/fact-sheets/detail/menstrual-health",
@@ -39,7 +39,7 @@ NOTES: tuple[TeachingNote, ...] = (
     ),
     TeachingNote(
         id="bn-cycle",
-        title="মাসিক চক্র নোট রাখা",
+        title="মাসিকের হিসাব কীভাবে রাখব, অনুমান ছাড়া?",
         language="bn",
         source_title="WHO fact sheet: Menstrual health",
         source_url="https://www.who.int/news-room/fact-sheets/detail/menstrual-health",
@@ -55,7 +55,7 @@ NOTES: tuple[TeachingNote, ...] = (
     ),
     TeachingNote(
         id="en-pcos",
-        title="What PMOS and PCOS mean",
+        title="Periods skipping, acne, extra hair — could this be PMOS/PCOS?",
         language="en",
         source_title="Monash University news, 13 May 2026",
         source_url="https://www.monash.edu/newsroom/news/2026/polyendocrine-metabolic-ovarian-syndrome-new-name-to-improve-diagnosis-and-care-of-condition-affecting-170-million-women-worldwide",
@@ -70,7 +70,7 @@ NOTES: tuple[TeachingNote, ...] = (
     ),
     TeachingNote(
         id="bn-pcos",
-        title="পিএমওএস ও পিসিওএস",
+        title="মাসিক বাদ, ব্রণ, অতিরিক্ত লোম — এটা কি পিএমওএস/পিসিওএস?",
         language="bn",
         source_title="Monash University news, 13 May 2026",
         source_url="https://www.monash.edu/newsroom/news/2026/polyendocrine-metabolic-ovarian-syndrome-new-name-to-improve-diagnosis-and-care-of-condition-affecting-170-million-women-worldwide",
@@ -85,7 +85,7 @@ NOTES: tuple[TeachingNote, ...] = (
     ),
     TeachingNote(
         id="en-anaemia",
-        title="Common signs people notice with anaemia",
+        title="Always tired and pale — could low iron be involved?",
         language="en",
         source_title="WHO fact sheet: Anaemia",
         source_url="https://www.who.int/news-room/fact-sheets/detail/anaemia",
@@ -100,7 +100,7 @@ NOTES: tuple[TeachingNote, ...] = (
     ),
     TeachingNote(
         id="bn-anaemia",
-        title="রক্তশূন্যতার সাধারণ লক্ষণ",
+        title="সবসময় ক্লান্ত ও ফ্যাকাশে — লোহা কম থাকতে পারে?",
         language="bn",
         source_title="WHO fact sheet: Anaemia",
         source_url="https://www.who.int/news-room/fact-sheets/detail/anaemia",
@@ -115,7 +115,7 @@ NOTES: tuple[TeachingNote, ...] = (
     ),
     TeachingNote(
         id="en-care",
-        title="When to seek professional care",
+        title="When is it time to see a clinician in person?",
         language="en",
         source_title="DGHS health window 16263",
         source_url="https://16263.dghs.gov.bd/",
@@ -130,7 +130,7 @@ NOTES: tuple[TeachingNote, ...] = (
     ),
     TeachingNote(
         id="bn-care",
-        title="কখন স্বাস্থ্যকর্মীর কাছে যাবেন",
+        title="কখন সরাসরি স্বাস্থ্যকর্মীর কাছে যাওয়া দরকার?",
         language="bn",
         source_title="স্বাস্থ্য বাতায়ন ১৬২৬৩",
         source_url="https://16263.dghs.gov.bd/",
@@ -145,7 +145,7 @@ NOTES: tuple[TeachingNote, ...] = (
     ),
     TeachingNote(
         id="en-stress",
-        title="Everyday stress",
+        title="Some days feel too heavy — what helps with everyday stress?",
         language="en",
         source_title="WHO fact sheet: Mental health",
         source_url="https://www.who.int/news-room/fact-sheets/detail/mental-health-strengthening-our-response",
@@ -160,7 +160,7 @@ NOTES: tuple[TeachingNote, ...] = (
     ),
     TeachingNote(
         id="bn-stress",
-        title="দৈনন্দিন চাপ",
+        title="কিছুদিন খুব ভারী লাগে — দৈনন্দিন চাপে কী করতে পারি?",
         language="bn",
         source_title="WHO fact sheet: Mental health",
         source_url="https://www.who.int/news-room/fact-sheets/detail/mental-health-strengthening-our-response",
@@ -175,7 +175,7 @@ NOTES: tuple[TeachingNote, ...] = (
     ),
     TeachingNote(
         id="en-breast",
-        title="Breast health awareness",
+        title="I noticed a change in my breast — what should I know?",
         language="en",
         source_title="WHO fact sheet: Breast cancer",
         source_url="https://www.who.int/news-room/fact-sheets/detail/breast-cancer",
@@ -188,7 +188,7 @@ NOTES: tuple[TeachingNote, ...] = (
     ),
     TeachingNote(
         id="bn-breast",
-        title="স্তনের স্বাস্থ্য সচেতনতা",
+        title="স্তনে কিছু পরিবর্তন দেখলাম — কী জানা দরকার?",
         language="bn",
         source_title="WHO fact sheet: Breast cancer",
         source_url="https://www.who.int/news-room/fact-sheets/detail/breast-cancer",
@@ -201,7 +201,7 @@ NOTES: tuple[TeachingNote, ...] = (
     ),
     TeachingNote(
         id="en-nutrition",
-        title="Everyday meals",
+        title="What does an ordinary healthy plate look like?",
         language="en",
         source_title="WHO fact sheet: Healthy diet",
         source_url="https://www.who.int/news-room/fact-sheets/detail/healthy-diet",
@@ -215,7 +215,7 @@ NOTES: tuple[TeachingNote, ...] = (
     ),
     TeachingNote(
         id="bn-nutrition",
-        title="দৈনন্দিন খাবার",
+        title="সাধারণ সুস্থ প্লেটে কী থাকে?",
         language="bn",
         source_title="WHO fact sheet: Healthy diet",
         source_url="https://www.who.int/news-room/fact-sheets/detail/healthy-diet",
@@ -229,7 +229,7 @@ NOTES: tuple[TeachingNote, ...] = (
     ),
     TeachingNote(
         id="en-pregnancy",
-        title="Pregnancy and maternal health education",
+        title="I am pregnant or planning — what education belongs here?",
         language="en",
         source_title="WHO fact sheet: Maternal mortality",
         source_url="https://www.who.int/news-room/fact-sheets/detail/maternal-mortality",
@@ -243,7 +243,7 @@ NOTES: tuple[TeachingNote, ...] = (
     ),
     TeachingNote(
         id="bn-pregnancy",
-        title="গর্ভাবস্থা ও মাতৃস্বাস্থ্য শিক্ষা",
+        title="গর্ভবতী বা পরিকল্পনা করছি — এখানে কী শিক্ষা আছে?",
         language="bn",
         source_title="WHO fact sheet: Maternal mortality",
         source_url="https://www.who.int/news-room/fact-sheets/detail/maternal-mortality",
@@ -257,7 +257,7 @@ NOTES: tuple[TeachingNote, ...] = (
     ),
     TeachingNote(
         id="en-reproductive",
-        title="Reproductive health education",
+        title="What counts as reproductive health education?",
         language="en",
         source_title="WHO topic: Sexual and reproductive health",
         source_url="https://www.who.int/health-topics/sexual-and-reproductive-health-and-rights",
@@ -271,7 +271,7 @@ NOTES: tuple[TeachingNote, ...] = (
     ),
     TeachingNote(
         id="bn-reproductive",
-        title="প্রজনন স্বাস্থ্য শিক্ষা",
+        title="প্রজনন স্বাস্থ্য শিক্ষায় কী আসে?",
         language="bn",
         source_title="WHO topic: Sexual and reproductive health",
         source_url="https://www.who.int/health-topics/sexual-and-reproductive-health-and-rights",
@@ -285,7 +285,7 @@ NOTES: tuple[TeachingNote, ...] = (
     ),
     TeachingNote(
         id="en-access",
-        title="Finding healthcare in Bangladesh",
+        title="Where can I look for care in Bangladesh?",
         language="en",
         source_title="DGHS health window 16263",
         source_url="https://16263.dghs.gov.bd/",
@@ -299,7 +299,7 @@ NOTES: tuple[TeachingNote, ...] = (
     ),
     TeachingNote(
         id="bn-access",
-        title="বাংলাদেশে স্বাস্থ্যসেবা খোঁজা",
+        title="বাংলাদেশে সেবা কোথায় খুঁজব?",
         language="bn",
         source_title="স্বাস্থ্য বাতায়ন ১৬২৬৩",
         source_url="https://16263.dghs.gov.bd/",
@@ -313,7 +313,7 @@ NOTES: tuple[TeachingNote, ...] = (
     ),
     TeachingNote(
         id="en-cramps",
-        title="Period pain and cramps",
+        title="Why does period pain make it hard to stand?",
         language="en",
         source_title="WHO fact sheet: Menstrual health",
         source_url="https://www.who.int/news-room/fact-sheets/detail/menstrual-health",
@@ -327,7 +327,7 @@ NOTES: tuple[TeachingNote, ...] = (
     ),
     TeachingNote(
         id="bn-cramps",
-        title="মাসিকের ব্যথা ও পেট কামড়ানো",
+        title="মাসিকের ব্যথায় উঠে দাঁড়ানো কেন কঠিন লাগে?",
         language="bn",
         source_title="WHO fact sheet: Menstrual health",
         source_url="https://www.who.int/news-room/fact-sheets/detail/menstrual-health",
@@ -341,7 +341,7 @@ NOTES: tuple[TeachingNote, ...] = (
     ),
     TeachingNote(
         id="en-heavy",
-        title="Heavy periods",
+        title="Is this much bleeding on my period too much?",
         language="en",
         source_title="WHO fact sheet: Menstrual health",
         source_url="https://www.who.int/news-room/fact-sheets/detail/menstrual-health",
@@ -355,7 +355,7 @@ NOTES: tuple[TeachingNote, ...] = (
     ),
     TeachingNote(
         id="bn-heavy",
-        title="মাসিকের রক্ত বেশি হওয়া",
+        title="মাসিকে এত রক্ত কি অনেক বেশি?",
         language="bn",
         source_title="WHO fact sheet: Menstrual health",
         source_url="https://www.who.int/news-room/fact-sheets/detail/menstrual-health",
@@ -368,33 +368,41 @@ NOTES: tuple[TeachingNote, ...] = (
     ),
     TeachingNote(
         id="en-irregular",
-        title="Irregular periods",
+        title="My periods are never on time — what does that mean?",
         language="en",
         source_title="WHO fact sheet: Menstrual health",
         source_url="https://www.who.int/news-room/fact-sheets/detail/menstrual-health",
         text=(
             "Irregular periods means the gap from one period to the next keeps changing, or bleeding happens between periods. "
-            "One late period is not a diagnosis. Pregnancy is one reason bleeding stops. Stress, weight change, and hormones can also shift timing. "
-            "A clinician can help sort this out. HerRise cannot explain your own cycle or say what is causing it."
+            "If your period is not arriving on its usual timetable, start by writing the last start date and how many days have passed since then. "
+            "Many cycles fall near 21 to 35 days, but one late period is not a diagnosis by itself. "
+            "Pregnancy is one reason bleeding stops. Stress, big weight change, illness, travel, and hormone shifts can also move timing. "
+            "Track a few cycles in a private calendar so a clinician can see the pattern. "
+            "Seek in-person care sooner if periods stop for months when you are not pregnant, bleeding is very heavy, pain blocks daily life, or you have dizziness or fainting. "
+            "HerRise cannot explain your own cycle or say what is causing the delay."
             + _CLOSE
         ),
     ),
     TeachingNote(
         id="bn-irregular",
-        title="অনিয়মিত মাসিক",
+        title="মাসিক কখনো সময়মতো আসে না — এর মানে কী?",
         language="bn",
         source_title="WHO fact sheet: Menstrual health",
         source_url="https://www.who.int/news-room/fact-sheets/detail/menstrual-health",
         text=(
             "অনিয়মিত মাসিক মানে এক মাসিক থেকে পরের মাসিকের ফাঁক বারবার বদলায়, বা মাসিকের মাঝেও রক্ত দেখা যায়। "
-            "একবার দেরি হওয়া রোগ নির্ণয় নয়। গর্ভ একটি কারণ হতে পারে। চাপ, ওজন বদল, এবং হরমোনও সময় বদলাতে পারে। "
-            "একজন স্বাস্থ্যকর্মী এটা গুছিয়ে দেখতে পারেন। HerRise আপনার নিজের চক্রের কারণ বলে না।"
+            "মাসিক সময়মতো না এলে আগের শুরুর তারিখ এবং কত দিন পার হয়েছে লিখে রাখুন। "
+            "অনেক চক্র প্রায় ২১ থেকে ৩৫ দিনের হয়, কিন্তু একবার দেরি হওয়াই রোগ নির্ণয় নয়। "
+            "গর্ভ একটি কারণ হতে পারে। চাপ, বড় ওজন বদল, অসুস্থতা, ভ্রমণ, এবং হরমোনও সময় সরায়। "
+            "কয়েকটি চক্র ক্যালেন্ডারে নোট রাখলে স্বাস্থ্যকর্মী ধরন দেখতে পারেন। "
+            "গর্ভবতী না হয়ে মাসিক কয়েক মাস বন্ধ থাকলে, রক্তপাত খুব বেশি হলে, ব্যথায় দৈনন্দিন কাজ অসম্ভব হলে, বা মাথা ঘোরা/অজ্ঞান হলে দ্রুত সরাসরি সেবা নিন। "
+            "HerRise আপনার নিজের চক্রের কারণ বলে না।"
             + _CLOSE_BN
         ),
     ),
     TeachingNote(
         id="en-pms",
-        title="Premenstrual symptoms",
+        title="Mood and body change before my period — is that PMS?",
         language="en",
         source_title="WHO fact sheet: Menstrual health",
         source_url="https://www.who.int/news-room/fact-sheets/detail/menstrual-health",
@@ -408,7 +416,7 @@ NOTES: tuple[TeachingNote, ...] = (
     ),
     TeachingNote(
         id="bn-pms",
-        title="পিএমএস বা মাসিক-পূর্ব উপসর্গ",
+        title="মাসিকের আগে মেজাজ ও শরীর বদলায় — এটা কি পিএমএস?",
         language="bn",
         source_title="WHO fact sheet: Menstrual health",
         source_url="https://www.who.int/news-room/fact-sheets/detail/menstrual-health",
@@ -422,7 +430,7 @@ NOTES: tuple[TeachingNote, ...] = (
     ),
     TeachingNote(
         id="en-endo",
-        title="What endometriosis means",
+        title="Pain that returns every cycle — what is endometriosis?",
         language="en",
         source_title="WHO fact sheet: Endometriosis",
         source_url="https://www.who.int/news-room/fact-sheets/detail/endometriosis",
@@ -436,7 +444,7 @@ NOTES: tuple[TeachingNote, ...] = (
     ),
     TeachingNote(
         id="bn-endo",
-        title="এন্ডোমেট্রিওসিস কী",
+        title="প্রতি চক্রে ব্যথা ফিরে আসে — এন্ডোমেট্রিওসিস কী?",
         language="bn",
         source_title="WHO fact sheet: Endometriosis",
         source_url="https://www.who.int/news-room/fact-sheets/detail/endometriosis",
@@ -450,7 +458,7 @@ NOTES: tuple[TeachingNote, ...] = (
     ),
     TeachingNote(
         id="en-fibroid",
-        title="Uterine fibroids",
+        title="Heavy periods and pressure — what are fibroids?",
         language="en",
         source_title="NHS: Fibroids",
         source_url="https://www.nhs.uk/conditions/fibroids/",
@@ -464,7 +472,7 @@ NOTES: tuple[TeachingNote, ...] = (
     ),
     TeachingNote(
         id="bn-fibroid",
-        title="জরায়ুর ফাইব্রয়েড",
+        title="বেশি রক্ত ও চাপ — ফাইব্রয়েড কী?",
         language="bn",
         source_title="NHS: Fibroids",
         source_url="https://www.nhs.uk/conditions/fibroids/",
@@ -478,7 +486,7 @@ NOTES: tuple[TeachingNote, ...] = (
     ),
     TeachingNote(
         id="en-menopause",
-        title="Menopause and perimenopause",
+        title="Hot flashes and cycle changes — is this menopause?",
         language="en",
         source_title="WHO fact sheet: Menopause",
         source_url="https://www.who.int/news-room/fact-sheets/detail/menopause",
@@ -492,7 +500,7 @@ NOTES: tuple[TeachingNote, ...] = (
     ),
     TeachingNote(
         id="bn-menopause",
-        title="মেনোপজ ও পেরিমেনোপজ",
+        title="গরম লাগা ও চক্রের বদল — এটা কি মেনোপজ?",
         language="bn",
         source_title="WHO fact sheet: Menopause",
         source_url="https://www.who.int/news-room/fact-sheets/detail/menopause",
@@ -506,7 +514,7 @@ NOTES: tuple[TeachingNote, ...] = (
     ),
     TeachingNote(
         id="en-hpv",
-        title="HPV and cervical screening",
+        title="What is HPV, and why do people talk about screening?",
         language="en",
         source_title="WHO fact sheet: Cervical cancer",
         source_url="https://www.who.int/news-room/fact-sheets/detail/cervical-cancer",
@@ -521,7 +529,7 @@ NOTES: tuple[TeachingNote, ...] = (
     ),
     TeachingNote(
         id="bn-hpv",
-        title="এইচপিভি ও জরায়ুমুখ স্ক্রিনিং",
+        title="এইচপিভি কী, আর স্ক্রিনিং নিয়ে কেন কথা হয়?",
         language="bn",
         source_title="WHO fact sheet: Cervical cancer",
         source_url="https://www.who.int/news-room/fact-sheets/detail/cervical-cancer",
@@ -536,7 +544,7 @@ NOTES: tuple[TeachingNote, ...] = (
     ),
     TeachingNote(
         id="en-contraception",
-        title="Contraception and birth control",
+        title="What does contraception mean in plain language?",
         language="en",
         source_title="WHO fact sheet: Family planning",
         source_url="https://www.who.int/news-room/fact-sheets/detail/family-planning-contraception",
@@ -550,7 +558,7 @@ NOTES: tuple[TeachingNote, ...] = (
     ),
     TeachingNote(
         id="bn-contraception",
-        title="গর্ভনিরোধ",
+        title="গর্ভনিরোধ সাধারণ ভাষায় কী বোঝায়?",
         language="bn",
         source_title="WHO fact sheet: Family planning",
         source_url="https://www.who.int/news-room/fact-sheets/detail/family-planning-contraception",
@@ -564,7 +572,7 @@ NOTES: tuple[TeachingNote, ...] = (
     ),
     TeachingNote(
         id="en-uti",
-        title="Urinary tract infection",
+        title="Burning when I pee — could it be a UTI?",
         language="en",
         source_title="CDC: Urinary tract infection basics",
         source_url="https://www.cdc.gov/uti/about/",
@@ -578,7 +586,7 @@ NOTES: tuple[TeachingNote, ...] = (
     ),
     TeachingNote(
         id="bn-uti",
-        title="মূত্রনালির সংক্রমণ",
+        title="প্রস্রাবে জ্বালা — এটা কি মূত্রনালির সংক্রমণ?",
         language="bn",
         source_title="CDC: Urinary tract infection basics",
         source_url="https://www.cdc.gov/uti/about/",
@@ -592,7 +600,7 @@ NOTES: tuple[TeachingNote, ...] = (
     ),
     TeachingNote(
         id="en-discharge",
-        title="Vaginal discharge",
+        title="Is this vaginal discharge normal or a warning?",
         language="en",
         source_title="WHO topic: Sexual and reproductive health",
         source_url="https://www.who.int/health-topics/sexual-and-reproductive-health-and-rights",
@@ -605,7 +613,7 @@ NOTES: tuple[TeachingNote, ...] = (
     ),
     TeachingNote(
         id="bn-discharge",
-        title="যোনিস্রাব",
+        title="এই যোনিস্রাব কি স্বাভাবিক, নাকি সতর্কতা?",
         language="bn",
         source_title="WHO topic: Sexual and reproductive health",
         source_url="https://www.who.int/health-topics/sexual-and-reproductive-health-and-rights",
@@ -618,7 +626,7 @@ NOTES: tuple[TeachingNote, ...] = (
     ),
     TeachingNote(
         id="en-sti",
-        title="Sexually transmitted infections",
+        title="What should I know about sexually transmitted infections?",
         language="en",
         source_title="WHO fact sheet: Sexually transmitted infections",
         source_url="https://www.who.int/news-room/fact-sheets/detail/sexually-transmitted-infections-(stis)",
@@ -632,7 +640,7 @@ NOTES: tuple[TeachingNote, ...] = (
     ),
     TeachingNote(
         id="bn-sti",
-        title="যৌনবাহিত সংক্রমণ",
+        title="যৌনবাহিত সংক্রমণ নিয়ে কী জানা দরকার?",
         language="bn",
         source_title="WHO fact sheet: Sexually transmitted infections",
         source_url="https://www.who.int/news-room/fact-sheets/detail/sexually-transmitted-infections-(stis)",
@@ -646,7 +654,7 @@ NOTES: tuple[TeachingNote, ...] = (
     ),
     TeachingNote(
         id="en-miscarriage",
-        title="Miscarriage",
+        title="Bleeding in pregnancy — what is miscarriage education?",
         language="en",
         source_title="Office on Women's Health: Pregnancy complications",
         source_url="https://womenshealth.gov/pregnancy/youre-pregnant-now-what/pregnancy-complications",
@@ -660,7 +668,7 @@ NOTES: tuple[TeachingNote, ...] = (
     ),
     TeachingNote(
         id="bn-miscarriage",
-        title="গর্ভপাত বা মিসক্যারেজ",
+        title="গর্ভাবে রক্তপাত — মিসক্যারেজ শিক্ষা কী বলে?",
         language="bn",
         source_title="Office on Women's Health: Pregnancy complications",
         source_url="https://womenshealth.gov/pregnancy/youre-pregnant-now-what/pregnancy-complications",
@@ -674,7 +682,7 @@ NOTES: tuple[TeachingNote, ...] = (
     ),
     TeachingNote(
         id="en-ovulation",
-        title="Ovulation and the fertile window",
+        title="When might ovulation fall in a cycle?",
         language="en",
         source_title="WHO topic: Sexual and reproductive health",
         source_url="https://www.who.int/health-topics/sexual-and-reproductive-health-and-rights",
@@ -687,7 +695,7 @@ NOTES: tuple[TeachingNote, ...] = (
     ),
     TeachingNote(
         id="bn-ovulation",
-        title="ডিম্বস্ফোটন",
+        title="চক্রে ডিম্বস্ফোটন কখন হতে পারে?",
         language="bn",
         source_title="WHO topic: Sexual and reproductive health",
         source_url="https://www.who.int/health-topics/sexual-and-reproductive-health-and-rights",
@@ -700,7 +708,7 @@ NOTES: tuple[TeachingNote, ...] = (
     ),
     TeachingNote(
         id="en-breastfeed",
-        title="Breastfeeding",
+        title="Breastfeeding feels hard — what is ordinary to expect?",
         language="en",
         source_title="WHO fact sheet: Infant and young child feeding",
         source_url="https://www.who.int/news-room/fact-sheets/detail/infant-and-young-child-feeding",
@@ -713,7 +721,7 @@ NOTES: tuple[TeachingNote, ...] = (
     ),
     TeachingNote(
         id="bn-breastfeed",
-        title="স্তন্যদান",
+        title="স্তন্যদান কঠিন লাগছে — সাধারণত কী আশা করা যায়?",
         language="bn",
         source_title="WHO fact sheet: Infant and young child feeding",
         source_url="https://www.who.int/news-room/fact-sheets/detail/infant-and-young-child-feeding",
@@ -726,7 +734,7 @@ NOTES: tuple[TeachingNote, ...] = (
     ),
     TeachingNote(
         id="en-postpartum",
-        title="The weeks after birth",
+        title="The weeks after birth feel overwhelming — what helps?",
         language="en",
         source_title="WHO fact sheet: Maternal mortality",
         source_url="https://www.who.int/news-room/fact-sheets/detail/maternal-mortality",
@@ -740,7 +748,7 @@ NOTES: tuple[TeachingNote, ...] = (
     ),
     TeachingNote(
         id="bn-postpartum",
-        title="প্রসবের পরের সপ্তাহ",
+        title="প্রসবের পরের সপ্তাহ ভারী লাগে — কী জানা দরকার?",
         language="bn",
         source_title="WHO fact sheet: Maternal mortality",
         source_url="https://www.who.int/news-room/fact-sheets/detail/maternal-mortality",
@@ -754,7 +762,7 @@ NOTES: tuple[TeachingNote, ...] = (
     ),
     TeachingNote(
         id="en-sexpain",
-        title="Pain during sex",
+        title="Sex hurts — what education says without diagnosing?",
         language="en",
         source_title="WHO topic: Sexual and reproductive health",
         source_url="https://www.who.int/health-topics/sexual-and-reproductive-health-and-rights",
@@ -768,7 +776,7 @@ NOTES: tuple[TeachingNote, ...] = (
     ),
     TeachingNote(
         id="bn-sexpain",
-        title="সহবাসে ব্যথা",
+        title="সহবাসে ব্যথা — নির্ণয় ছাড়া শিক্ষা কী বলে?",
         language="bn",
         source_title="WHO topic: Sexual and reproductive health",
         source_url="https://www.who.int/health-topics/sexual-and-reproductive-health-and-rights",
@@ -782,7 +790,7 @@ NOTES: tuple[TeachingNote, ...] = (
     ),
     TeachingNote(
         id="en-hygiene",
-        title="Menstrual products and hygiene",
+        title="Which menstrual products fit an ordinary day?",
         language="en",
         source_title="WHO fact sheet: Menstrual health",
         source_url="https://www.who.int/news-room/fact-sheets/detail/menstrual-health",
@@ -796,7 +804,7 @@ NOTES: tuple[TeachingNote, ...] = (
     ),
     TeachingNote(
         id="bn-hygiene",
-        title="মাসিকের সামগ্রী ও পরিচ্ছন্নতা",
+        title="সাধারণ দিনে কোন মাসিক সামগ্রী মানায়?",
         language="bn",
         source_title="WHO fact sheet: Menstrual health",
         source_url="https://www.who.int/news-room/fact-sheets/detail/menstrual-health",
@@ -810,7 +818,7 @@ NOTES: tuple[TeachingNote, ...] = (
     ),
     TeachingNote(
         id="en-poi",
-        title="Premature ovarian insufficiency",
+        title="Periods stopped early — what is premature ovarian insufficiency?",
         language="en",
         source_title="WHO news, 16 October 2026: early menopause",
         source_url="https://www.who.int/news/item/16-10-2026-early-menopause--why-better-research-and-global-guidance-matter-for-women-s-health",
@@ -824,7 +832,7 @@ NOTES: tuple[TeachingNote, ...] = (
     ),
     TeachingNote(
         id="bn-poi",
-        title="অকাল ডিম্বাশয় অক্ষমতা",
+        title="মাসিক তাড়াতাড়ি বন্ধ — অকাল ডিম্বাশয় অক্ষমতা কী?",
         language="bn",
         source_title="WHO news, 16 October 2026: early menopause",
         source_url="https://www.who.int/news/item/16-10-2026-early-menopause--why-better-research-and-global-guidance-matter-for-women-s-health",
@@ -838,7 +846,7 @@ NOTES: tuple[TeachingNote, ...] = (
     ),
     TeachingNote(
         id="en-pph",
-        title="Haemorrhage after childbirth",
+        title="Heavy bleeding after birth — why is that urgent?",
         language="en",
         source_title="WHO news, 5 October 2025: postpartum haemorrhage",
         source_url="https://www.who.int/news/item/05-10-2025-global-health-agencies-issue-new-recommendations-to-help-end-deaths-from-postpartum-haemorrhage",
@@ -852,7 +860,7 @@ NOTES: tuple[TeachingNote, ...] = (
     ),
     TeachingNote(
         id="bn-pph",
-        title="প্রসবোত্তর রক্তক্ষরণ",
+        title="প্রসবের পর অনেক রক্ত — কেন জরুরি?",
         language="bn",
         source_title="WHO news, 5 October 2025: postpartum haemorrhage",
         source_url="https://www.who.int/news/item/05-10-2025-global-health-agencies-issue-new-recommendations-to-help-end-deaths-from-postpartum-haemorrhage",
@@ -866,7 +874,7 @@ NOTES: tuple[TeachingNote, ...] = (
     ),
     TeachingNote(
         id="en-adeno",
-        title="Adenomyosis",
+        title="Painful heavy periods — what is adenomyosis?",
         language="en",
         source_title="NHS: Adenomyosis",
         source_url="https://www.nhs.uk/conditions/adenomyosis/",
@@ -880,7 +888,7 @@ NOTES: tuple[TeachingNote, ...] = (
     ),
     TeachingNote(
         id="bn-adeno",
-        title="অ্যাডেনোমায়োসিস",
+        title="ব্যথায় ভরা ভারী মাসিক — অ্যাডেনোমায়োসিস কী?",
         language="bn",
         source_title="NHS: Adenomyosis",
         source_url="https://www.nhs.uk/conditions/adenomyosis/",
@@ -894,7 +902,7 @@ NOTES: tuple[TeachingNote, ...] = (
     ),
     TeachingNote(
         id="en-meals",
-        title="Simple plates for the day",
+        title="What can I put on my plate on an ordinary day?",
         language="en",
         source_title="WHO fact sheet: Healthy diet",
         source_url="https://www.who.int/news-room/fact-sheets/detail/healthy-diet",
@@ -908,7 +916,7 @@ NOTES: tuple[TeachingNote, ...] = (
     ),
     TeachingNote(
         id="bn-meals",
-        title="দিনের সহজ প্লেট",
+        title="সাধারণ দিনে প্লেটে কী রাখতে পারি?",
         language="bn",
         source_title="WHO fact sheet: Healthy diet",
         source_url="https://www.who.int/news-room/fact-sheets/detail/healthy-diet",
@@ -922,7 +930,7 @@ NOTES: tuple[TeachingNote, ...] = (
     ),
     TeachingNote(
         id="en-comfort",
-        title="Warmth, rest, and water",
+        title="Period day hurts — what comfort steps are safe to try?",
         language="en",
         source_title="WHO fact sheet: Menstrual health",
         source_url="https://www.who.int/news-room/fact-sheets/detail/menstrual-health",
@@ -936,7 +944,7 @@ NOTES: tuple[TeachingNote, ...] = (
     ),
     TeachingNote(
         id="bn-comfort",
-        title="গরম সেক, বিশ্রাম, আর পানি",
+        title="মাসিকের দিনে কষ্ট — কোন স্বস্তির ধাপ চেষ্টা করা যায়?",
         language="bn",
         source_title="WHO fact sheet: Menstrual health",
         source_url="https://www.who.int/news-room/fact-sheets/detail/menstrual-health",
@@ -950,7 +958,7 @@ NOTES: tuple[TeachingNote, ...] = (
     ),
     TeachingNote(
         id="en-walk",
-        title="A short walk on ordinary days",
+        title="Too tired to exercise — does a short walk still count?",
         language="en",
         source_title="WHO fact sheet: Physical activity",
         source_url="https://www.who.int/news-room/fact-sheets/detail/physical-activity",
@@ -963,7 +971,7 @@ NOTES: tuple[TeachingNote, ...] = (
     ),
     TeachingNote(
         id="bn-walk",
-        title="সাধারণ দিনে একটু হাঁটা",
+        title="ব্যায়াম করতে ক্লান্ত — একটু হাঁটাও কি হাঁটা?",
         language="bn",
         source_title="WHO fact sheet: Physical activity",
         source_url="https://www.who.int/news-room/fact-sheets/detail/physical-activity",
@@ -976,7 +984,7 @@ NOTES: tuple[TeachingNote, ...] = (
     ),
     TeachingNote(
         id="en-sleep",
-        title="A quieter evening",
+        title="I cannot sleep at night — what can make evenings quieter?",
         language="en",
         source_title="WHO fact sheet: Mental health",
         source_url="https://www.who.int/news-room/fact-sheets/detail/mental-health-strengthening-our-response",
@@ -989,7 +997,7 @@ NOTES: tuple[TeachingNote, ...] = (
     ),
     TeachingNote(
         id="bn-sleep",
-        title="একটু শান্ত সন্ধ্যা",
+        title="রাতে ঘুম আসে না — সন্ধ্যা কীভাবে শান্ত করা যায়?",
         language="bn",
         source_title="WHO fact sheet: Mental health",
         source_url="https://www.who.int/news-room/fact-sheets/detail/mental-health-strengthening-our-response",

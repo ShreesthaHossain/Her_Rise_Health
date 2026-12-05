@@ -92,7 +92,7 @@ export function ReminderList({ items, onChange }: { items: ReminderItem[]; onCha
           <p className="text-muted">{item.schedule_config.time} · {item.schedule_config.frequency === "daily" ? t.daily : t.weekdays[item.schedule_config.weekday ?? 0]}</p>
           <p>{item.enabled ? (item.on_todays_list ? t.todayList : t.notToday) : t.paused}</p>
           <p className="text-xs text-muted">{item.delivery_note}</p>
-          <div className="mt-2 flex gap-3">
+          <div className="mt-2 flex flex-wrap gap-3">
             <button type="button" className="text-plum" onClick={() => void accountFetch(`/reminders/${item.id}`, { method: "PATCH", body: JSON.stringify({ enabled: !item.enabled }) }).then(onChange)}>{item.enabled ? t.pause : t.resume}</button>
             <button type="button" className="text-[#6e2e3c]" onClick={() => void accountFetch(`/reminders/${item.id}`, { method: "DELETE" }).then(onChange)}>{t.remove}</button>
           </div>
@@ -130,7 +130,7 @@ export function RemindersPage() {
       <PageHeading title={t.reminderTitle} lede={t.reminderLede} />
       {loading && <LoadingNote text={t.loading} />}
       <SaveError message={error} />
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid min-w-0 gap-4 lg:grid-cols-2">
         <Panel title={t.save}><ReminderForm onSaved={load} /></Panel>
         <Panel title={t.reminderTitle}><ReminderList items={items} onChange={load} /></Panel>
       </div>

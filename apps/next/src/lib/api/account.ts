@@ -1,5 +1,6 @@
 "use client";
 
+import { apiUnreachableMessage } from "@/lib/api/reachability";
 import { createClient, supabaseConfigured } from "@/lib/supabase/client";
 
 export type AccountProfile = {
@@ -36,15 +37,20 @@ export async function accountFetch<T>(path: string, init?: RequestInit): Promise
   const token = session.data.session?.access_token;
   if (!token) throw new Error("Sign in required.");
   const base = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
-  const response = await fetch(`${base}/api/v1${path}`, {
-    ...init,
-    headers: {
-      Authorization: `Bearer ${token}`,
-      "Content-Type": "application/json",
-      ...(init?.headers ?? {}),
-    },
-    cache: "no-store",
-  });
+  let response: Response;
+  try {
+    response = await fetch(`${base}/api/v1${path}`, {
+      ...init,
+      headers: {
+        Authorization: `Bearer ${token}`,
+        "Content-Type": "application/json",
+        ...(init?.headers ?? {}),
+      },
+      cache: "no-store",
+    });
+  } catch {
+    throw new Error(apiUnreachableMessage());
+  }
   if (!response.ok) throw new Error(await readError(response));
   if (response.status === 204) return undefined as T;
   return (await response.json()) as T;

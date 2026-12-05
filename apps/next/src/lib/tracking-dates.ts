@@ -12,6 +12,13 @@ export function addDays(iso: string, days: number) {
   return `${y}-${m}-${d}`;
 }
 
+export function periodDateProblem(start: string, end: string | null, today: string) {
+  if (!start) return "needStart" as const;
+  if (today && (start > today || (end && end > today))) return "notFuture" as const;
+  if (end && end < start) return "endAfter" as const;
+  return null;
+}
+
 export function eachDate(start: string, end: string) {
   const days: string[] = [];
   let cursor = start;

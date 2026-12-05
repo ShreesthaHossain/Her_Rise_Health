@@ -21,10 +21,13 @@ export function useLocale() {
   useEffect(() => {
     setReady(true);
   }, []);
-  // The server always renders Bangla. A saved language is applied only after
-  // this component has mounted, so a late-hydrating page does not disagree
-  // with the HTML that was already sent.
-  return { ...value, locale: ready ? value.locale : "bn" };
+  // The server always renders Bangla. A saved English preference is applied
+  // only after mount, so the first client paint matches the HTML.
+  return {
+    locale: ready ? value.locale : ("bn" as Locale),
+    setLocale: value.setLocale,
+    ready,
+  };
 }
 
 export function useMountedLocale() {

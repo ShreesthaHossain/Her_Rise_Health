@@ -1,5 +1,45 @@
 import type { ReactNode } from "react";
 
+const MARK_SRC = "/brand/herrise-mark.png";
+
+/** Brand lockup: circular icon + HerRise Health text. Header/auth only. */
+export function BrandLogo({
+  size = "md",
+  showWordmark = true,
+  compact = false,
+}: {
+  size?: "sm" | "md" | "lg";
+  showWordmark?: boolean;
+  compact?: boolean;
+}) {
+  const markPx = size === "lg" ? 48 : size === "sm" ? 32 : 38;
+  return (
+    <span className={`hr-brand is-${size}`}>
+      <span className={`hr-brand-mark is-${size}`} aria-hidden={!showWordmark}>
+        <img
+          src={MARK_SRC}
+          alt={showWordmark ? "" : "HerRise Health"}
+          width={markPx}
+          height={markPx}
+          className="hr-brand-mark-img"
+          draggable={false}
+        />
+      </span>
+      {showWordmark ? (
+        <span className="hr-wordmark">
+          HerRise
+          {compact ? (
+            <span className="hr-wordmark-sub hidden sm:inline"> Health</span>
+          ) : (
+            <span className="hr-wordmark-sub"> Health</span>
+          )}
+        </span>
+      ) : null}
+    </span>
+  );
+}
+
+/** Small decorative mark used in dividers and accents — not the full logo. */
 export function Mark({ className = "size-10" }: { className?: string }) {
   return (
     <svg viewBox="0 0 48 48" className={className} aria-hidden>
@@ -25,8 +65,8 @@ const tones = {
   empty: "border-line bg-ivory text-ink",
   info: "border-line bg-surface text-ink",
   loading: "border-line bg-surface text-ink",
-  success: "border-[#cfe4dc] bg-mint text-[#1d4f44]",
-  error: "border-[#ead4d8] bg-[#f8eef1] text-[#6e2e3c]",
+  success: "border-[#cfe4d0] bg-mint text-[#1a4a40]",
+  error: "border-[#e0c0c8] bg-[#f6e6eb] text-[#6a2838]",
 };
 
 export function Status({
