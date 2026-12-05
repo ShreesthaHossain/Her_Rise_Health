@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { NextSteps } from "../page-links";
-import { api } from "../api";
+import { api, ApiError } from "../api";
 import { text, type Locale } from "../i18n";
 import { useSession } from "../session";
 
@@ -222,20 +222,39 @@ export function ArticlesPage() {
   const [query, setQuery] = useState(params.get("q") ?? "");
   const [items, setItems] = useState<Article[]>([]);
   const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
+  const [searched, setSearched] = useState("");
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     setQuery(params.get("q") ?? "");
   }, [params]);
 
   useEffect(() => {
+    let stale = false;
     const handle = setTimeout(() => {
       setLoading(true);
+      setFailed(false);
       api<Article[]>(`/api/v1/articles?q=${encodeURIComponent(query)}`)
-        .then(setItems)
-        .finally(() => setLoading(false));
+        .then((rows) => {
+          if (stale) return;
+          setItems(rows);
+          setSearched(query.trim());
+        })
+        .catch(() => {
+          if (stale) return;
+          setItems([]);
+          setFailed(true);
+        })
+        .finally(() => {
+          if (!stale) setLoading(false);
+        });
     }, 200);
-    return () => clearTimeout(handle);
-  }, [query]);
+    return () => {
+      stale = true;
+      clearTimeout(handle);
+    };
+  }, [query, attempt]);
 
   return (
     <section className="grid gap-4">
@@ -245,8 +264,30 @@ export function ArticlesPage() {
         value={query}
         onChange={(event) => setQuery(event.target.value)}
       />
-      {loading && <p className="text-muted-foreground">{text(locale, "loading")}</p>}
-      {!loading && items.length === 0 && <p className="text-muted-foreground">{text(locale, "emptyArticles")}</p>}
+      {loading && <p role="status" className="text-muted-foreground">{text(locale, "loading")}</p>}
+      {!loading && failed && (
+        <LoadError
+          locale={locale}
+          message={locale === "bn" ? "লাইব্রেরি লোড করা যায়নি।" : "The library could not be loaded."}
+          onRetry={() => setAttempt((value) => value + 1)}
+        />
+      )}
+      {!loading && !failed && items.length === 0 && (
+        <div role="status" className="grid justify-items-start gap-2">
+          <p className="text-muted-foreground">
+            {!searched
+              ? text(locale, "emptyArticles")
+              : locale === "bn"
+                ? `“${searched}” দিয়ে কোনো নিবন্ধ পাওয়া যায়নি।`
+                : `No articles match “${searched}”.`}
+          </p>
+          {searched && (
+            <Button variant="outline" size="sm" className="rounded-full" onClick={() => setQuery("")}>
+              {locale === "bn" ? "খোঁজ মুছুন" : "Clear search"}
+            </Button>
+          )}
+        </div>
+      )}
       <div className="grid gap-3 md:grid-cols-2">
         {items.map((article) => (
           <Link key={article.slug} to={`/articles/${article.slug}`}>
@@ -271,22 +312,45 @@ export function ArticlesPage() {
   );
 }
 
+type ArticleDetail = {
+  title_bn: string;
+  title_en: string;
+  body_bn: string;
+  body_en: string;
+  sources: { citation: string; url: string }[];
+};
+
+function LoadError({ locale, message, onRetry }: { locale: Locale; message: string; onRetry: () => void }) {
+  return (
+    <div role="alert" className="grid justify-items-start gap-2">
+      <p className="text-primary">{message}</p>
+      <Button variant="outline" size="sm" className="rounded-full" onClick={onRetry}>
+        {locale === "bn" ? "আবার চেষ্টা করুন" : "Try again"}
+      </Button>
+    </div>
+  );
+}
+
 export function ArticlePage({ slug }: { slug: string }) {
   const { locale } = useSession();
-  const [article, setArticle] = useState<{
-    title_bn: string;
-    title_en: string;
-    body_bn: string;
-    body_en: string;
-    sources: { citation: string; url: string }[];
-  } | null>(null);
-  const [error, setError] = useState("");
+  const [attempt, setAttempt] = useState(0);
+  const [result, setResult] = useState<{ request: string; article?: ArticleDetail; missing?: boolean } | null>(null);
+  // A result only counts for the article and attempt that asked for it.
+  const request = `${slug}#${attempt}`;
 
   useEffect(() => {
-    api<NonNullable<typeof article>>(`/api/v1/articles/${slug}`)
-      .then(setArticle)
-      .catch((err: unknown) => setError(err instanceof Error ? err.message : "Error"));
-  }, [slug]);
+    let stale = false;
+    api<ArticleDetail>(`/api/v1/articles/${slug}`)
+      .then((article) => {
+        if (!stale) setResult({ request, article });
+      })
+      .catch((err: unknown) => {
+        if (!stale) setResult({ request, missing: err instanceof ApiError && err.status === 404 });
+      });
+    return () => {
+      stale = true;
+    };
+  }, [slug, request]);
 
   const steps = (
     <NextSteps
@@ -298,15 +362,28 @@ export function ArticlePage({ slug }: { slug: string }) {
       ]}
     />
   );
-  if (error) {
+  if (result?.request !== request) {
+    return <p role="status" className="text-muted-foreground">{text(locale, "loading")}</p>;
+  }
+  const { article, missing } = result;
+  if (!article) {
     return (
       <div className="grid gap-4">
-        <p className="text-primary">{error}</p>
+        {missing ? (
+          <p role="status" className="text-muted-foreground">
+            {locale === "bn" ? "এই নিবন্ধটি পাওয়া যায়নি।" : "This article was not found."}
+          </p>
+        ) : (
+          <LoadError
+            locale={locale}
+            message={locale === "bn" ? "নিবন্ধটি লোড করা যায়নি।" : "The article could not be loaded."}
+            onRetry={() => setAttempt((value) => value + 1)}
+          />
+        )}
         {steps}
       </div>
     );
   }
-  if (!article) return <p className="text-muted-foreground">{text(locale, "loading")}</p>;
   const body = locale === "bn" ? article.body_bn : article.body_en;
   return (
     <div className="grid max-w-3xl gap-4">
@@ -318,7 +395,7 @@ export function ArticlePage({ slug }: { slug: string }) {
         {body.split("\n\n").map((paragraph) => (
           <p key={paragraph.slice(0, 24)}>{paragraph}</p>
         ))}
-        <div>
+        <div hidden={article.sources.length === 0}>
           <h2 className="text-sm font-medium text-muted-foreground">{text(locale, "sources")}</h2>
           <ul className="mt-1 grid gap-1">
             {article.sources.map((source) => (
