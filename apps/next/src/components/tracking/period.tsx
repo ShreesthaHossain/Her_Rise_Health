@@ -5,7 +5,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { useLocale } from "@/components/providers";
 import { accountFetch } from "@/lib/api/account";
-import { addDays, chanceOn, dhakaToday, eachDate, monthCells, periodDays, phaseOn, phaseTone, readOpenPeriod, rememberOpenPeriod, trackingDownload, type ChanceId, type CycleItem, type CyclePhase, type CycleSummary, type PhaseId, type ReminderItem } from "@/lib/tracking";
+import { addDays, chanceOn, dhakaToday, eachDate, monthCells, periodDateProblem, periodDays, phaseOn, phaseTone, readOpenPeriod, rememberOpenPeriod, trackingDownload, type ChanceId, type CycleItem, type CyclePhase, type CycleSummary, type PhaseId, type ReminderItem } from "@/lib/tracking";
 import { EmptyNote, LoadingNote, MetricStrip, Panel, SaveError, fieldClass, useTrackingCopy } from "./ui";
 
 type Page = { items: CycleItem[]; total: number };
@@ -535,7 +535,7 @@ export function CycleCalendar({
         </form>
       )}
       <div className={mode === "note" || (compact && !draftStart) ? "hidden" : `${compact ? "mt-3" : "sticky bottom-24 z-20 mt-4 lg:static"} flex flex-wrap items-center gap-2 rounded-2xl bg-card/95 py-2`}>
-        <button type="button" className="h-11 min-w-0 flex-1 rounded-full bg-plum px-3 text-xs text-white disabled:opacity-50 sm:px-5 sm:text-sm" disabled={!draftStart || saving} onClick={onSave}>
+        <button type="button" className="h-11 min-w-0 flex-1 rounded-full bg-plum px-3 text-xs text-white disabled:opacity-50 sm:px-5 sm:text-sm" disabled={saving} onClick={onSave}>
           {continuing ? t.saveStartOnly : `${t.saveOnCalendar}${count > 0 ? ` · ${count} ${count === 1 ? t.dayOne : t.daysMarked}` : ""}`}
         </button>
         {continuing && onStopToday && (
@@ -984,9 +984,11 @@ export function PeriodTracker() {
     setPain(item.pain_level);
     setNotes(item.notes ?? "");
     setMarking("end");
+    setError("");
   }
 
   function clearDraft() {
+    setError("");
     setEditing(null);
     setDraftStart("");
     setDraftEnd("");
@@ -1041,13 +1043,9 @@ export function PeriodTracker() {
   }
 
   async function persist(start: string, end: string | null, existing: CycleItem | null) {
-    if (!start) return;
-    if (end && end < start) {
-      setError(t.endAfter);
-      return;
-    }
-    if (today && (start > today || (end && end > today))) {
-      setError(t.notFuture);
+    const problem = periodDateProblem(start, end, today);
+    if (problem) {
+      setError(t[problem]);
       return;
     }
     setSaving(true);
@@ -1079,8 +1077,10 @@ export function PeriodTracker() {
     }
   }
 
+  // Typed dates skip the calendar's own checks, so show the problem before save is pressed.
+  const typed = draftStart || draftEnd ? periodDateProblem(draftStart, draftEnd || null, today) : null;
+
   async function save(endOn?: string) {
-    if (!draftStart) return;
     const end = endOn ?? (draftEnd || null);
     await persist(draftStart, end, editing);
   }
@@ -1114,11 +1114,11 @@ export function PeriodTracker() {
         </div>
       </div>
       {loading && <LoadingNote text={t.loading} />}
-      <SaveError message={error} />
       <CyclePredictionNotice summary={summary} />
       <div className="grid min-w-0 items-start gap-5 lg:grid-cols-[minmax(0,0.42fr)_minmax(0,0.58fr)]">
         <div id="cycle-calendar" className="mx-auto w-full min-w-0 max-w-md self-start lg:mx-0">
           <Panel title={t.month} tone="gradient">
+            <SaveError message={typed ? t[typed] : error} />
             <CycleCalendar
               items={items}
               summary={summary}
@@ -1129,6 +1129,7 @@ export function PeriodTracker() {
               onDay={onDay}
               onPreview={onPreview}
               onDraftDates={(start, end) => {
+                setError("");
                 setDraftStart(start);
                 setDraftEnd(end);
                 if (start) setMarking("end");

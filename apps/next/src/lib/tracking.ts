@@ -1,5 +1,7 @@
 import { createClient, supabaseConfigured } from "@/lib/supabase/client";
 
+export { periodDateProblem } from "./tracking-dates";
+
 export type CycleItem = {
   id: string;
   period_start: string;
