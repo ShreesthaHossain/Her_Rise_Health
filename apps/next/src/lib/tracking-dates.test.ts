@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { addDays, chanceOn, eachDate, monthCells, periodDays, phaseOn, type CyclePhase } from "./tracking-dates.ts";
+import { addDays, chanceOn, eachDate, monthCells, periodDateProblem, periodDays, phaseOn, type CyclePhase } from "./tracking-dates.ts";
 import { trackingCopy } from "./tracking-copy.ts";
 
 test("calendar dates stay on local calendar days", () => {
@@ -78,3 +78,13 @@ function flatten(value: unknown, prefix = ""): Record<string, string> {
   }
   return {};
 }
+
+test("period dates are rejected before they are saved", () => {
+  const today = "2026-11-22";
+  assert.equal(periodDateProblem("", "2026-11-20", today), "needStart");
+  assert.equal(periodDateProblem("2026-11-23", null, today), "notFuture");
+  assert.equal(periodDateProblem("2026-11-20", "2026-11-23", today), "notFuture");
+  assert.equal(periodDateProblem("2026-11-20", "2026-11-19", today), "endAfter");
+  assert.equal(periodDateProblem("2026-11-20", null, today), null);
+  assert.equal(periodDateProblem("2026-11-20", "2026-11-20", today), null);
+});

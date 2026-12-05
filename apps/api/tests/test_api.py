@@ -97,3 +97,14 @@ def test_export_hides_other_user(client: TestClient):
     _register(client, "reader@example.com")
     exported = client.get("/api/v1/auth/me/export").json()
     assert exported["cycles"] == []
+
+
+def test_default_secret_is_refused_outside_local():
+    import pytest
+
+    from app.core.config import Settings
+
+    Settings(app_env="local", secret_key="dev-only-change-me").check_secrets()
+    with pytest.raises(RuntimeError):
+        Settings(app_env="production", secret_key="dev-only-change-me").check_secrets()
+    Settings(app_env="production", secret_key="a-private-value-from-the-host").check_secrets()

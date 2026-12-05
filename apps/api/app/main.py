@@ -13,6 +13,7 @@ from app.routers import account, admin, articles, auth, chat, consents, educatio
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
+    settings.check_secrets()
     init_db()
     probe_account_database()
     yield

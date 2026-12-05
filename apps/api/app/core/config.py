@@ -35,6 +35,15 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
     @property
+    def is_local(self) -> bool:
+        return self.app_env.strip().lower() in {"local", "test", "development", "dev"}
+
+    def check_secrets(self) -> None:
+        """Refuse to start outside local development with a well-known secret."""
+        if not self.is_local and self.secret_key in {"", "dev-only-change-me", "change-me"}:
+            raise RuntimeError("SECRET_KEY must be set to a private value when APP_ENV is not local.")
+
+    @property
     def cors_origin_list(self) -> list[str]:
         return [origin.strip() for origin in self.cors_origins.split(",") if origin.strip()]
 

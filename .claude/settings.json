@@ -1,0 +1,8 @@
+{
+  "enabledPlugins": {
+    "playwright@claude-plugins-official": true,
+    "supabase@claude-plugins-official": true,
+    "pr-review-toolkit@claude-plugins-official": true,
+    "typescript-lsp@claude-plugins-official": true
+  }
+}

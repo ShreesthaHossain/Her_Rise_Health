@@ -42,6 +42,10 @@
 - Next E2E: `cd apps/next && npm run test:e2e`
 - Web unit: `cd apps/web && npm test`
 
+## Cycle and symptom tests
+- API (resave a period, edit/clear/delete a symptom), from `apps/api`: `.venv/Scripts/python -m pytest tests/test_phase3.py`
+- Date validation, from `apps/next`: `npm run test:node`
+
 ## Known risks
 - `apps/api/.env` with an empty `EMBEDDING_DIMENSIONS=` breaks settings parsing.
 - RLS policies are only checked as SQL text today; they need a run against a real Postgres/Supabase.

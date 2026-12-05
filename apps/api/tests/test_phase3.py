@@ -127,3 +127,37 @@ def test_tracking_is_private_and_validated():
         assert client.delete(f"/api/v1/cycles/{cycle_id}", headers=_auth(owner)).status_code == 204
         assert client.get(f"/api/v1/cycles/{cycle_id}", headers=_auth(owner)).status_code == 404
     AccountBase.metadata.drop_all(bind=engine)
+
+
+def test_report_summary_without_a_range_is_a_client_error():
+    with TestClient(app) as client:
+        AccountBase.metadata.create_all(account_engine())
+        owner = uuid4()
+        missing = client.get("/api/v1/reports/summary", headers=_auth(owner))
+        assert missing.status_code == 422
+        ok = client.get("/api/v1/reports/summary?kind=combined&range_days=30", headers=_auth(owner))
+        assert ok.status_code == 200
+
+
+def test_period_resave_and_symptom_edit_clear_and_delete():
+    AccountBase.metadata.create_all(account_engine())
+    with TestClient(app) as client:
+        auth = _auth(uuid4())
+        cycle = client.post("/api/v1/cycles", json=_cycle("2026-05-01"), headers=auth).json()
+        url = f"/api/v1/cycles/{cycle['id']}"
+        assert client.patch(url, json={"period_end": "2026-05-05"}, headers=auth).json()["period_end"] == "2026-05-05"
+        assert client.patch(url, json={"period_end": "2026-04-28"}, headers=auth).status_code == 422
+        assert client.get(url, headers=auth).json()["period_end"] == "2026-05-05"
+
+        symptom = client.post(
+            "/api/v1/symptoms",
+            json={"recorded_date": "2026-05-02", "category": "headache", "severity": 4, "notes": "left side", "duration_minutes": 30, "cycle_log_id": cycle["id"]},
+            headers=auth,
+        ).json()
+        url = f"/api/v1/symptoms/{symptom['id']}"
+        kept = client.patch(url, json={"severity": 7}, headers=auth).json()
+        assert (kept["severity"], kept["notes"]) == (7, "left side")
+        cleared = client.patch(url, json={"notes": None, "duration_minutes": None, "cycle_log_id": None}, headers=auth).json()
+        assert (cleared["notes"], cleared["duration_minutes"], cleared["cycle_log_id"]) == (None, None, None)
+        assert client.delete(url, headers=auth).status_code == 204
+        assert client.get("/api/v1/symptoms", headers=auth).json()["items"] == []
