@@ -53,7 +53,7 @@ export function SymptomFrequencyChart({ rows }: { rows: { category: string; coun
   if (rows.length === 0) return <EmptyNote text={t.empty} />;
   const data = rows.map((row) => ({ name: t.categories[row.category as keyof typeof t.categories] ?? row.category, count: row.count }));
   return (
-    <div className="h-56">
+    <div className="h-56 min-w-0 w-full">
       <ResponsiveContainer width="100%" height="100%">
         <BarChart data={data}>
           <CartesianGrid strokeDasharray="3 3" />
@@ -71,7 +71,7 @@ export function SymptomTrendChart({ points }: { points: { recorded_date: string;
   const t = useTrackingCopy();
   if (points.length === 0) return <EmptyNote text={t.empty} />;
   return (
-    <div className="h-56">
+    <div className="h-56 min-w-0 w-full">
       <ResponsiveContainer width="100%" height="100%">
         <LineChart data={points}>
           <CartesianGrid strokeDasharray="3 3" />
@@ -163,8 +163,8 @@ export function SymptomHistory({ items, onEdit, onDelete }: { items: SymptomItem
   return (
     <ul className="grid gap-2">
       {items.map((item) => (
-        <li key={item.id} className="flex items-center justify-between gap-2 rounded-2xl bg-ivory px-3 py-2 text-sm">
-          <span>{item.recorded_date} · {t.categories[item.category as keyof typeof t.categories] ?? item.category} · {item.severity}{item.notes ? ` · ${item.notes}` : ""}</span>
+        <li key={item.id} className="flex flex-col gap-2 rounded-2xl bg-ivory px-3 py-2 text-sm sm:flex-row sm:items-center sm:justify-between">
+          <span className="min-w-0 break-words">{item.recorded_date} · {t.categories[item.category as keyof typeof t.categories] ?? item.category} · {item.severity}{item.notes ? ` · ${item.notes}` : ""}</span>
           <span className="flex shrink-0 gap-3">
             <button type="button" className="text-plum" onClick={() => onEdit(item)}>{t.edit}</button>
             <button type="button" className="text-[#6e2e3c]" onClick={() => onDelete(item.id)}>{t.remove}</button>
@@ -222,7 +222,7 @@ export function SymptomJournal() {
       <Notice>{trends?.safety.message ?? t.safety}</Notice>
       {loading && <LoadingNote text={t.loading} />}
       <SaveError message={error} />
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid min-w-0 gap-4 lg:grid-cols-2">
         <Panel title={editing ? t.edit : t.addSymptom}>
           <SymptomEntryForm
             cycles={cycles}

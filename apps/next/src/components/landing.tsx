@@ -7,10 +7,13 @@ import {
   HerRiseCTASection,
   HerRisePageHero,
   HerRiseSectionLabel,
-  OrganicSectionBackground,
+  MiniDoodle,
   PetalDivider,
-  WellnessTopicCard,
 } from "@/components/brand";
+
+const benefitTones = ["benefit-tone-rose", "benefit-tone-mint", "benefit-tone-blush", "benefit-tone-soft"] as const;
+
+const benefitDoodles = ["note", "calendar", "bloom", "leaf"] as const;
 
 export function Landing() {
   const t = useCopy();
@@ -23,102 +26,70 @@ export function Landing() {
         text={t.heroText}
         primary={{ href: "/register", label: t.start }}
         secondary={{ href: "/features", label: t.exploreHerRise }}
-        captionKicker={t.previewKicker}
-        captionTitle={t.previewTitle}
-        captionBody={t.previewBody}
       />
 
-      <OrganicSectionBackground>
-        <ul className="mx-auto grid max-w-6xl gap-px bg-line px-5 py-8 sm:grid-cols-2 lg:grid-cols-4 md:px-8">
-          {t.trustStrip.map((label) => (
-            <li key={label} className="bg-surface px-4 py-5 text-sm text-ink">
-              {label}
-            </li>
-          ))}
+      <section className="mx-auto max-w-6xl px-4 section-space sm:px-5 md:px-8" id="benefits">
+        <div className="max-w-xl">
+          <HerRiseSectionLabel>{t.features}</HerRiseSectionLabel>
+          <EditorialHeading className="mt-4">{t.featureTitle}</EditorialHeading>
+          <p className="mt-3 text-muted">{t.featureText}</p>
+        </div>
+        <ul className="mt-10 grid gap-4 sm:grid-cols-2 sm:gap-5">
+          {t.benefits.map(([title, text, href], index) => {
+            const tone = benefitTones[index % benefitTones.length];
+            const doodle = benefitDoodles[index % benefitDoodles.length];
+            return (
+              <li key={title} className="benefit-tile" style={{ animationDelay: `${80 + index * 70}ms` }}>
+                <Link href={href} className={`benefit-card group ${tone}`}>
+                  <MiniDoodle
+                    kind={doodle}
+                    className="pointer-events-none absolute -right-1 -bottom-1 w-16 opacity-40 transition duration-300 group-hover:translate-x-[-4px] group-hover:translate-y-[-6px] group-hover:opacity-70 sm:w-[4.5rem]"
+                  />
+                  <div className="relative z-[1] flex items-start justify-between gap-3">
+                    <span className="editorial text-[1.85rem] leading-none text-plum/40">0{index + 1}</span>
+                    <span
+                      className="grid size-9 place-items-center rounded-full border border-line/80 bg-surface/70 text-sm text-plum opacity-70 transition duration-300 group-hover:translate-x-0.5 group-hover:bg-plum group-hover:text-primary-foreground group-hover:opacity-100"
+                      aria-hidden
+                    >
+                      →
+                    </span>
+                  </div>
+                  <div className="relative z-[1] mt-auto pt-8">
+                    <h3 className="text-xl tracking-tight text-ink transition group-hover:text-plum">{title}</h3>
+                    <p className="mt-2 max-w-[18rem] text-sm leading-relaxed text-muted">{text}</p>
+                    <span className="mt-4 inline-flex text-sm font-medium text-plum underline-offset-4 group-hover:underline">
+                      {t.openBenefit}
+                    </span>
+                  </div>
+                </Link>
+              </li>
+            );
+          })}
         </ul>
-      </OrganicSectionBackground>
-
-      <section className="mx-auto max-w-6xl px-5 py-20 md:px-8" id="benefits">
-        <HerRiseSectionLabel index="01">{t.features}</HerRiseSectionLabel>
-        <EditorialHeading className="mt-4 max-w-xl">{t.featureTitle}</EditorialHeading>
-        <p className="mt-4 max-w-xl text-muted leading-relaxed">{t.featureText}</p>
-        <ol className="mt-12 grid gap-5">
-          {t.benefits.map(([title, text, href], index) => (
-            <li key={title} className={index % 2 === 1 ? "lg:ml-[14%]" : "lg:mr-[14%]"}>
-              <Link
-                href={href}
-                className={`grid gap-4 rounded-[1.75rem] border p-7 transition duration-200 md:grid-cols-[5rem_1fr] md:p-9 ${
-                  index % 2 === 1 ? "border-transparent bg-rose/45" : "border-line bg-surface hover:border-plum/25"
-                }`}
-              >
-                <span className="editorial text-4xl text-plum/70">0{index + 1}</span>
-                <div>
-                  <h3 className="text-2xl tracking-tight">{title}</h3>
-                  <p className="mt-2 max-w-xl text-sm leading-relaxed text-muted">{text}</p>
-                  <p className="mt-5 text-sm font-medium text-plum">{t.openBenefit}</p>
-                </div>
-              </Link>
-            </li>
-          ))}
-        </ol>
       </section>
 
       <PetalDivider />
 
-      <section className="mx-auto max-w-6xl px-5 py-16 md:px-8">
-        <HerRiseSectionLabel index="02">{t.topicsTitle}</HerRiseSectionLabel>
-        <EditorialHeading className="mt-4">{t.topicsTitle}</EditorialHeading>
-        <p className="mt-4 max-w-xl text-sm leading-relaxed text-muted">{t.topicsNote}</p>
-        <div className="mt-8 grid md:grid-cols-2 md:gap-x-16">
-          {t.topics.map((topic, index) => (
-            <WellnessTopicCard key={topic} href="/health-library" index={`0${index + 1}`}>
-              {topic}
-            </WellnessTopicCard>
-          ))}
-        </div>
-      </section>
-
-      <section className="mx-auto max-w-6xl px-5 py-16 md:px-8">
-        <HerRiseSectionLabel index="03">{t.howTitle}</HerRiseSectionLabel>
+      <section className="mx-auto max-w-6xl px-4 section-space sm:px-5 md:px-8">
+        <HerRiseSectionLabel>{t.howTitle}</HerRiseSectionLabel>
         <EditorialHeading className="mt-4">{t.howTitle}</EditorialHeading>
-        <ol className="mt-12 grid gap-10 md:grid-cols-3">
-          {t.journey.map(([title, text], index) => (
-            <li key={title}>
-              <p className="editorial text-5xl text-lilac">0{index + 1}</p>
-              <h3 className="mt-4 text-xl">{title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-muted">{text}</p>
-            </li>
-          ))}
+        <ol className="relative mt-10 grid gap-4 sm:grid-cols-3 sm:gap-5">
+          <MiniDoodle kind="leaf" className="pointer-events-none absolute -top-8 left-1/3 hidden w-9 -translate-x-1/2 -rotate-12 lg:block" />
+          {t.journey.map(([title], index) => {
+            const tone = benefitTones[index % benefitTones.length];
+            const doodle = (["leaf", "calendar", "bloom"] as const)[index % 3];
+            return (
+              <li key={title} className={`benefit-card group relative min-h-[8.5rem] ${tone}`}>
+                <MiniDoodle
+                  kind={doodle}
+                  className="pointer-events-none absolute top-4 right-3 w-11 rotate-6 opacity-70 transition duration-300 group-hover:translate-y-[-3px] group-hover:rotate-3 group-hover:opacity-95 sm:w-12"
+                />
+                <p className="editorial text-4xl text-lilac">0{index + 1}</p>
+                <h3 className="mt-auto pt-6 text-lg tracking-tight text-ink">{title}</h3>
+              </li>
+            );
+          })}
         </ol>
-      </section>
-
-      <section className="bg-sage/45">
-        <div className="mx-auto grid max-w-6xl items-center gap-12 px-5 py-20 md:px-8 lg:grid-cols-[1.05fr_0.95fr]">
-          <div>
-            <HerRiseSectionLabel index="04">{t.assistantKicker}</HerRiseSectionLabel>
-            <EditorialHeading className="mt-4">{t.assistantTitle}</EditorialHeading>
-            <p className="mt-4 max-w-xl leading-relaxed text-muted">{t.assistantText}</p>
-            <Link href="/register" className="mt-8 inline-flex h-12 items-center rounded-xl bg-plum px-6 text-sm font-medium text-primary-foreground">
-              {t.start}
-            </Link>
-          </div>
-          <div className="rounded-[1.75rem] border border-line bg-surface p-5 shadow-[0_18px_50px_-40px_rgb(67_38_63/0.5)]" role="region" aria-label={t.assistantPreviewLabel}>
-            <p className="text-xs font-medium tracking-[0.14em] text-muted uppercase">{t.assistantPreviewLabel}</p>
-            <p className="mt-4 rounded-2xl bg-ivory px-4 py-3 text-sm">{t.assistantPreviewPrompt}</p>
-            <div className="mt-3 rounded-2xl border border-line px-4 py-4 text-sm leading-relaxed">
-              <p>{t.assistantPreviewBody}</p>
-              <p className="mt-3 text-xs text-plum">{t.assistantPreviewSource}</p>
-            </div>
-            <p className="mt-4 text-xs leading-relaxed text-muted">{t.assistantDisclaimer}</p>
-          </div>
-        </div>
-      </section>
-
-      <section className="mx-auto max-w-6xl px-5 py-16 md:px-8">
-        <HerRiseSectionLabel index="05">{t.support}</HerRiseSectionLabel>
-        <EditorialHeading className="mt-4 max-w-xl">{t.supportHeading}</EditorialHeading>
-        <p className="mt-4 max-w-xl text-sm leading-relaxed text-muted">{t.supportText}</p>
-        <Link href="/support" className="mt-5 inline-flex h-11 items-center text-sm font-medium text-plum">{t.support}</Link>
       </section>
 
       <HerRiseCTASection title={t.ctaTitle} text={t.ctaText} href="/register" action={t.ctaAction} />

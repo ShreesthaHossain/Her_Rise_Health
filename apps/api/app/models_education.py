@@ -127,6 +127,7 @@ class HealthcareProvider(AccountBase):
     booking_url: Mapped[str | None] = mapped_column(Text, nullable=True)
     female_clinician: Mapped[bool | None] = mapped_column(Boolean, nullable=True)
     online_consultation: Mapped[bool | None] = mapped_column(Boolean, nullable=True)
+    partnership_label: Mapped[str | None] = mapped_column(String(80), nullable=True)
     verification_status: Mapped[str] = mapped_column(String(20), default="unverified")
     verification_source: Mapped[str | None] = mapped_column(Text, nullable=True)
     verified_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)

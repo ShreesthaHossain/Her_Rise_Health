@@ -8,24 +8,23 @@ export function useTrackingCopy() {
   return trackingCopy[locale];
 }
 
-export const fieldClass = "h-11 w-full rounded-2xl border border-line bg-ivory/80 px-3 text-sm outline-none";
+export const fieldClass = "h-11 w-full rounded-2xl border border-line bg-ivory/70 px-3.5 text-sm outline-none transition focus:border-plum/35 focus:bg-surface";
 
 export function PageHeading({ title, lede }: { title: string; lede?: string }) {
   return (
-    <div>
-      <p className="eyebrow">HerRise</p>
-      <h1 className="mt-2 text-3xl tracking-tight text-ink md:text-4xl">{title}</h1>
-      {lede && <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted">{lede}</p>}
+    <div className="min-w-0">
+      <h1 className="text-[clamp(1.7rem,4.5vw,2.2rem)] tracking-tight text-ink">{title}</h1>
+      {lede && <p className="mt-2 max-w-xl text-sm text-muted">{lede}</p>}
     </div>
   );
 }
 
 export function MetricStrip({ items }: { items: { label: string; value: string | number }[] }) {
   return (
-    <dl className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+    <dl className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 @min-[46rem]:grid-cols-4">
       {items.map((item) => (
-        <div key={item.label} className="rounded-[1.4rem] bg-surface px-4 py-4 ring-1 ring-line">
-          <dt className="text-xs text-muted">{item.label}</dt>
+        <div key={item.label} className="hr-surface rounded-[1.35rem] px-4 py-4">
+          <dt className="text-[0.7rem] tracking-[0.08em] text-muted uppercase">{item.label}</dt>
           <dd className="mt-2 text-2xl tracking-tight text-plum">{item.value}</dd>
         </div>
       ))}
@@ -34,19 +33,17 @@ export function MetricStrip({ items }: { items: { label: string; value: string |
 }
 
 export function Panel({ title, tone = "plain", children }: { title: string; tone?: "plain" | "gradient"; children: React.ReactNode }) {
-  const skin = tone === "gradient"
-    ? "bg-secondary text-ink ring-1 ring-line"
-    : "bg-surface ring-1 ring-line";
+  const skin = tone === "gradient" ? "hr-surface-soft text-ink" : "hr-surface";
   return (
-    <section className={`rounded-[1.6rem] p-5 ${skin}`}>
-      <h2 className="text-base font-medium">{title}</h2>
+    <section className={`min-w-0 rounded-[1.7rem] p-4 sm:p-6 ${skin}`}>
+      <h2 className="text-[0.95rem] font-medium tracking-tight text-ink">{title}</h2>
       <div className="mt-4">{children}</div>
     </section>
   );
 }
 
 export function Notice({ children }: { children: React.ReactNode }) {
-  return <p className="rounded-2xl bg-ivory px-4 py-3 text-sm leading-relaxed text-ink">{children}</p>;
+  return <p className="min-w-0 rounded-2xl border border-line/80 bg-ivory/80 px-4 py-3.5 text-sm leading-relaxed break-words text-ink">{children}</p>;
 }
 
 export function LoadingNote({ text }: { text: string }) {
@@ -55,7 +52,7 @@ export function LoadingNote({ text }: { text: string }) {
 
 export function EmptyNote({ text }: { text: string }) {
   return (
-    <div className="rounded-2xl border border-dashed border-line px-4 py-6 text-sm text-muted">
+    <div className="rounded-2xl border border-dashed border-line px-4 py-7 text-sm text-muted">
       <p>{text}</p>
     </div>
   );

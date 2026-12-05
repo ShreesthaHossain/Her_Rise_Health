@@ -31,8 +31,8 @@ export function ForgotForm({ configured }: { configured: boolean }) {
   }
 
   return (
-    <AuthShell title="Reset access." lede="We email a single-use link. It does not reveal whether an address is registered beyond what the provider returns.">
-      <form onSubmit={form.handleSubmit(onSubmit)} className="grid gap-4 rounded-3xl border border-line bg-surface p-6 sm:p-8" noValidate>
+    <AuthShell title="Reset access." lede="We email a single-use link.">
+      <form onSubmit={form.handleSubmit(onSubmit)} className="hr-surface grid gap-4 rounded-[1.8rem] p-6 sm:p-8" noValidate>
         <div>
           <p className="eyebrow">Password</p>
           <h2 className="mt-2 text-3xl tracking-tight">Forgot password</h2>
@@ -41,7 +41,7 @@ export function ForgotForm({ configured }: { configured: boolean }) {
         {done && <Status tone="success" title="Check your email">If the address can receive mail from this project, a reset link is on its way.</Status>}
         {formError && <Status tone="error" title="The link was not sent">{formError}</Status>}
         <TextField id="email" label="Email" type="email" autoComplete="email" error={form.formState.errors.email?.message} registration={form.register("email")} />
-        <button type="submit" disabled={!configured || form.formState.isSubmitting || done} className="inline-flex h-12 items-center justify-center rounded-full bg-plum text-sm font-medium text-primary-foreground disabled:opacity-60">
+        <button type="submit" disabled={!configured || form.formState.isSubmitting || done} className="hr-cta hr-cta-primary h-12 w-full disabled:opacity-60">
           {form.formState.isSubmitting ? "Sending…" : "Send reset link"}
         </button>
         <Link href="/login" className="text-sm text-plum">Return to sign in</Link>

@@ -62,6 +62,7 @@ def _summary(text: str) -> str:
 
 def seed_teaching_notes(db: Session) -> dict:
     created = 0
+    updated = 0
     skipped = 0
     pending: list[tuple[str, TeachingNote]] = []
     now = datetime.now(UTC)
@@ -70,9 +71,18 @@ def seed_teaching_notes(db: Session) -> dict:
         topic = TOPIC_OF.get(stem)
         if topic is None:
             raise RuntimeError(f"No topic mapping for {note.id}")
-        existing = db.scalar(select(HealthArticle.id).where(HealthArticle.slug == note.id))
+        existing = db.scalar(select(HealthArticle).where(HealthArticle.slug == note.id))
         if existing is not None:
-            skipped += 1
+            next_title = note.title[:160]
+            next_summary = _summary(note.text)
+            if existing.title != next_title or existing.summary != next_summary or existing.content != note.text:
+                existing.title = next_title
+                existing.summary = next_summary
+                existing.content = note.text
+                existing.updated_at = now
+                updated += 1
+            else:
+                skipped += 1
             continue
         article_id = str(uuid4())
         db.add(
@@ -107,4 +117,4 @@ def seed_teaching_notes(db: Session) -> dict:
             )
         )
     db.commit()
-    return {"created": created, "skipped": skipped, "notes": len(NOTES)}
+    return {"created": created, "updated": updated, "skipped": skipped, "notes": len(NOTES)}

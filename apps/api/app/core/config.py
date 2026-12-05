@@ -4,7 +4,10 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 class Settings(BaseSettings):
     database_url: str = "sqlite:///./herrise.db"
     secret_key: str = "dev-only-change-me"
-    cors_origins: str = "http://localhost:5173,http://localhost:3000"
+    cors_origins: str = (
+        "http://localhost:5173,http://127.0.0.1:5173,"
+        "http://localhost:3000,http://127.0.0.1:3000"
+    )
     access_token_minutes: int = 60 * 24 * 7
     app_env: str = "local"
     frontend_url: str = "http://localhost:3000"

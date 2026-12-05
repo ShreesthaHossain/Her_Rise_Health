@@ -62,8 +62,8 @@ export function WellnessCalendar({ items, onEdit, onDelete }: { items: WellnessI
   return (
     <ul className="grid gap-2">
       {items.map((item) => (
-        <li key={item.id} className="flex items-center justify-between gap-2 rounded-2xl bg-ivory px-3 py-2 text-sm">
-          <span>{item.recorded_date} · {moodText(t, item.mood)} · {t.sleepHours} {item.sleep_hours ?? "—"}</span>
+        <li key={item.id} className="flex flex-col gap-2 rounded-2xl bg-ivory px-3 py-2 text-sm sm:flex-row sm:items-center sm:justify-between">
+          <span className="min-w-0 break-words">{item.recorded_date} · {moodText(t, item.mood)} · {t.sleepHours} {item.sleep_hours ?? "—"}</span>
           <span className="flex shrink-0 gap-3">
             <button type="button" className="text-plum" onClick={() => onEdit(item)}>{t.edit}</button>
             <button type="button" className="text-[#6e2e3c]" onClick={() => onDelete(item.id)}>{t.remove}</button>
@@ -79,7 +79,7 @@ export function WellnessTrendChart({ items }: { items: WellnessItem[] }) {
   const sleep = items.filter((item) => item.sleep_hours != null);
   if (sleep.length === 0) return <EmptyNote text={t.empty} />;
   return (
-    <div className="h-56">
+    <div className="h-56 min-w-0 w-full">
       <ResponsiveContainer width="100%" height="100%">
         <LineChart data={sleep}>
           <CartesianGrid strokeDasharray="3 3" />
@@ -185,7 +185,7 @@ export function WellnessTracker() {
       <PageHeading title={t.wellnessTitle} lede={t.wellnessLede} />
       {loading && <LoadingNote text={t.loading} />}
       <SaveError message={error} />
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid min-w-0 gap-4 lg:grid-cols-2">
         <Panel title={editing ? t.edit : t.checkIn}>
           <DailyCheckIn
             items={items}

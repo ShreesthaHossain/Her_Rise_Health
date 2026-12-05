@@ -108,19 +108,20 @@ def create_cycle(db: Session, user_id: str, body: CycleWrite) -> dict:
 
 def update_cycle(db: Session, user_id: str, cycle_id: str, body: CyclePatch) -> dict:
     row = _own_cycle(db, user_id, cycle_id)
-    start = body.period_start or row.period_start
-    end = row.period_end if body.period_end is None else body.period_end
+    patch = body.model_dump(exclude_unset=True)
+    start = patch.get("period_start", row.period_start)
+    end = patch["period_end"] if "period_end" in patch else row.period_end
     if end is not None and end < start:
         raise problem(422, "invalid_dates", "End date is before the start date")
     _reject_overlap(db, user_id, start, end, row.id)
     row.period_start = start
     row.period_end = end
-    if body.flow_level is not None:
-        row.flow_level = body.flow_level
-    if body.pain_level is not None:
-        row.pain_level = body.pain_level
-    if body.notes is not None:
-        row.notes = body.notes
+    if "flow_level" in patch:
+        row.flow_level = patch["flow_level"]
+    if "pain_level" in patch:
+        row.pain_level = patch["pain_level"]
+    if "notes" in patch:
+        row.notes = patch["notes"]
     row.updated_at = _now()
     db.commit()
     db.refresh(row)
@@ -403,7 +404,7 @@ def create_reminder(db: Session, user_id: str, body: ReminderWrite) -> dict:
         user_id=user_id,
         title=body.title.strip(),
         reminder_type=body.reminder_type,
-        schedule_config=body.schedule_config.model_dump(),
+        schedule_config=body.schedule_config.model_dump(mode="json", by_alias=True),
         enabled=body.enabled,
         created_at=now,
         updated_at=now,
@@ -423,7 +424,7 @@ def update_reminder(db: Session, user_id: str, reminder_id: str, body: ReminderP
     if body.reminder_type is not None:
         row.reminder_type = body.reminder_type
     if body.schedule_config is not None:
-        row.schedule_config = body.schedule_config.model_dump()
+        row.schedule_config = body.schedule_config.model_dump(mode="json", by_alias=True)
     if body.enabled is not None:
         row.enabled = body.enabled
     row.updated_at = _now()

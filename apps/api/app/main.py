@@ -8,7 +8,7 @@ from sqlalchemy.exc import OperationalError
 from app.account_db import probe_account_database
 from app.core.config import settings
 from app.db import init_db
-from app.routers import account, admin, articles, auth, chat, consents, education, facilities, preferences, tracker, tracking, users
+from app.routers import account, admin, articles, auth, chat, consents, education, facilities, preferences, support, tracker, tracking, users, verification
 
 
 @asynccontextmanager
@@ -19,17 +19,23 @@ async def lifespan(_app: FastAPI):
     yield
 
 
+def _cors(application: FastAPI) -> None:
+    application.add_middleware(
+        CORSMiddleware,
+        allow_origins=settings.cors_origin_list,
+        allow_credentials=True,
+        allow_methods=["*"],
+        allow_headers=["*"],
+    )
+
+
 app = FastAPI(title="HerRise Health API", lifespan=lifespan)
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=settings.cors_origin_list,
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
+_cors(app)
 
 api = FastAPI()
+_cors(api)
 api.include_router(auth.router)
+api.include_router(verification.router)
 api.include_router(articles.router)
 api.include_router(tracking.router)
 api.include_router(tracker.router)
@@ -41,6 +47,7 @@ api.include_router(consents.router)
 api.include_router(account.router)
 api.include_router(admin.router)
 api.include_router(education.router)
+api.include_router(support.router)
 app.mount("/api/v1", api)
 
 

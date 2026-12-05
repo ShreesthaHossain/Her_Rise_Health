@@ -56,16 +56,16 @@ export default function SettingsPage() {
     <section className="page-in grid max-w-2xl gap-4 pb-10">
       <div>
         <p className="eyebrow">Account</p>
-        <h2 className="mt-2 text-3xl tracking-tight">Settings</h2>
+        <h2 className="mt-2 text-[clamp(1.7rem,6vw,1.875rem)] tracking-tight">Settings</h2>
       </div>
       {loading && <div className="h-40 animate-pulse rounded-3xl bg-line/70" />}
       {error && <Status tone="error" title="Settings unavailable">{error}</Status>}
       {saved && <Status tone="success" title={saved}>Theme and interests stay on your account.</Status>}
       {!loading && (
-        <div className="grid gap-4 rounded-[1.6rem] bg-surface p-6 ring-1 ring-line">
+        <div className="grid gap-4 rounded-[1.6rem] bg-surface p-4 ring-1 ring-line sm:p-6">
           <label className="grid gap-1.5 text-sm">
             Theme
-            <select className="h-12 rounded-2xl border border-line bg-ivory px-3" value={theme} onChange={(event) => setThemeValue(event.target.value as "light" | "dark")}>
+            <select className="h-12 w-full rounded-2xl border border-line bg-ivory px-3" value={theme} onChange={(event) => setThemeValue(event.target.value as "light" | "dark")}>
               <option value="light">Light</option>
               <option value="dark">Dark</option>
             </select>

@@ -2,27 +2,24 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { MiniDoodle } from "@/components/brand";
 import { createClient, supabaseConfigured } from "@/lib/supabase/client";
 import { publicEducation, type ArticleCard } from "@/lib/education";
+import { noteThumb } from "@/lib/note-thumbs";
 import { useMountedLocale } from "@/components/providers";
 
-const benefits = [
-  ["menstrual", "/dashboard/period-tracker", "/health-library?topic=menstrual_health"],
-  ["symptoms", "/dashboard/symptoms", "/health-library?topic=menstrual_health"],
-  ["wellness", "/dashboard/mental-wellness", "/health-library?topic=mental_wellness"],
-  ["assistant", "/dashboard/ai-assistant", "/health-library/en-pcos"],
-  ["library", "/health-library", "/health-library"],
-  ["care", "/doctors", "/health-library?topic=healthcare_access"],
-  ["reports", "/dashboard/health-reports", "/dashboard/health-reports"],
-  ["privacy", "/privacy", "/dashboard/privacy"],
+const features = [
+  ["menstrual", "/dashboard/period-tracker", "calendar"],
+  ["symptoms", "/dashboard/symptoms", "note"],
+  ["wellness", "/dashboard/mental-wellness", "bloom"],
+  ["assistant", "/dashboard/ai-assistant", "sun"],
+  ["library", "/health-library", "note"],
+  ["care", "/doctors", "leaf"],
+  ["reports", "/dashboard/health-reports", "calendar"],
+  ["privacy", "/privacy", "flower"],
 ] as const;
 
-const steps = [
-  ["/health-library", "learn"],
-  ["/dashboard/period-tracker", "track"],
-  ["/dashboard/health-reports", "understand"],
-  ["/doctors", "support"],
-] as const;
+const featureTones = ["benefit-tone-rose", "benefit-tone-mint", "benefit-tone-blush", "benefit-tone-soft"] as const;
 
 export default function FeaturesPage() {
   const { locale } = useMountedLocale();
@@ -31,60 +28,50 @@ export default function FeaturesPage() {
   const [articles, setArticles] = useState<ArticleCard[] | null>(null);
   const copy = bn
     ? {
-        title: "আপনার প্রতিটি অংশের জন্য যত্নশীল সাহায্য।",
-        lede: "কাজের সরঞ্জাম এবং বোঝার মতো নারী স্বাস্থ্য শিক্ষা, আপনাকে ঘিরে সাজানো।",
-        explore: "সুবিধা দেখুন",
+        title: "সুবিধা",
+        lede: "হিসাব, নোট, এবং সেবা খোঁজা — এক জায়গায়।",
         start: "শুরু করুন",
+        open: "খুলুন",
         items: [
-          ["মাসিকের হিসাব", "সংরক্ষিত চক্রের ইতিহাস। পরের তারিখ শুধু অনুমান, এবং পর্যাপ্ত হিসাব না থাকলে দেখানো হয় না।", "হিসাব শুরু করুন", "মাসিকের নোট পড়ুন"],
-          ["লক্ষণের নোট", "তারিখ, ধরন, মাত্রা, এবং ঐচ্ছিক নোট। যোগ, বদল, এবং মুছে ফেলা যায়। এটি নির্ণয় নয়।", "লক্ষণ লিখুন", "মাসিক বিষয় দেখুন"],
-          ["দৈনিক চেক-ইন", "মেজাজ, ঘুম, চাপ, এবং শক্তি। দিনে একটি নোট। মানসিক রোগ নির্ণয় নয়।", "চেক-ইন করুন", "মানসিক সুস্থতা পড়ুন"],
-          ["শিক্ষামূলক সহকারী", "নোট থেকে উত্তর, উৎসসহ। নির্ণয় বা ওষুধের ডোজ দেয় না।", "প্রশ্ন করুন", "পিসিওএস নোট পড়ুন"],
-          ["স্বাস্থ্য লাইব্রেরি", "বাংলা ও ইংরেজিতে খোঁজা যায়। বিষয় অনুযায়ী ফিল্টার। প্রকাশিত নোটই দেখা যায়।", "লাইব্রেরি খুলুন", "লাইব্রেরি খুলুন"],
-          ["সেবা খুঁজুন", "যাচাই করা সরকারি সেবা ও ১৬২৬৩। ব্যক্তিগত ক্লিনিক বানানো হয় না।", "সেবা দেখুন", "সেবা পাওয়ার নোট"],
-          ["ব্যক্তিগত রিপোর্ট", "এই অ্যাকাউন্টের চক্র, লক্ষণ, এবং চেক-ইন থেকে সারাংশ। CSV ও PDF আছে।", "রিপোর্ট খুলুন", "রিপোর্ট খুলুন"],
-          ["গোপনীয়তা", "সম্মতি, রপ্তানি, এবং অ্যাকাউন্ট নিয়ন্ত্রণ আলাদা পাতায়।", "গোপনীয়তা পড়ুন", "অ্যাকাউন্টের গোপনীয়তা"],
+          ["মাসিকের হিসাব", "সংরক্ষিত চক্র। অনুমান আলাদা।"],
+          ["লক্ষণের নোট", "তারিখ, ধরন, মাত্রা। নির্ণয় নয়।"],
+          ["দৈনিক চেক-ইন", "মেজাজ, ঘুম, চাপ।"],
+          ["শিক্ষামূলক সহকারী", "নোট থেকে উত্তর, উৎসসহ।"],
+          ["স্বাস্থ্য লাইব্রেরি", "বাংলা ও ইংরেজি নোট।"],
+          ["সেবা খুঁজুন", "যাচাই করা সেবা।"],
+          ["ব্যক্তিগত রিপোর্ট", "এই অ্যাকাউন্টের সারাংশ।"],
+          ["গোপনীয়তা", "সম্মতি ও অ্যাকাউন্ট নিয়ন্ত্রণ।"],
         ],
-        how: "কীভাবে এগোয়",
-        stepLabels: ["জানুন", "লিখে রাখুন", "বুঝুন", "সেবা খুঁজুন"],
         topics: "প্রকাশিত নোট",
-        topicsEmpty: "এই ভাষায় এখন কোনো প্রকাশিত নোট নেই।",
-        topicsLoading: "লোড হচ্ছে…",
+        topicsEmpty: "এই ভাষায় এখন কোনো নোট নেই।",
+        topicsLoading: "লোড…",
         read: "পড়ুন",
-        supportTitle: "পরে কীভাবে চলতে পারে",
-        supportText: "হিসাব, লাইব্রেরি, এবং সেবার তালিকা বিনামূল্যে। ঐচ্ছিক সাবস্ক্রিপশন, যাচাই করা সেবা অংশীদারিত্ব, এবং প্রতিষ্ঠানের শিক্ষা কার্যক্রম ভবিষ্যতের পথ। কোনো দাম বা অংশীদারের নাম বানানো হয়নি।",
-        supportLink: "তিনটি পথ পড়ুন",
-        end: "অ্যাকাউন্ট খুললে হিসাব, নোট, এবং সহকারী খোলে।",
-        cta: "HerRise অ্যাকাউন্ট খুলুন",
-        dash: "আপনার ড্যাশবোর্ডে যান",
+        end: "অ্যাকাউন্ট খুললে সব খোলে।",
+        cta: "অ্যাকাউন্ট খুলুন",
+        dash: "ড্যাশবোর্ড",
       }
     : {
-        title: "Thoughtful care for every part of you.",
-        lede: "Explore practical tools and understandable women's health education, designed around you.",
-        explore: "Explore features",
+        title: "Features",
+        lede: "Tracking, notes, and care discovery — in one place.",
         start: "Get started",
+        open: "Open",
         items: [
-          ["Menstrual tracking", "Recorded cycle history. A next date is an estimate, and it stays hidden until enough gaps are saved.", "Start period tracking", "Read menstrual notes"],
-          ["Symptom tracking", "Date, category, severity, and optional notes. Add, edit, and delete. This is not a diagnosis.", "Log a symptom", "Browse menstrual topics"],
-          ["Wellness check-ins", "Mood, sleep, stress, and energy. One note per day. Not a mental health diagnosis.", "Open check-in", "Read mental wellbeing"],
-          ["Educational assistant", "Answers come from notes and show a source. It does not diagnose or give a dose.", "Ask a health question", "Read about PCOS"],
-          ["Health library", "Searchable notes in Bangla and English, filtered by topic. Only published notes are listed.", "Open the library", "Open the library"],
-          ["Find care", "Verified public services in Dhaka, plus helpline 16263. Private clinics are not invented.", "Find healthcare support", "Read about getting care"],
-          ["Personal health reports", "A summary of cycle, symptom, and check-in records saved on this account. CSV and PDF are available.", "Open reports", "Open reports"],
-          ["Privacy and account control", "Consents, export, and account controls live on their own pages.", "Read the privacy note", "Open account privacy"],
+          ["Menstrual tracking", "Recorded cycles. Estimates stay labeled."],
+          ["Symptom notes", "Date, type, severity. Not a diagnosis."],
+          ["Daily check-in", "Mood, sleep, stress."],
+          ["Educational assistant", "Answers from notes, with a source."],
+          ["Health library", "Bangla and English notes."],
+          ["Find care", "Verified services only."],
+          ["Personal reports", "Summary from this account."],
+          ["Privacy", "Consent and account controls."],
         ],
-        how: "How it works",
-        stepLabels: ["Learn", "Track", "Understand", "Find support"],
         topics: "Published notes",
-        topicsEmpty: "No published note is available in this language yet.",
+        topicsEmpty: "No published note in this language yet.",
         topicsLoading: "Loading…",
         read: "Read",
-        supportTitle: "How it can be supported later",
-        supportText: "Tracking, the library, and the care list stay free. An optional subscription, verified care partnerships, and education programs for organizations are future paths. No price or partner name is invented.",
-        supportLink: "Read the three paths",
-        end: "An account opens tracking, notes, and the assistant.",
-        cta: "Create your HerRise account",
-        dash: "Go to your dashboard",
+        end: "An account opens tracking, notes, and care tools.",
+        cta: "Create account",
+        dash: "Go to dashboard",
       };
 
   useEffect(() => {
@@ -104,85 +91,83 @@ export default function FeaturesPage() {
   }, [locale]);
 
   return (
-    <article className="page-in mx-auto min-w-0 max-w-6xl px-5 py-16 md:px-8">
-      <p className="eyebrow">HerRise</p>
-      <h1 className="editorial mt-4 max-w-3xl text-[clamp(2.3rem,4.5vw,4rem)] text-ink">{copy.title}</h1>
-      <p className="mt-4 max-w-2xl text-lg leading-relaxed text-muted">{copy.lede}</p>
-      <div className="mt-8 flex flex-wrap gap-3">
-        <a href="#features" className="inline-flex h-12 items-center rounded-xl bg-plum px-6 text-sm text-primary-foreground">
-          {copy.explore}
-        </a>
-        <Link href={signedIn ? "/dashboard" : "/register"} className="inline-flex h-12 items-center rounded-full border border-line bg-surface px-6 text-sm text-plum">
-          {copy.start}
-        </Link>
-      </div>
-      <ol id="features" className="mt-14 grid gap-5">
-        {copy.items.map(([title, text, primary, secondary], index) => {
-          const [key, primaryHref, secondaryHref] = benefits[index];
-          const second = key === "assistant" && bn ? "/health-library/bn-pcos" : secondaryHref;
+    <article className="page-in mx-auto min-w-0 max-w-6xl px-4 py-10 sm:px-5 sm:py-14 md:px-8">
+      <p className="text-xs tracking-[0.16em] text-muted uppercase">{bn ? "সুবিধাসমূহ" : "All features"}</p>
+      <h1 className="editorial mt-3 max-w-2xl text-[clamp(2rem,4vw,3.2rem)] text-ink">{copy.title}</h1>
+      <p className="mt-3 max-w-lg text-muted">{copy.lede}</p>
+      <Link href={signedIn ? "/dashboard" : "/register"} className="hr-cta hr-cta-primary mt-8 h-12 px-6">
+        {copy.start}
+      </Link>
+
+      <ul className="mt-12 grid gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-2">
+        {copy.items.map(([title, text], index) => {
+          const [, href, doodle] = features[index];
+          const tone = featureTones[index % featureTones.length];
           return (
-            <li key={title} className={index % 2 === 1 ? "lg:ml-[12%]" : "lg:mr-[12%]"}>
-              <section className="rounded-[1.75rem] border border-line bg-surface p-7 md:p-9">
-                <p className="editorial text-3xl text-plum">{`0${index + 1}`}</p>
-                <h2 className="mt-3 text-2xl tracking-tight">{title}</h2>
-                <p className="mt-2 max-w-xl text-sm leading-relaxed text-muted">{text}</p>
-                <div className="mt-5 flex flex-wrap gap-3 text-sm">
-                  <Link href={primaryHref} className="inline-flex h-11 items-center rounded-xl bg-plum px-4 text-primary-foreground">
-                    {primary}
-                  </Link>
-                  {second !== primaryHref && (
-                    <Link href={second} className="inline-flex h-11 items-center rounded-xl border border-line px-4">
-                      {secondary}
-                    </Link>
-                  )}
+            <li key={title} className="benefit-tile" style={{ animationDelay: `${70 + index * 55}ms` }}>
+              <Link href={href} className={`benefit-card group ${tone}`}>
+                <MiniDoodle
+                  kind={doodle}
+                  className="pointer-events-none absolute -right-1 -bottom-1 w-16 opacity-40 transition duration-300 group-hover:translate-x-[-4px] group-hover:translate-y-[-6px] group-hover:opacity-70 sm:w-[4.5rem]"
+                />
+                <div className="relative z-[1] flex items-start justify-between gap-3">
+                  <span className="editorial text-[1.85rem] leading-none text-plum/40">0{index + 1}</span>
+                  <span
+                    className="grid size-9 place-items-center rounded-full border border-line/80 bg-surface/70 text-sm text-plum opacity-70 transition duration-300 group-hover:translate-x-0.5 group-hover:bg-plum group-hover:text-primary-foreground group-hover:opacity-100"
+                    aria-hidden
+                  >
+                    →
+                  </span>
                 </div>
-              </section>
+                <div className="relative z-[1] mt-auto pt-8">
+                  <h2 className="text-xl tracking-tight text-ink transition group-hover:text-plum">{title}</h2>
+                  <p className="mt-2 max-w-[18rem] text-sm leading-relaxed text-muted">{text}</p>
+                  <span className="mt-4 inline-flex text-sm font-medium text-plum underline-offset-4 group-hover:underline">
+                    {copy.open}
+                  </span>
+                </div>
+              </Link>
             </li>
           );
         })}
-      </ol>
+      </ul>
+
       <section className="mt-16">
-        <h2 className="text-2xl tracking-tight">{copy.how}</h2>
-        <ol className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {steps.map(([href], index) => (
-            <li key={href}>
-              <Link href={href} className="block h-full rounded-2xl border border-line bg-surface p-5">
-                <p className="editorial text-3xl text-plum/70">{`0${index + 1}`}</p>
-                <p className="mt-3">{copy.stepLabels[index]}</p>
-              </Link>
-            </li>
-          ))}
-        </ol>
-      </section>
-      <section className="mt-16">
-        <h2 className="text-2xl tracking-tight">{copy.topics}</h2>
+        <h2 className="editorial text-[clamp(1.6rem,3vw,2.2rem)] tracking-tight text-ink">{copy.topics}</h2>
         {articles === null ? (
-          <p className="mt-4 text-sm text-muted">{copy.topicsLoading}</p>
+          <p className="mt-3 text-sm text-muted">{copy.topicsLoading}</p>
         ) : articles.length === 0 ? (
-          <p className="mt-4 text-sm text-muted">{copy.topicsEmpty}</p>
+          <p className="mt-3 text-sm text-muted">{copy.topicsEmpty}</p>
         ) : (
           <ul className="mt-6 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-            {articles.map((article) => (
-              <li key={article.id}>
-                <Link href={`/health-library/${article.slug}`} className="block h-full rounded-[1.5rem] border border-line bg-surface p-5">
-                  <p className="text-xs text-plum">{article.topic.replaceAll("_", " ")}</p>
-                  <h3 className="mt-2 text-lg tracking-tight">{article.title}</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-muted">{article.summary}</p>
-                  <p className="mt-4 text-sm font-medium text-plum">{copy.read}</p>
+            {articles.map((article, index) => (
+              <li key={article.id} className="benefit-tile" style={{ animationDelay: `${60 + index * 50}ms` }}>
+                <Link
+                  href={`/health-library/${article.slug}`}
+                  className="hr-card group flex h-full min-h-[8.5rem] gap-3 overflow-hidden rounded-[1.45rem] p-4 sm:p-5"
+                >
+                  <img
+                    src={noteThumb(article.slug)}
+                    alt=""
+                    className="size-16 shrink-0 rounded-2xl object-cover sm:size-[4.5rem]"
+                  />
+                  <div className="flex min-w-0 flex-1 flex-col justify-between">
+                    <div>
+                      <p className="text-xs tracking-[0.12em] text-plum uppercase">{article.topic.replaceAll("_", " ")}</p>
+                      <h3 className="mt-1.5 text-base tracking-tight transition group-hover:text-plum">{article.title}</h3>
+                    </div>
+                    <p className="mt-4 text-sm font-medium text-plum underline-offset-4 group-hover:underline">{copy.read}</p>
+                  </div>
                 </Link>
               </li>
             ))}
           </ul>
         )}
       </section>
-      <section className="mt-16 rounded-[1.75rem] border border-line bg-surface px-7 py-10">
-        <h2 className="text-2xl tracking-tight">{copy.supportTitle}</h2>
-        <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted">{copy.supportText}</p>
-        <Link href="/support" className="mt-5 inline-flex h-11 items-center text-sm font-medium text-plum">{copy.supportLink}</Link>
-      </section>
-      <section className="mt-16 rounded-[1.75rem] bg-panel px-7 py-12 text-panel-foreground">
-        <p className="max-w-xl text-lg">{copy.end}</p>
-        <Link href={signedIn ? "/dashboard" : "/register"} className="mt-6 inline-flex h-12 items-center rounded-full bg-paper px-6 text-sm font-medium text-paper-ink">
+
+      <section className="hr-panel mt-14 rounded-[1.75rem] px-5 py-10 sm:px-7">
+        <p className="max-w-md text-lg text-ink">{copy.end}</p>
+        <Link href={signedIn ? "/dashboard" : "/register"} className="hr-cta hr-cta-primary mt-6 h-12 px-6">
           {signedIn ? copy.dash : copy.cta}
         </Link>
       </section>

@@ -50,7 +50,9 @@ def test_published_notes_search_and_bookmarks():
     assert seeded["created"] == seeded["notes"]
     assert seeded["notes"] >= 30
     again = open_account_session()
-    assert seed_teaching_notes(again)["created"] == 0
+    second = seed_teaching_notes(again)
+    assert second["created"] == 0
+    assert second["updated"] == 0
     again.close()
 
     client = TestClient(app)
