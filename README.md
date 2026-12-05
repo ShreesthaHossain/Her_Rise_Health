@@ -142,6 +142,15 @@ npm run dev
 
 Typically `http://127.0.0.1:5173`.
 
+#### Demo: Library and Care
+
+1. Start the API first, on port 8000 (see [API](#1-api-appsapi) above). Library and Care need no Supabase settings. A log line saying the account database is not reachable is expected without them.
+2. In a second terminal, run the Vite commands above.
+3. Open the Library at `http://127.0.0.1:5173/articles`. The seed data has one published article. Search for a word that is not in a title to see the empty state.
+4. Open Care at `http://127.0.0.1:5173/facilities`. It starts with the Dhaka listings from the seed data, which are not verified. Search for another district to see the empty state, then choose **Show all listings**.
+
+To see the error state and its retry button, stop the API, reload either page, start the API again, and retry. The demo opens in Bangla; use **English** in the sidebar to switch.
+
 ---
 
 ## Database migrations
