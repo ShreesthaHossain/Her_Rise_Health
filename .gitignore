@@ -8,3 +8,7 @@ __pycache__/
 .pytest_cache/
 dist/
 apps/next/AGENTS.md
+.claude/
+Rafsan_676-files/
+*.zip
+handoff/

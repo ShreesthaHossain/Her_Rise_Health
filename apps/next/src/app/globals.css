@@ -84,6 +84,20 @@
   --surface: var(--card);
 }
 
+/* Paper has no dark background, so dark theme prints with dark text. */
+@media print {
+  .dark {
+    --foreground: #1f1622;
+    --card-foreground: #1f1622;
+    --muted-foreground: #655564;
+    --primary: #3b2038;
+    --card: #ffffff;
+    --ivory: #ffffff;
+    --secondary: #ffffff;
+    --background: #ffffff;
+  }
+}
+
 @theme inline {
   --color-ivory: var(--ivory);
   --color-paper: var(--paper);
@@ -871,6 +885,24 @@ input[type="range"] {
   font-size: 0.9rem;
   font-weight: 600;
   color: #2f2232;
+}
+
+.phase-tip-panel {
+  top: calc(100% + 0.45rem);
+  visibility: hidden;
+}
+
+.phase-tip:hover .phase-tip-panel,
+.phase-tip:focus-visible .phase-tip-panel,
+.phase-tip:focus-within .phase-tip-panel {
+  visibility: visible;
+}
+
+@media (hover: none) {
+  .phase-tip:focus .phase-tip-panel {
+    visibility: visible;
+    opacity: 1;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

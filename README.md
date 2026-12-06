@@ -1,88 +1,118 @@
 # HerRise Health
 
-HerRise Health is a Bangla-first women's health education and wellness project for adults aged 18 and over. It gives a person a private place to read educational notes, keep their own cycle and wellness records, and look up care services that the team has verified.
+Bangla-first women’s health education and private wellness logging for adults (18+).
 
-It is a Software Engineering capstone at Daffodil International University. It is not a clinic, and it does not diagnose.
+HerRise helps a person read plain-language educational notes, keep a private cycle and wellness log, and browse care services the team has verified. It is a Software Engineering capstone at **Daffodil International University**. It is **not** a clinic and does **not** diagnose, prescribe, or replace a clinician.
+
+**Repository:** [ShreesthaHossain/Her_Rise_Health](https://github.com/ShreesthaHossain/Her_Rise_Health)  
+**Mentor:** Md. Mahedi Hassan, Lecturer (Senior Scale), Department of Software Engineering
+
+---
 
 ## Team
 
-- Shreestha Pallabi Hossain, 232-35-668
-- Md. Gaddafi, 232-35-678
-- Md. Rafsan, 232-35-676
+| Name | ID | Primary module |
+| --- | --- | --- |
+| Shreestha Pallabi Hossain | 232-35-668 | Live product (`apps/next`), API integration, education UX |
+| Md. Gaddafi | 232-35-678 | Cycle & symptom tracking, tests, quality |
+| Md. Rafsan | 232-35-676 | Vite library & care demo |
 
-Mentor: Md. Mahedi Hassan, Lecturer (Senior Scale), Department of Software Engineering.
+**Active product branch:** `Shreestha_668`  
+**Default branch `main`:** earlier snapshot — merge from `Shreestha_668` when the team is ready for handoff.
 
-The product branch on GitHub is `Shreestha_668`. `main` is an earlier snapshot.
+---
 
-## What the product does
+## Features
 
-The live application is the Next.js site in `apps/next`.
+### Live product (`apps/next` + `apps/api`)
 
-- Public pages explain the project, the library, and the care directory.
-- An adult creates an account with email and a password, then keeps a private log.
-- The dashboard records period start and end dates, symptoms, a daily check-in, and in-app reminders.
-- Reports can be downloaded by the signed-in person as CSV or a plain PDF.
-- The library holds educational notes in Bangla and English. Each note says it is education, not a diagnosis, and that a clinician has not reviewed it.
-- The assistant answers from those notes and shows the note it used. It refuses diagnosis and medicine questions.
-- The care directory lists only records marked verified. It does not invent ratings, prices, or partnerships.
+- Public site: landing, features, health library, care directory, support, contact
+- Account access with Supabase (email + password); private logs for the signed-in user
+- Period tracking with editable start/end dates, calendar preview, and cycle-phase education
+- Symptoms, daily wellness check-ins, and in-app reminders
+- Educational library in Bangla and English (notes are education only; not clinician-reviewed)
+- Ask AI answers from stored notes with citations; refuses diagnosis and medicine dosing
+- Verified care directory only — no invented ratings, prices, or partnerships
+- CSV / plain PDF exports for the signed-in person
+- Contact inquiries saved through the support-requests API
 
-Estimates, including a next period or a cycle phase, stay labeled as estimates. They are calculated from dates the person logged. They are not a hormone test, a fertility test, or contraception.
+### Graded demo (`apps/web`)
 
-## What it does not do
+Earlier Vite + SQLite demo used for assessment paths (auth, library, cycle log, care list). New product work belongs in `apps/next` and `apps/api`.
 
-- It does not diagnose a condition or tell someone they are ill or well.
-- It does not prescribe medicine or give a dose.
-- It does not send email or push reminders. Reminders stay inside the app.
-- It does not publish a provider, an article, or a rating that the team has not recorded.
-- It does not collect survey responses. That step waits for an ethics confirmation.
+### Estimates (important)
+
+Next-period windows and cycle phases are **estimates from logged dates**. They are not hormone tests, fertility tests, or contraception.
+
+---
+
+## What HerRise does not do
+
+- Diagnose illness or declare someone “well” or “ill”
+- Prescribe medicine or give dosages
+- Send email or push notifications (reminders stay in-app)
+- Publish unverified providers, articles, or ratings
+- Collect research surveys until ethics confirmation is in place
+
+---
 
 ## Repository layout
 
 | Path | Purpose |
 | --- | --- |
-| `apps/next` | The product. Next.js, React, and Tailwind. |
-| `apps/api` | FastAPI. Accounts, tracking, library, assistant, and the care directory. |
-| `apps/web` | An earlier Vite and SQLite demo. It is not the live product. |
-| `supabase/migrations` | SQL for accounts, tracking, and education. The API does not apply these on startup. |
-| `docs` | Progress notes and the ethics note to the mentor. |
-| `infra/docker-compose.yml` | Optional local Postgres. The password in that file is for this local database only. |
+| `apps/next` | Live product — Next.js, React, Tailwind |
+| `apps/api` | FastAPI — accounts, tracking, library, assistant, care directory |
+| `apps/web` | Vite graded demo (SQLite / cookie session) |
+| `supabase/migrations` | SQL for accounts, tracking, education, support |
+| `docs` | Progress notes, test plan, ethics materials |
+| `infra/docker-compose.yml` | Optional local Postgres |
+
+---
 
 ## Requirements
 
-- Node.js 20 or newer
-- Python 3.11 or newer
-- A Supabase project for real sign-in and saved records
+- Node.js **20+**
+- Python **3.11+**
+- A **Supabase** project for real sign-in and saved health records
 
-Local API tests can use SQLite. A person's real account and health log need the Supabase database.
+API unit tests may use SQLite. Real accounts and health logs need Supabase Postgres.
 
-## Run the API
+---
 
-From `apps/api`:
+## Quick start
+
+Run the API and the Next.js site in **two terminals**. Do not run `npm run dev` from the repository root alone.
+
+### 1. API (`apps/api`)
 
 ```bash
+cd apps/api
 python -m venv .venv
 .venv\Scripts\python -m pip install -r requirements.txt
 copy .env.example .env
 .venv\Scripts\python -m uvicorn app.main:app --reload --port 8000
 ```
 
-On macOS or Linux, use `source .venv/bin/activate` and `cp .env.example .env`.
+On macOS/Linux: `source .venv/bin/activate` and `cp .env.example .env`.
 
-The API is served at `http://127.0.0.1:8000`. Routes are under `/api/v1`. `GET /health` returns `{"status": "ok"}`.
+- API: `http://127.0.0.1:8000`
+- Routes: `/api/v1`
+- Health: `GET /health` → `{"status":"ok"}`
 
-Fill `apps/api/.env` from `.env.example`. Never commit `.env`.
+Fill `apps/api/.env` from `.env.example`. **Never commit `.env`.**
 
-- `SUPABASE_URL`, `SUPABASE_JWKS_URL`, and `SUPABASE_JWT_ISSUER` identify the Supabase project. The issuer is usually `https://<project>.supabase.co/auth/v1`.
-- `ACCOUNT_DATABASE_URL` is the Postgres connection for profiles and health records. That connection can bypass row level security, so each route also checks the signed-in user.
-- `SUPABASE_SERVICE_ROLE_KEY` stays on the server. It is used only for account deletion and similar operator tasks. Do not put it in the Next.js app or in any `NEXT_PUBLIC_` variable.
-- `CHAT_ENCRYPTION_KEY` encrypts saved assistant messages. Leave it empty to refuse saving chat text.
-- Leave `LLM_API_KEY` and `LLM_MODEL` empty unless a model provider has been chosen. Without them, the assistant quotes a stored note or declines.
+| Variable | Role |
+| --- | --- |
+| `SUPABASE_URL`, `SUPABASE_JWKS_URL`, `SUPABASE_JWT_ISSUER` | Supabase project identity |
+| `ACCOUNT_DATABASE_URL` | Postgres for profiles and health records |
+| `SUPABASE_SERVICE_ROLE_KEY` | Server only — deletion / operator tasks; never `NEXT_PUBLIC_*` |
+| `CHAT_ENCRYPTION_KEY` | Encrypts saved assistant messages (empty = do not save chat text) |
+| `LLM_API_KEY` / `LLM_MODEL` | Optional; without them the assistant quotes stored notes or declines |
 
-## Run the website
-
-From `apps/next`:
+### 2. Website (`apps/next`)
 
 ```bash
+cd apps/next
 npm install
 copy .env.example .env.local
 npm run dev
@@ -90,7 +120,7 @@ npm run dev
 
 Open `http://localhost:3000`.
 
-`apps/next/.env.local` needs only:
+`apps/next/.env.local` needs:
 
 ```
 NEXT_PUBLIC_API_URL=http://localhost:8000
@@ -98,44 +128,11 @@ NEXT_PUBLIC_SUPABASE_URL=
 NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=
 ```
 
-Use the publishable key. In the Supabase dashboard, set the site URL to `http://localhost:3000` and allow `http://localhost:3000/auth/callback`.
+In Supabase, set Site URL to `http://localhost:3000` and allow `http://localhost:3000/auth/callback`.
 
-Email confirmation stays on. The built-in Supabase mailer delivers only to the project's own team addresses, so a normal inbox needs custom SMTP. While the API is running, local signup can use **Verify and continue** on the register page. That path works on localhost only.
+Email confirmation stays on. For local development, **Verify and continue** on the register page works on localhost while the API is running.
 
-`npm run dev` from the repository root will fail. Start `apps/api` and `apps/next` in two terminals.
-
-## Database setup
-
-Run these files in order in the Supabase SQL editor, or with `supabase db push`. The API does not run them at startup.
-
-1. `supabase/migrations/20261122160000_phase2_accounts.sql`
-2. `supabase/migrations/20261125100000_phase3_tracking.sql`
-3. `supabase/migrations/20261125230000_phase4_education.sql`
-4. `supabase/migrations/20261202010000_support_requests.sql`
-5. `supabase/migrations/20261204020000_support_general_inquiry.sql` (needed for the Contact page)
-
-There is no default administrator. After the first account exists, grant the role in SQL:
-
-```sql
-insert into public.user_roles (user_id, role)
-values ('<auth user uuid>', 'admin');
-```
-
-`medical_reviewer` is a separate role. An article is published only after that review. The care directory shows a provider only when `verification_status` is `verified`.
-
-## Tests
-
-From `apps/api`, with `PYTHONPATH` set to that folder:
-
-```bash
-.venv\Scripts\python -m pytest
-```
-
-The tests cover cycle calculations, account ownership, and the education safety rules. They do not replace a manual check of the signed-in website.
-
-## Older demo
-
-`apps/web` is a Vite app on port 5173 with its own cookie login and SQLite log. It is kept so the earlier care, library, and tracking screens remain in the repository. New work belongs in `apps/next` and `apps/api`.
+### 3. Graded Vite demo (optional)
 
 ```bash
 cd apps/web
@@ -143,6 +140,78 @@ npm install
 npm run dev
 ```
 
-## Privacy
+Typically `http://127.0.0.1:5173`.
 
-Health records belong to the signed-in account. An export includes the profile, preferences, and consent history for that account. A deletion request stays pending until an administrator completes it. Do not commit `.env`, `.env.local`, database files, or a service-role key.
+#### Demo: Library and Care
+
+1. Start the API first, on port 8000 (see [API](#1-api-appsapi) above). Library and Care need no Supabase settings. A log line saying the account database is not reachable is expected without them.
+2. In a second terminal, run the Vite commands above.
+3. Open the Library at `http://127.0.0.1:5173/articles`. The seed data has one published article. Search for a word that is not in a title to see the empty state.
+4. Open Care at `http://127.0.0.1:5173/facilities`. It starts with the Dhaka listings from the seed data, which are not verified. Search for another district to see the empty state, then choose **Show all listings**.
+
+To see the error state and its retry button, stop the API, reload either page, start the API again, and retry. The demo opens in Bangla; use **English** in the sidebar to switch.
+
+---
+
+## Database migrations
+
+Apply these in order in the Supabase SQL editor (or `supabase db push`). The API does **not** apply them on startup.
+
+1. `supabase/migrations/20261122160000_phase2_accounts.sql`
+2. `supabase/migrations/20261125100000_phase3_tracking.sql`
+3. `supabase/migrations/20261125230000_phase4_education.sql`
+4. `supabase/migrations/20261202010000_support_requests.sql`
+5. `supabase/migrations/20261204020000_support_general_inquiry.sql`
+
+There is no default administrator. After the first account exists:
+
+```sql
+insert into public.user_roles (user_id, role)
+values ('<auth user uuid>', 'admin');
+```
+
+`medical_reviewer` is a separate role for article publication. Care listings appear only when `verification_status` is `verified`.
+
+---
+
+## Tests
+
+```bash
+cd apps/api
+.venv\Scripts\python -m pytest
+```
+
+Set `PYTHONPATH` to `apps/api` if needed. Tests cover cycle math, ownership, and education safety rules. They do not replace a manual signed-in UI check.
+
+Additional frontend checks (Vitest / Playwright) live under `apps/next` and `apps/web` where configured — see `docs/TEST_PLAN.md`.
+
+---
+
+## Branch workflow
+
+| Branch | Role |
+| --- | --- |
+| `Shreestha_668` | Current integrated product |
+| `Gaddafi_678` | Cycle / symptoms / quality work (merged via PR into product branch) |
+| `Rafsan_676` | Library / care Vite demo work |
+| `main` | Earlier baseline; update from `Shreestha_668` at handoff |
+
+Teammate pull requests should target **`Shreestha_668`**, not `main`, until the team agrees on a final merge.
+
+Do not commit secrets, zip dumps, or duplicate folders such as `Rafsan_676-files/` or local `.claude/` settings (ignored in `.gitignore`).
+
+---
+
+## Privacy and safety
+
+- Health records belong to the signed-in account.
+- Exports include that account’s profile, preferences, and consent history.
+- Deletion requests stay pending until an administrator completes them.
+- Never commit `.env`, `.env.local`, database files, or a service-role key.
+- Educational content and cycle estimates are not medical advice.
+
+---
+
+## License / academic use
+
+Capstone coursework at Daffodil International University. Use and redistribution outside the course should follow department and mentor guidance.

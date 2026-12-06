@@ -77,7 +77,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="dashboard-canvas min-h-screen">
       <div className="dashboard-shell mx-auto flex min-h-screen w-full min-w-0 max-w-[1440px] flex-col text-card-foreground">
-        <header className={`hr-header sticky top-0 z-20 border-b pt-[env(safe-area-inset-top)] ${scrolled ? "is-scrolled" : ""}`}>
+        <header className={`hr-header print:hidden sticky top-0 z-20 border-b pt-[env(safe-area-inset-top)] ${scrolled ? "is-scrolled" : ""}`}>
           <div className="flex min-h-[4.5rem] items-center gap-1 px-4 py-2 sm:gap-2 sm:px-6 md:px-8 lg:px-10">
             <Link href="/dashboard" className="hr-nav-link min-w-0 px-1.5 py-1" aria-label="HerRise Health">
               <BrandLogo size="sm" compact />
@@ -142,7 +142,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
         </header>
         <div className="min-w-0 overflow-x-clip px-4 pt-6 pb-28 sm:px-6 md:px-8 lg:px-10 xl:pb-12">{children}</div>
       </div>
-      <nav className="fixed inset-x-2 bottom-2 z-30 mx-auto grid max-w-xl grid-cols-7 rounded-[1.5rem] border border-line bg-surface/95 px-0.5 pt-2 pb-[max(0.45rem,env(safe-area-inset-bottom))] text-ink backdrop-blur-xl sm:inset-x-3 sm:bottom-3 sm:max-w-2xl xl:hidden" aria-label={labels.navToday}>
+      <nav className="print:hidden fixed inset-x-2 bottom-2 z-30 mx-auto grid max-w-xl grid-cols-7 rounded-[1.5rem] border border-line bg-surface/95 px-0.5 pt-2 pb-[max(0.45rem,env(safe-area-inset-bottom))] text-ink backdrop-blur-xl sm:inset-x-3 sm:bottom-3 sm:max-w-2xl xl:hidden" aria-label={labels.navToday}>
         {items.filter((item) => item.href !== "/dashboard/report-analyzer").map((item) => {
           const active = item.exact ? path === item.href : path.startsWith(item.href);
           const Icon = item.icon;

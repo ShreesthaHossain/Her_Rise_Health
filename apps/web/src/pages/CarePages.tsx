@@ -18,25 +18,50 @@ type Facility = {
   verified_at: string | null;
 };
 
+type FacilityQuery = { district: string; kind: string };
+
 export function FacilitiesPage() {
   const { locale } = useSession();
   const [district, setDistrict] = useState("Dhaka");
   const [kind, setKind] = useState("");
   const [rows, setRows] = useState<Facility[]>([]);
-  const [loaded, setLoaded] = useState(false);
+  const [status, setStatus] = useState<"loading" | "done" | "error">("loading");
+  const [searched, setSearched] = useState<FacilityQuery>({ district: "Dhaka", kind: "" });
+  const searching = status === "loading";
 
-  async function search(event?: FormEvent) {
-    event?.preventDefault();
+  async function run(query: FacilityQuery) {
+    setSearched(query);
+    setStatus("loading");
     const params = new URLSearchParams();
-    if (district.trim()) params.set("district", district.trim());
-    if (kind) params.set("facility_type", kind);
-    const data = await api<Facility[]>(`/api/v1/facilities?${params.toString()}`);
-    setRows(data);
-    setLoaded(true);
+    if (query.district) params.set("district", query.district);
+    if (query.kind) params.set("facility_type", query.kind);
+    try {
+      setRows(await api<Facility[]>(`/api/v1/facilities?${params.toString()}`));
+      setStatus("done");
+    } catch {
+      setRows([]);
+      setStatus("error");
+    }
   }
 
+  function search(event?: FormEvent) {
+    event?.preventDefault();
+    void run({ district: district.trim(), kind });
+  }
+
+  function showAll() {
+    setDistrict("");
+    setKind("");
+    void run({ district: "", kind: "" });
+  }
+
+  const filtered = Boolean(searched.district || searched.kind);
+  const kindLabel =
+    searched.kind === "hospital" || searched.kind === "clinic" ? text(locale, searched.kind) : text(locale, "any");
+  const summary = `${text(locale, "district")}: ${searched.district || text(locale, "any")} · ${text(locale, "type")}: ${kindLabel}`;
+
   useEffect(() => {
-    void search();
+    search();
     // Load the default district once when the page opens.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -49,20 +74,57 @@ export function FacilitiesPage() {
           <CardDescription>{text(locale, "unverified")}</CardDescription>
         </CardHeader>
         <CardContent>
-          <form className="grid gap-3 sm:grid-cols-2" onSubmit={(event) => void search(event)}>
+          <form className="grid gap-3 sm:grid-cols-2" onSubmit={search}>
             <Field label={text(locale, "district")} value={district} onChange={(event) => setDistrict(event.target.value)} />
             <SelectField label={text(locale, "type")} value={kind} onChange={(event) => setKind(event.target.value)}>
               <option value="">{text(locale, "any")}</option>
               <option value="hospital">{text(locale, "hospital")}</option>
               <option value="clinic">{text(locale, "clinic")}</option>
             </SelectField>
-            <Button className="sm:col-span-2 sm:w-fit" type="submit">{text(locale, "search")}</Button>
+            <Button className="sm:col-span-2 sm:w-fit" type="submit" disabled={searching}>
+              {searching ? (locale === "bn" ? "খোঁজা হচ্ছে…" : "Searching…") : text(locale, "search")}
+            </Button>
           </form>
         </CardContent>
       </Card>
-      {loaded && rows.length === 0 && <p className="text-muted-foreground">{text(locale, "emptyFacilities")}</p>}
+      {searching && <p role="status" className="text-muted-foreground">{text(locale, "loading")}</p>}
+      {status === "error" && (
+        <div role="alert" className="grid justify-items-start gap-2">
+          <p className="text-primary">
+            {locale === "bn" ? "সেবার তালিকা লোড করা যায়নি।" : "The care directory could not be loaded."}
+          </p>
+          <Button tone="quiet" onClick={() => void run(searched)}>
+            {locale === "bn" ? "আবার চেষ্টা করুন" : "Try again"}
+          </Button>
+        </div>
+      )}
+      {status === "done" && rows.length > 0 && (
+        <p role="status" className="text-sm text-muted-foreground">
+          {locale === "bn"
+            ? `${rows.length.toLocaleString("bn-BD")}টি ফলাফল · ${summary}`
+            : `${rows.length} ${rows.length === 1 ? "result" : "results"} · ${summary}`}
+        </p>
+      )}
+      {status === "done" && rows.length === 0 && (
+        <div role="status" className="grid justify-items-start gap-2">
+          <p className="text-muted-foreground">{text(locale, "emptyFacilities")}</p>
+          <p className="text-sm text-muted-foreground">{summary}</p>
+          {filtered && (
+            <>
+              <p className="text-sm text-muted-foreground">
+                {locale === "bn"
+                  ? "ইংরেজিতে জেলার পুরো নাম লিখুন (যেমন Dhaka), অথবা সব তালিকা দেখুন।"
+                  : "Check the full district name (for example, Dhaka), or show every listing."}
+              </p>
+              <Button tone="quiet" onClick={showAll}>
+                {locale === "bn" ? "সব তালিকা দেখুন" : "Show all listings"}
+              </Button>
+            </>
+          )}
+        </div>
+      )}
       <div className="grid gap-3 md:grid-cols-2">
-        {rows.map((row) => (
+        {status === "done" && rows.map((row) => (
           <Card key={row.id} className="rounded-2xl bg-card shadow-sm">
             <CardHeader>
               <CardTitle>{row.name}</CardTitle>
