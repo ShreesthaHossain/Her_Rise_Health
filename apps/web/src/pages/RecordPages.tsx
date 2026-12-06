@@ -26,7 +26,9 @@ export function TrackerPage() {
 
   useEffect(() => {
     if (!user) return;
-    void load().catch((err: unknown) => setError(err instanceof Error ? err.message : "Error"));
+    api<Cycle[]>("/api/v1/cycles")
+      .then(setCycles)
+      .catch((err: unknown) => setError(err instanceof Error ? err.message : "Error"));
   }, [user]);
 
   async function onSubmit(event: FormEvent) {
