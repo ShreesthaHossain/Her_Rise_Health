@@ -114,6 +114,15 @@ def test_tracking_is_private_and_validated():
         assert "email" in reminder.json()["delivery_note"]
         paused = client.patch(f"/api/v1/reminders/{reminder.json()['id']}", json={"enabled": False}, headers=_auth(owner))
         assert paused.json()["on_todays_list"] is False
+        edited = client.patch(
+            f"/api/v1/reminders/{reminder.json()['id']}",
+            json={"title": "Iron tablet", "reminder_type": "custom", "schedule_config": {"frequency": "daily", "time": "08:30", "timezone": "Asia/Dhaka"}, "enabled": True},
+            headers=_auth(owner),
+        )
+        assert edited.json()["title"] == "Iron tablet" and edited.json()["schedule_config"]["time"] == "08:30"
+        assert edited.json()["on_todays_list"] is True
+        assert client.patch(f"/api/v1/reminders/{reminder.json()['id']}", json={"enabled": False}, headers=_auth(other)).status_code == 404
+        assert client.delete(f"/api/v1/reminders/{reminder.json()['id']}", headers=_auth(other)).status_code == 404
 
         report = client.post("/api/v1/reports/export", json={"kind": "combined", "start": "2026-01-01", "end": "2026-04-30", "format": "csv"}, headers=_auth(owner))
         assert report.status_code == 200
