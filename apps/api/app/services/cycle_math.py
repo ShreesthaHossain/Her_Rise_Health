@@ -137,6 +137,27 @@ def cycle_phase(spans: list[tuple[date, date | None]], today: date) -> dict:
     }
 
 
+SHORT_CYCLE, LONG_CYCLE, LONG_GAP_DAYS, LONG_PERIOD = 21, 35, 90, 10
+
+
+def doctor_hints(spans: list[tuple[date, date | None]], today: date) -> list[str]:
+    """Ids of gentle 'worth telling a doctor' notes. Needs 3 logged cycles; never a diagnosis."""
+    starts = unique_starts([start for start, _end in spans])
+    if len(starts) < MIN_INTERVALS:
+        return []
+    recent = cycle_lengths(starts)[-3:]
+    hints = []
+    if sum(n < SHORT_CYCLE for n in recent) >= 2:
+        hints.append("short_cycles")
+    if sum(n > LONG_CYCLE for n in recent) >= 2:
+        hints.append("long_cycles")
+    if (today - starts[-1]).days >= LONG_GAP_DAYS:
+        hints.append("long_gap")
+    if sum(n > LONG_PERIOD for n in period_durations(spans)[-3:]) >= 2:
+        hints.append("long_period")
+    return hints
+
+
 def summarize_cycles(spans: list[tuple[date, date | None]], today: date) -> dict:
     starts = unique_starts([start for start, _end in spans])
     lengths = cycle_lengths(starts)
@@ -171,6 +192,7 @@ def summarize_cycles(spans: list[tuple[date, date | None]], today: date) -> dict
         "cycle_lengths": lengths,
         "prediction": prediction,
         "prediction_note": note,
+        "doctor_hints": doctor_hints(spans, today),
         "phase": cycle_phase(spans, today),
     }
 

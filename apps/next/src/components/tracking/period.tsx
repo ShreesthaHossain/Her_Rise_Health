@@ -96,6 +96,20 @@ export function CyclePhaseCard({ summary, detailed = false }: { summary: CycleSu
   );
 }
 
+export function DoctorHint({ summary }: { summary: CycleSummary | null }) {
+  const t = useTrackingCopy();
+  const hints = summary?.doctor_hints ?? [];
+  if (!hints.length) return null;
+  return (
+    <div className="hr-surface rounded-[1.1rem] px-4 py-3 text-sm" role="note">
+      <p className="font-medium text-ink">{t.hintTitle}</p>
+      <ul className="mt-1 list-disc pl-5 text-muted">{hints.map((id) => <li key={id}>{t.hints[id]}</li>)}</ul>
+      <p className="mt-2 text-muted">{t.hintBody}</p>
+      <Link href="/doctors" className="mt-2 inline-block font-medium text-plum underline">{t.findDoctor}</Link>
+    </div>
+  );
+}
+
 export function CyclePredictionNotice({ summary }: { summary: CycleSummary | null }) {
   const t = useTrackingCopy();
   const { locale } = useLocale();
@@ -1114,6 +1128,7 @@ export function PeriodTracker() {
         </div>
       </div>
       {loading && <LoadingNote text={t.loading} />}
+      <DoctorHint summary={summary} />
       <CyclePredictionNotice summary={summary} />
       <div className="grid min-w-0 items-start gap-5 lg:grid-cols-[minmax(0,0.42fr)_minmax(0,0.58fr)]">
         <div id="cycle-calendar" className="mx-auto w-full min-w-0 max-w-md self-start lg:mx-0">

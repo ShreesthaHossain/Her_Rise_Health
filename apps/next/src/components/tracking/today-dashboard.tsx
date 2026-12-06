@@ -10,6 +10,7 @@ import { noteThumb } from "@/lib/note-thumbs";
 import { addDays, dhakaToday, rememberOpenPeriod, type CycleItem, type CycleSummary, type ReminderItem, type WellnessItem } from "@/lib/tracking";
 import { CyclePreviewCalendar } from "./cycle-preview";
 import { LogPeriodSheet } from "./log-period-sheet";
+import { DoctorHint } from "./period";
 import { moodText, MoodSelector, StressSlider, EnergySlider } from "./wellness";
 import { EmptyNote, SaveError, fieldClass, useTrackingCopy } from "./ui";
 
@@ -282,6 +283,8 @@ export function TodayDashboard() {
           </div>
         </div>
       </section>
+
+      <DoctorHint summary={summary} />
 
       <div className="grid gap-5 lg:grid-cols-12 lg:gap-6">
         <div className="relative lg:col-span-7 xl:col-span-8">
