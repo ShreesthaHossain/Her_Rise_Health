@@ -137,6 +137,33 @@ def cycle_phase(spans: list[tuple[date, date | None]], today: date) -> dict:
     }
 
 
+PATTERN_MIN_CYCLES, PATTERN_REACH = 3, 7
+
+
+def symptom_patterns(entries: list[tuple[str, date]], starts: list[date]) -> list[dict]:
+    """Counting only: a symptom 'usually' sits about `offset` days from a period start (negative = before),
+    shown only when it fell in that +-1 day window in at least 3 different cycles."""
+    starts = unique_starts(starts)
+    if not starts:
+        return []
+    by_cat: dict[str, dict[date, list[int]]] = {}
+    for category, day in entries:
+        nearest = min(starts, key=lambda s: abs((day - s).days))
+        offset = (day - nearest).days
+        if abs(offset) <= PATTERN_REACH:
+            by_cat.setdefault(category, {}).setdefault(nearest, []).append(offset)
+    found = []
+    for category, cycles in by_cat.items():
+        best = None
+        for centre in range(-PATTERN_REACH, PATTERN_REACH + 1):
+            n = sum(any(abs(o - centre) <= 1 for o in offs) for offs in cycles.values())
+            if n >= PATTERN_MIN_CYCLES and (best is None or n > best[1]):
+                best = (centre, n)
+        if best:
+            found.append({"category": category, "offset": best[0], "cycles": best[1]})
+    return sorted(found, key=lambda p: -p["cycles"])
+
+
 SHORT_CYCLE, LONG_CYCLE, LONG_GAP_DAYS, LONG_PERIOD = 21, 35, 90, 10
 
 

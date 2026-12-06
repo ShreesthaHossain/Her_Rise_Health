@@ -19,7 +19,7 @@ from app.schemas_tracking import (
     WellnessPatch,
     WellnessWrite,
 )
-from app.services.cycle_math import ranges_overlap, reminder_applies, summarize_cycles
+from app.services.cycle_math import ranges_overlap, reminder_applies, summarize_cycles, symptom_patterns
 
 DHAKA = ZoneInfo("Asia/Dhaka")
 SAFETY_NOTICE = {
@@ -271,6 +271,10 @@ def symptom_trends(db: Session, user_id: str) -> dict:
             {"recorded_date": row.recorded_date.isoformat(), "category": row.category, "severity": row.severity}
             for row in rows
         ],
+        "patterns": symptom_patterns(
+            [(row.category, row.recorded_date) for row in rows],
+            list(db.scalars(select(CycleLog.period_start).where(CycleLog.user_id == user_id))),
+        ),
         "safety": SAFETY_NOTICE,
     }
 

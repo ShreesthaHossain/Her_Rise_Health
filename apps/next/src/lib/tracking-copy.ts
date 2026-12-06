@@ -112,6 +112,12 @@ export const trackingCopy = {
     none: "None",
     search: "Search notes",
     frequency: "How often you logged each category",
+    patternsTitle: "Patterns in what you logged",
+    patternsNote: "Counted from your own entries, in at least 3 cycles. Not a diagnosis. Worth telling a doctor if it worries you.",
+    patternLine: (name: string, offset: number) =>
+      offset < 0 ? `${name} usually comes ${-offset} day${offset === -1 ? "" : "s"} before your period`
+        : offset === 0 ? `${name} usually comes when your period starts`
+        : `${name} usually comes ${offset} day${offset === 1 ? "" : "s"} after your period starts`,
     severityTrend: "Severity of saved entries",
     safety: "If a symptom is severe, persistent, worsening, or worrying, contact a clinician or a hospital. This journal does not detect PCOS or any other condition.",
     wellnessTitle: "Mood, sleep, and energy",
@@ -320,6 +326,12 @@ export const trackingCopy = {
     none: "নেই",
     search: "নোটে খুঁজুন",
     frequency: "কোন লক্ষণ কতবার লিখেছেন",
+    patternsTitle: "আপনার লেখা থেকে ধরন",
+    patternsNote: "আপনার নিজের লেখা থেকে গুনে দেখানো, অন্তত ৩টি চক্রে। এটি রোগ নির্ণয় নয়। চিন্তা হলে চিকিৎসককে জানানো ভালো।",
+    patternLine: (name: string, offset: number) =>
+      offset < 0 ? `${name} সাধারণত মাসিকের ${-offset} দিন আগে হয়`
+        : offset === 0 ? `${name} সাধারণত মাসিক শুরুর দিনে হয়`
+        : `${name} সাধারণত মাসিক শুরুর ${offset} দিন পরে হয়`,
     severityTrend: "সেভ করা মাত্রা",
     safety: "লক্ষণ যদি তীব্র হয়, থেকে যায়, বাড়ে, বা আপনাকে চিন্তায় ফেলে, চিকিৎসক বা হাসপাতালে যোগাযোগ করুন। এই খাতা পিসিওএস বা অন্য কোনো রোগ ধরতে পারে না।",
     wellnessTitle: "মেজাজ, ঘুম, আর শক্তি",

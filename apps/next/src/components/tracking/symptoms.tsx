@@ -14,6 +14,7 @@ type Trends = {
   average_severity: number | null;
   frequency: { category: string; count: number }[];
   points: { recorded_date: string; category: string; severity: number }[];
+  patterns?: { category: string; offset: number; cycles: number }[];
   safety: { message: string };
 };
 
@@ -279,6 +280,14 @@ export function SymptomJournal() {
           )}
         </Panel>
       </div>
+      {!!trends?.patterns?.length && (
+        <Panel title={t.patternsTitle}>
+          <ul className="grid gap-1 text-sm">
+            {trends.patterns.map((p) => <li key={p.category}>{t.patternLine(t.categories[p.category as keyof typeof t.categories] ?? p.category, p.offset)} ({p.cycles})</li>)}
+          </ul>
+          <p className="mt-2 text-xs text-muted">{t.patternsNote}</p>
+        </Panel>
+      )}
       <Panel title={t.frequency}>
         <SymptomFrequencyChart rows={trends?.frequency ?? []} />
         <p className="mt-2 text-xs text-muted">{t.symptomLede} {trends?.average_severity ?? "—"}</p>
