@@ -82,6 +82,7 @@ export function ReportExportButton({ body }: { body: Record<string, unknown> }) 
     <div className="flex flex-wrap gap-2">
       <button type="button" className="h-11 rounded-full bg-plum px-5 text-sm text-white" onClick={() => void trackingDownload("/reports/export", { ...body, format: "csv" }).catch((reason: unknown) => setError(reason instanceof Error ? reason.message : "Error"))}>{t.csv}</button>
       <button type="button" className="h-11 rounded-full bg-mint px-5 text-sm text-plum" onClick={() => void trackingDownload("/reports/export", { ...body, format: "pdf" }).catch((reason: unknown) => setError(reason instanceof Error ? reason.message : "Error"))}>{t.pdf}</button>
+      <button type="button" className="h-11 rounded-full bg-mint px-5 text-sm text-plum" onClick={() => void trackingDownload("/reports/export", { ...body, format: "doctor" }).catch((reason: unknown) => setError(reason instanceof Error ? reason.message : "Error"))}>{t.doctorPdf}</button>
       <button type="button" className="h-11 rounded-full px-4 text-sm" onClick={() => window.print()}>{t.print}</button>
       <SaveError message={error} />
     </div>

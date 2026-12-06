@@ -17,7 +17,7 @@ SymptomCategory = Literal[
 Mood = Literal["very_low", "low", "neutral", "good", "very_good"]
 ReminderType = Literal["period", "wellness", "symptom", "custom"]
 ReportKind = Literal["cycle", "symptom", "wellness", "combined"]
-ReportFormat = Literal["csv", "pdf"]
+ReportFormat = Literal["csv", "pdf", "doctor"]
 
 
 class CycleWrite(BaseModel):

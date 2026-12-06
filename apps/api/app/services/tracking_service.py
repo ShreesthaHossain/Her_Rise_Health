@@ -1,3 +1,4 @@
+from collections import Counter
 from datetime import UTC, date, datetime, timedelta
 from uuid import uuid4
 from zoneinfo import ZoneInfo
@@ -503,6 +504,29 @@ def report_csv(report: dict) -> str:
     return "\n".join(lines) + "\n"
 
 
+def doctor_pdf(report: dict) -> bytes:
+    cycles, symptoms, wellness = report["cycles"], report["symptoms"], report["wellness"]
+    avg = report["cycle_summary"] or {}
+    top = Counter(row["category"].replace("_", " ") for row in symptoms).most_common(5)
+    moods = Counter(row["mood"].replace("_", " ") for row in wellness)
+    lines = [
+        "HerRise Health - one-page summary to share with a doctor",
+        f"{report['start']} to {report['end']} (Asia/Dhaka)",
+        report["limitations"],
+        "",
+        f"Period records: {len(cycles)}",
+        f"Average cycle length: {avg.get('average_cycle_length') or 'not enough records'} days",
+        f"Average period length: {avg.get('average_period_duration') or 'not enough records'} days",
+        f"Highest period pain logged: {max((r['pain_level'] for r in cycles), default='none')} (0-10)",
+        "Symptoms logged most: " + (", ".join(f"{name} ({n})" for name, n in top) or "none"),
+        f"Highest symptom severity logged: {max((r['severity'] for r in symptoms), default='none')}",
+        "Mood check-ins: " + (", ".join(f"{name} x{n}" for name, n in moods.most_common()) or "none"),
+        "",
+        "Built only from dates and notes the user saved. Worth talking through with a doctor.",
+    ]
+    return _simple_pdf(lines)
+
+
 def report_pdf(report: dict) -> bytes:
     lines = [
         "HerRise Health tracking summary",
@@ -518,6 +542,10 @@ def report_pdf(report: dict) -> bytes:
         lines.append(f"Symptom {row['recorded_date']} {row['category']} severity {row['severity']}")
     for row in report["wellness"][:40]:
         lines.append(f"Check-in {row['recorded_date']} mood {row['mood']}")
+    return _simple_pdf(lines)
+
+
+def _simple_pdf(lines: list[str]) -> bytes:
     safe = []
     for line in lines:
         text = line.encode("latin-1", "replace").decode("latin-1").replace("\\", "\\\\").replace("(", "\\(").replace(")", "\\)")

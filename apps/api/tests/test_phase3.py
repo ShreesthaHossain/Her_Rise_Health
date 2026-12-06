@@ -123,6 +123,9 @@ def test_tracking_is_private_and_validated():
         assert "period," not in other_report.text
         pdf = client.post("/api/v1/reports/export", json={"kind": "combined", "range_days": 90, "format": "pdf"}, headers=_auth(owner))
         assert pdf.content.startswith(b"%PDF")
+        doctor = client.post("/api/v1/reports/export", json={"range_days": 90, "format": "doctor"}, headers=_auth(owner))
+        assert doctor.content.startswith(b"%PDF") and b"doctor" in doctor.content
+        assert client.post("/api/v1/reports/export", json={"range_days": 90, "format": "doctor"}).status_code == 401
 
         assert client.delete(f"/api/v1/cycles/{cycle_id}", headers=_auth(owner)).status_code == 204
         assert client.get(f"/api/v1/cycles/{cycle_id}", headers=_auth(owner)).status_code == 404
