@@ -43,7 +43,8 @@ export async function accountFetch<T>(path: string, init?: RequestInit): Promise
       ...init,
       headers: {
         Authorization: `Bearer ${token}`,
-        "Content-Type": "application/json",
+        // FormData needs the browser to set its multipart boundary
+        ...(init?.body instanceof FormData ? {} : { "Content-Type": "application/json" }),
         ...(init?.headers ?? {}),
       },
       cache: "no-store",
@@ -51,7 +52,7 @@ export async function accountFetch<T>(path: string, init?: RequestInit): Promise
   } catch {
     throw new Error(apiUnreachableMessage());
   }
-  if (!response.ok) throw new Error(await readError(response));
+  if (!response.ok) throw Object.assign(new Error(await readError(response)), { status: response.status });
   if (response.status === 204) return undefined as T;
   return (await response.json()) as T;
 }

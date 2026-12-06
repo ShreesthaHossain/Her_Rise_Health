@@ -41,7 +41,7 @@ export function TodayDashboard() {
   const [error, setError] = useState("");
   const [reloadKey, setReloadKey] = useState(0);
   const [today, setToday] = useState("");
-  const [hello, setHello] = useState(copy.welcome);
+  const [hello, setHello] = useState<string>(copy.welcome);
   const [logOpen, setLogOpen] = useState(false);
   const [editingCycle, setEditingCycle] = useState<CycleItem | null>(null);
   const [checkMood, setCheckMood] = useState("neutral");

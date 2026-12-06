@@ -760,7 +760,6 @@ function CycleRing({ summary }: { summary: CycleSummary | null }) {
   const { slices, total, dated } = picture;
   const radius = 54;
   const circumference = 2 * Math.PI * radius;
-  let cursor = 0;
   const day = summary?.current_cycle_day;
   const markerDay = day == null ? null : Math.min(Math.max(day, 1), total);
   const angle = markerDay == null ? 0 : ((markerDay - 0.5) / total) * Math.PI * 2 - Math.PI / 2;
@@ -771,13 +770,13 @@ function CycleRing({ summary }: { summary: CycleSummary | null }) {
     <div className="grid items-center gap-5 sm:grid-cols-[9.5rem_minmax(0,1fr)]">
       <svg viewBox="0 0 160 160" className="mx-auto size-36" role="img" aria-label={`${t.ringTitle}. ${caption}`}>
         <g transform="rotate(-90 80 80)">
-          {slices.map((slice) => {
+          {slices.map((slice, index) => {
             const length = (slice.days / total) * circumference;
+            const cursor = (slices.slice(0, index).reduce((sum, prev) => sum + prev.days, 0) / total) * circumference;
             const dash = Math.max(length - (slices.length > 1 ? 3 : 0), 0);
             const ring = (
               <circle key={slice.key} cx="80" cy="80" r={radius} fill="none" stroke={slice.color} strokeWidth="14" strokeDasharray={`${dash} ${circumference - dash}`} strokeDashoffset={-cursor} />
             );
-            cursor += length;
             return ring;
           })}
         </g>

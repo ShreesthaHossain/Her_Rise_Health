@@ -164,7 +164,6 @@ export function WellnessTracker() {
   const [editing, setEditing] = useState<WellnessItem | null>(null);
 
   async function load() {
-    setLoading(true);
     try {
       const summary = await accountFetch<{ points: WellnessItem[]; disclaimer: string }>("/wellness/summary");
       setItems(summary.points);
