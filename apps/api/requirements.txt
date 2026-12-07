@@ -10,3 +10,5 @@ email-validator
 httpx
 pytest
 psycopg[binary]
+pypdf
+python-multipart

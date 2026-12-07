@@ -1,6 +1,6 @@
-from datetime import date
+from datetime import date, timedelta
 
-from app.services.cycle_math import cycle_lengths, cycle_phase, ranges_overlap, reminder_applies, summarize_cycles
+from app.services.cycle_math import doctor_hints, symptom_patterns, cycle_lengths, cycle_phase, ranges_overlap, reminder_applies, summarize_cycles
 
 
 def test_cycle_length_is_the_gap_between_starts():
@@ -101,3 +101,56 @@ def test_weekly_reminder_uses_the_weekday_only():
     once = {"frequency": "once", "date": "2026-12-02", "timezone": "Asia/Dhaka", "time": "09:00"}
     assert reminder_applies(once, date(2026, 12, 2))
     assert not reminder_applies(once, date(2026, 12, 3))
+
+
+def _spans(*starts, days=5):
+    return [(s, s + timedelta(days=days - 1)) for s in starts]
+
+
+def test_no_hints_without_three_cycles():
+    assert doctor_hints(_spans(date(2026, 1, 1), date(2026, 1, 15)), date(2026, 6, 1)) == []
+
+
+def test_short_cycles_hint():
+    spans = _spans(date(2026, 1, 1), date(2026, 1, 19), date(2026, 2, 7), date(2026, 2, 27))
+    assert doctor_hints(spans, date(2026, 3, 1)) == ["short_cycles"]
+
+
+def test_long_cycles_hint():
+    spans = _spans(date(2026, 1, 1), date(2026, 2, 12), date(2026, 3, 26), date(2026, 5, 8))
+    assert doctor_hints(spans, date(2026, 5, 10)) == ["long_cycles"]
+
+
+def test_one_odd_cycle_is_not_repeated():
+    spans = _spans(date(2026, 1, 1), date(2026, 1, 29), date(2026, 2, 26), date(2026, 4, 15))
+    assert doctor_hints(spans, date(2026, 4, 20)) == []
+
+
+def test_no_period_for_90_days_hint():
+    spans = _spans(date(2026, 1, 1), date(2026, 1, 29), date(2026, 2, 26))
+    assert doctor_hints(spans, date(2026, 5, 27)) == ["long_gap"]
+    assert doctor_hints(spans, date(2026, 5, 26)) == []
+
+
+def test_very_long_period_hint():
+    spans = _spans(date(2026, 1, 1), date(2026, 1, 29), date(2026, 2, 26), days=12)
+    assert doctor_hints(spans, date(2026, 3, 1)) == ["long_period"]
+
+
+STARTS = [date(2026, 1, 1), date(2026, 1, 29), date(2026, 2, 26), date(2026, 3, 26)]
+
+
+def test_pattern_needs_three_cycles():
+    two = [("headache", date(2026, 1, 27)), ("headache", date(2026, 2, 24))]
+    assert symptom_patterns(two, STARTS) == []
+
+
+def test_pattern_found_days_before_period():
+    three = [("headache", date(2026, 1, 27)), ("headache", date(2026, 2, 24)), ("headache", date(2026, 3, 25))]
+    # the 27th is 2 days before the 29th, the 24th is 2 before the 26th, the 25th is 1 before the 26th
+    assert symptom_patterns(three, STARTS) == [{"category": "headache", "offset": -2, "cycles": 3}]
+
+
+def test_two_entries_in_one_cycle_count_once():
+    same = [("fatigue", date(2026, 1, 28)), ("fatigue", date(2026, 1, 29)), ("fatigue", date(2026, 2, 26))]
+    assert symptom_patterns(same, STARTS) == []

@@ -40,13 +40,13 @@ export function ReminderSchedule({
   );
 }
 
-export function ReminderForm({ onSaved }: { onSaved: () => Promise<void> }) {
+export function ReminderForm({ onSaved, editing = null, onCancel }: { onSaved: () => Promise<void>; editing?: ReminderItem | null; onCancel?: () => void }) {
   const t = useTrackingCopy();
-  const [title, setTitle] = useState("");
-  const [type, setType] = useState("wellness");
-  const [frequency, setFrequency] = useState<"daily" | "weekly">("daily");
-  const [time, setTime] = useState("20:00");
-  const [weekday, setWeekday] = useState(0);
+  const [title, setTitle] = useState(editing?.title ?? "");
+  const [type, setType] = useState(editing?.reminder_type ?? "custom");
+  const [frequency, setFrequency] = useState<"daily" | "weekly">(editing?.schedule_config.frequency === "weekly" ? "weekly" : "daily");
+  const [time, setTime] = useState(editing?.schedule_config.time ?? "20:00");
+  const [weekday, setWeekday] = useState(editing?.schedule_config.weekday ?? 0);
   const [error, setError] = useState("");
   return (
     <form
@@ -54,8 +54,8 @@ export function ReminderForm({ onSaved }: { onSaved: () => Promise<void> }) {
       onSubmit={(event) => {
         event.preventDefault();
         setError("");
-        void accountFetch("/reminders", {
-          method: "POST",
+        void accountFetch(editing ? `/reminders/${editing.id}` : "/reminders", {
+          method: editing ? "PATCH" : "POST",
           body: JSON.stringify({
             title,
             reminder_type: type,
@@ -76,12 +76,16 @@ export function ReminderForm({ onSaved }: { onSaved: () => Promise<void> }) {
       </label>
       <ReminderSchedule frequency={frequency} setFrequency={setFrequency} time={time} setTime={setTime} weekday={weekday} setWeekday={setWeekday} />
       <SaveError message={error} />
-      <button className="h-11 rounded-full bg-plum px-5 text-sm text-white" type="submit">{t.save}</button>
+      <p className="text-xs text-muted">{t.reminderOwnNote}</p>
+      <div className="flex gap-3">
+        <button className="h-11 rounded-full bg-plum px-5 text-sm text-white" type="submit">{t.save}</button>
+        {editing && <button className="h-11 px-4 text-sm" type="button" onClick={onCancel}>{t.cancel}</button>}
+      </div>
     </form>
   );
 }
 
-export function ReminderList({ items, onChange }: { items: ReminderItem[]; onChange: () => Promise<void> }) {
+export function ReminderList({ items, onChange, onEdit }: { items: ReminderItem[]; onChange: () => Promise<void>; onEdit?: (item: ReminderItem) => void }) {
   const t = useTrackingCopy();
   if (items.length === 0) return <EmptyNote text={t.empty} />;
   return (
@@ -94,6 +98,7 @@ export function ReminderList({ items, onChange }: { items: ReminderItem[]; onCha
           <p className="text-xs text-muted">{item.delivery_note}</p>
           <div className="mt-2 flex flex-wrap gap-3">
             <button type="button" className="text-plum" onClick={() => void accountFetch(`/reminders/${item.id}`, { method: "PATCH", body: JSON.stringify({ enabled: !item.enabled }) }).then(onChange)}>{item.enabled ? t.pause : t.resume}</button>
+            {onEdit && <button type="button" className="text-plum" onClick={() => onEdit(item)}>{t.edit}</button>}
             <button type="button" className="text-[#6e2e3c]" onClick={() => void accountFetch(`/reminders/${item.id}`, { method: "DELETE" }).then(onChange)}>{t.remove}</button>
           </div>
         </li>
@@ -107,6 +112,7 @@ export function RemindersPage() {
   const [items, setItems] = useState<ReminderItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [editing, setEditing] = useState<ReminderItem | null>(null);
 
   async function load() {
     setLoading(true);
@@ -131,8 +137,10 @@ export function RemindersPage() {
       {loading && <LoadingNote text={t.loading} />}
       <SaveError message={error} />
       <div className="grid min-w-0 gap-4 lg:grid-cols-2">
-        <Panel title={t.save}><ReminderForm onSaved={load} /></Panel>
-        <Panel title={t.reminderTitle}><ReminderList items={items} onChange={load} /></Panel>
+        <Panel title={editing ? t.edit : t.save}>
+          <ReminderForm key={editing?.id ?? "new"} editing={editing} onCancel={() => setEditing(null)} onSaved={async () => { setEditing(null); await load(); }} />
+        </Panel>
+        <Panel title={t.reminderTitle}><ReminderList items={items} onChange={load} onEdit={setEditing} /></Panel>
       </div>
     </div>
   );

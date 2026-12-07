@@ -229,6 +229,20 @@ export function CyclePhaseCard({ summary, detailed = false }: { summary: CycleSu
   );
 }
 
+export function DoctorHint({ summary }: { summary: CycleSummary | null }) {
+  const t = useTrackingCopy();
+  const hints = summary?.doctor_hints ?? [];
+  if (!hints.length) return null;
+  return (
+    <div className="hr-surface rounded-[1.1rem] px-4 py-3 text-sm" role="note">
+      <p className="font-medium text-ink">{t.hintTitle}</p>
+      <ul className="mt-1 list-disc pl-5 text-muted">{hints.map((id) => <li key={id}>{t.hints[id]}</li>)}</ul>
+      <p className="mt-2 text-muted">{t.hintBody}</p>
+      <Link href="/doctors" className="mt-2 inline-block font-medium text-plum underline">{t.findDoctor}</Link>
+    </div>
+  );
+}
+
 export function CyclePredictionNotice({ summary }: { summary: CycleSummary | null }) {
   const t = useTrackingCopy();
   const { locale } = useLocale();
@@ -879,7 +893,6 @@ function CycleRing({ summary }: { summary: CycleSummary | null }) {
   const { slices, total, dated } = picture;
   const radius = 54;
   const circumference = 2 * Math.PI * radius;
-  let cursor = 0;
   const day = summary?.current_cycle_day;
   const markerDay = day == null ? null : Math.min(Math.max(day, 1), total);
   const angle = markerDay == null ? 0 : ((markerDay - 0.5) / total) * Math.PI * 2 - Math.PI / 2;
@@ -890,13 +903,13 @@ function CycleRing({ summary }: { summary: CycleSummary | null }) {
     <div className="grid items-center gap-5 sm:grid-cols-[9.5rem_minmax(0,1fr)]">
       <svg viewBox="0 0 160 160" className="mx-auto size-36" role="img" aria-label={`${t.ringTitle}. ${caption}`}>
         <g transform="rotate(-90 80 80)">
-          {slices.map((slice) => {
+          {slices.map((slice, index) => {
             const length = (slice.days / total) * circumference;
+            const cursor = (slices.slice(0, index).reduce((sum, prev) => sum + prev.days, 0) / total) * circumference;
             const dash = Math.max(length - (slices.length > 1 ? 3 : 0), 0);
             const ring = (
               <circle key={slice.key} cx="80" cy="80" r={radius} fill="none" stroke={slice.color} strokeWidth="14" strokeDasharray={`${dash} ${circumference - dash}`} strokeDashoffset={-cursor} />
             );
-            cursor += length;
             return ring;
           })}
         </g>
@@ -1247,6 +1260,7 @@ export function PeriodTracker() {
         </div>
       </div>
       {loading && <LoadingNote text={t.loading} />}
+      <DoctorHint summary={summary} />
       <CyclePredictionNotice summary={summary} />
       <div className="grid min-w-0 items-start gap-5 lg:grid-cols-[minmax(0,0.42fr)_minmax(0,0.58fr)]">
         <div id="cycle-calendar" className="mx-auto w-full min-w-0 max-w-md self-start lg:mx-0">

@@ -10,7 +10,7 @@ import { noteThumb } from "@/lib/note-thumbs";
 import { addDays, dhakaToday, rememberOpenPeriod, type CycleItem, type CycleSummary, type ReminderItem, type WellnessItem } from "@/lib/tracking";
 import { CyclePreviewCalendar } from "./cycle-preview";
 import { LogPeriodSheet } from "./log-period-sheet";
-import { CyclePhaseNow } from "./period";
+import { CyclePhaseNow, DoctorHint } from "./period";
 import { moodText, MoodSelector, StressSlider, EnergySlider } from "./wellness";
 import { EmptyNote, SaveError, fieldClass, useTrackingCopy } from "./ui";
 
@@ -41,7 +41,7 @@ export function TodayDashboard() {
   const [error, setError] = useState("");
   const [reloadKey, setReloadKey] = useState(0);
   const [today, setToday] = useState("");
-  const [hello, setHello] = useState(copy.welcome);
+  const [hello, setHello] = useState<string>(copy.welcome);
   const [logOpen, setLogOpen] = useState(false);
   const [editingCycle, setEditingCycle] = useState<CycleItem | null>(null);
   const [checkMood, setCheckMood] = useState("neutral");
@@ -286,6 +286,7 @@ export function TodayDashboard() {
 
       <section className="hr-surface rounded-[1.35rem] p-4 text-ink sm:p-5">
         <CyclePhaseNow summary={summary} />
+        <DoctorHint summary={summary} />
       </section>
 
       <div className="grid gap-5 lg:grid-cols-12 lg:gap-6">

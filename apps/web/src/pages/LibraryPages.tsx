@@ -226,9 +226,13 @@ export function ArticlesPage() {
   const [searched, setSearched] = useState("");
   const [attempt, setAttempt] = useState(0);
 
-  useEffect(() => {
-    setQuery(params.get("q") ?? "");
-  }, [params]);
+  // follow ?q= when the URL changes (e.g. a header search), without an effect
+  const urlQuery = params.get("q") ?? "";
+  const [seenUrlQuery, setSeenUrlQuery] = useState(urlQuery);
+  if (urlQuery !== seenUrlQuery) {
+    setSeenUrlQuery(urlQuery);
+    setQuery(urlQuery);
+  }
 
   useEffect(() => {
     let stale = false;

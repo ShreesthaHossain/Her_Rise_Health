@@ -229,8 +229,13 @@ def export_report(
     db: Session = Depends(get_account_db),
     identity: Identity = Depends(get_identity),
 ) -> RawResponse:
+    if body.format == "doctor":
+        body.kind = "combined"
     report = tracking.build_report(db, identity.user_id, body)
     headers = {"Cache-Control": "no-store", "Pragma": "no-cache"}
+    if body.format == "doctor":
+        headers["Content-Disposition"] = 'attachment; filename="herrise-doctor-summary.pdf"'
+        return RawResponse(content=tracking.doctor_pdf(report), media_type="application/pdf", headers=headers)
     if body.format == "pdf":
         headers["Content-Disposition"] = 'attachment; filename="herrise-tracking.pdf"'
         return RawResponse(content=tracking.report_pdf(report), media_type="application/pdf", headers=headers)

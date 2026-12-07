@@ -8,7 +8,7 @@ from sqlalchemy.exc import OperationalError
 from app.account_db import probe_account_database
 from app.core.config import settings
 from app.db import init_db
-from app.routers import account, admin, articles, auth, chat, consents, education, facilities, preferences, support, tracker, tracking, users, verification
+from app.routers import account, admin, analyzer, articles, auth, chat, consents, education, facilities, preferences, support, tracker, tracking, users, verification
 
 
 @asynccontextmanager
@@ -48,6 +48,7 @@ api.include_router(account.router)
 api.include_router(admin.router)
 api.include_router(education.router)
 api.include_router(support.router)
+api.include_router(analyzer.router)
 app.mount("/api/v1", api)
 
 

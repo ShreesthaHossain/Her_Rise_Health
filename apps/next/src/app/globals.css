@@ -84,6 +84,20 @@
   --surface: var(--card);
 }
 
+/* Paper has no dark background, so dark theme prints with dark text. */
+@media print {
+  .dark {
+    --foreground: #1f1622;
+    --card-foreground: #1f1622;
+    --muted-foreground: #655564;
+    --primary: #3b2038;
+    --card: #ffffff;
+    --ivory: #ffffff;
+    --secondary: #ffffff;
+    --background: #ffffff;
+  }
+}
+
 @theme inline {
   --color-ivory: var(--ivory);
   --color-paper: var(--paper);

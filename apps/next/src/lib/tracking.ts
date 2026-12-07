@@ -27,6 +27,7 @@ export type CycleSummary = {
     label: string;
   };
   prediction_note: string | null;
+  doctor_hints?: string[];
   disclaimer: string;
   phase?: import("./tracking-dates").CyclePhase | null;
 };
