@@ -100,6 +100,7 @@ export function SymptomEntryForm({
   const t = useTrackingCopy();
   const [date, setDate] = useState("");
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- client-only value read after mount so the first paint matches the server HTML
     setDate((current) => current || dhakaToday());
   }, []);
   const [category, setCategory] = useState<string>(categories[0]);
@@ -111,6 +112,7 @@ export function SymptomEntryForm({
   const [saving, setSaving] = useState(false);
   useEffect(() => {
     if (!editing) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- resets local form state when the prop or URL it mirrors changes
     setDate(editing.recorded_date);
     setCategory(editing.category);
     setSeverity(editing.severity);
@@ -221,8 +223,10 @@ export function SymptomJournal() {
   const q = params.get("q") ?? "";
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- resets local form state when the prop or URL it mirrors changes
     setQuery(q);
     void load(category, q);
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- reload only when the URL query changes; category is read at that moment
   }, [q]);
 
   return (

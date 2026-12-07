@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { AuthShell, TextField } from "@/components/auth/auth-shell";
@@ -33,7 +33,7 @@ export function RegisterForm({ configured }: { configured: boolean }) {
     resolver: zodResolver(registerSchema),
     defaultValues: { displayName: "", email: "", password: "", confirmPassword: "", acceptedTerms: false },
   });
-  const emailNow = form.watch("email").trim().toLowerCase();
+  const emailNow = useWatch({ control: form.control, name: "email" }).trim().toLowerCase();
   const verifyReady = Boolean(verify) && emailNow === sentTo;
 
   async function prepareLocalLink(values: FormValues) {
@@ -69,6 +69,7 @@ export function RegisterForm({ configured }: { configured: boolean }) {
       },
     });
     if (data.session) {
+      // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- full page load on purpose so the server renders with the new state
       window.location.assign("/onboarding");
       return;
     }
@@ -94,6 +95,7 @@ export function RegisterForm({ configured }: { configured: boolean }) {
       setFormError("That verification link has expired. Create the account again, then press Verify and continue.");
       return;
     }
+    // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- full page load on purpose so the server renders with the new state
     window.location.assign("/onboarding");
   }
 

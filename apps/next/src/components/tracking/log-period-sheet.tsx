@@ -54,6 +54,7 @@ export function LogPeriodSheet({
 
   useEffect(() => {
     if (!open) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- resets local form state when the prop or URL it mirrors changes
     setError("");
     setDone(false);
     setStart(editing?.period_start ?? dhakaToday());

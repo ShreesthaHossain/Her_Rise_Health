@@ -54,12 +54,14 @@ export function TodayDashboard() {
 
   useEffect(() => {
     const hour = new Date().getHours();
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- client-only value read after mount so the first paint matches the server HTML
     setHello(hour < 5 || hour >= 17 ? copy.goodEvening : hour < 12 ? copy.goodMorning : copy.goodAfternoon);
     setToday(dhakaToday());
   }, [copy.goodAfternoon, copy.goodEvening, copy.goodMorning]);
 
   useEffect(() => {
     let active = true;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- starts a load when its inputs change
     setLoading(true);
     Promise.allSettled([
       accountFetch<AccountProfile>("/users/me"),
@@ -113,6 +115,7 @@ export function TodayDashboard() {
   const todayCheck = wellness.find((item) => item.recorded_date === today);
   useEffect(() => {
     if (!todayCheck) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- resets local form state when the prop or URL it mirrors changes
     setCheckMood(todayCheck.mood);
     setCheckSleep(todayCheck.sleep_hours == null ? "" : String(todayCheck.sleep_hours));
     setCheckStress(todayCheck.stress_level);
@@ -346,6 +349,7 @@ export function TodayDashboard() {
             <div className="mt-5 grid gap-4 md:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]">
               <Link href={`/health-library/${featured.slug}`} className="hr-card group overflow-hidden rounded-[1.25rem]">
                 <div className="aspect-[16/10] bg-soft-pink/60">
+                  {/* eslint-disable-next-line @next/next/no-img-element -- CSS-sized thumbnail; next/image would need fixed sizes */}
                   <img src={noteThumb(featured.slug.startsWith("bn-") ? featured.slug.replace(/^bn-/, "en-") : featured.slug)} alt="" className="size-full object-cover" />
                 </div>
                 <div className="p-4">
@@ -361,6 +365,7 @@ export function TodayDashboard() {
                     return (
                       <li key={item.slug}>
                         <Link href={`/health-library/${locale === "bn" ? "bn" : "en"}-${item.slug}`} className="hr-card flex items-center gap-3 rounded-[1.1rem] p-2.5 pr-3">
+                          {/* eslint-disable-next-line @next/next/no-img-element -- CSS-sized thumbnail; next/image would need fixed sizes */}
                           <img src={item.image} alt="" className="size-14 shrink-0 rounded-xl object-cover" />
                           <span className="min-w-0">
                             <span className="block text-xs text-plum">{locale === "bn" ? "নোট" : "Note"}</span>
@@ -374,6 +379,7 @@ export function TodayDashboard() {
                   return (
                     <li key={article.id}>
                       <Link href={`/health-library/${article.slug}`} className="hr-card flex items-center gap-3 rounded-[1.1rem] p-2.5 pr-3">
+                        {/* eslint-disable-next-line @next/next/no-img-element -- CSS-sized thumbnail; next/image would need fixed sizes */}
                         <img src={noteThumb(article.slug.startsWith("bn-") ? article.slug.replace(/^bn-/, "en-") : article.slug)} alt="" className="size-14 shrink-0 rounded-xl object-cover" />
                         <span className="min-w-0">
                           <span className="block text-xs text-plum">{article.topic.replaceAll("_", " ")}</span>
@@ -390,6 +396,7 @@ export function TodayDashboard() {
               {fallbackNotes.map((note) => (
                 <li key={note.slug}>
                   <Link href={`/health-library/${locale === "bn" ? "bn" : "en"}-${note.slug}`} className="hr-card flex h-full items-center gap-3 rounded-[1.1rem] p-2.5">
+                    {/* eslint-disable-next-line @next/next/no-img-element -- CSS-sized thumbnail; next/image would need fixed sizes */}
                     <img src={note.image} alt="" className="size-12 rounded-xl object-cover" />
                     <span className="text-sm font-medium">{locale === "bn" ? note.bn : note.en}</span>
                   </Link>

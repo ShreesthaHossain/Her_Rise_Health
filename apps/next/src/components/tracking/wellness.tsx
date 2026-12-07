@@ -99,6 +99,7 @@ export function DailyCheckIn({ items = [], editing, onSaved, onCancel }: { items
   const t = useTrackingCopy();
   const [date, setDate] = useState("");
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- client-only value read after mount so the first paint matches the server HTML
     setDate((current) => current || dhakaToday());
   }, []);
   const [mood, setMood] = useState("neutral");
@@ -110,6 +111,7 @@ export function DailyCheckIn({ items = [], editing, onSaved, onCancel }: { items
   const [error, setError] = useState("");
   useEffect(() => {
     if (!editing) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- resets local form state when the prop or URL it mirrors changes
     setDate(editing.recorded_date);
     setMood(editing.mood);
     setHours(editing.sleep_hours == null ? "" : String(editing.sleep_hours));
@@ -176,6 +178,7 @@ export function WellnessTracker() {
   }
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- starts a load when its inputs change
     void load();
   }, []);
 

@@ -194,7 +194,6 @@ export function CyclePhaseCard({ summary, detailed = false }: { summary: CycleSu
   const t = useTrackingCopy();
   if (!summary) return null;
   const phase = summary.phase;
-  const id = phase?.id ?? "unlogged";
   const chanceId = phase?.chance?.id ?? "unplaced";
   const about = {
     menstrual: t.phaseMenstrualAbout,
@@ -421,10 +420,12 @@ export function CycleCalendar({
   const [noteSaving, setNoteSaving] = useState(false);
   useEffect(() => {
     const now = dhakaToday();
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- client-only value read after mount so the first paint matches the server HTML
     setToday(now);
     setCursor((current) => current || now.slice(0, 7));
   }, []);
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- resets local form state when the prop or URL it mirrors changes
     if (draftStart) setCursor(draftStart.slice(0, 7));
   }, [draftStart]);
   const cells = cursor ? monthCells(Number(cursor.slice(0, 4)), Number(cursor.slice(5, 7)) - 1) : [];
@@ -461,6 +462,7 @@ export function CycleCalendar({
   }
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- starts a load when its inputs change
     void loadNotes();
   }, []);
 
@@ -726,6 +728,7 @@ export function HomeCycleCalendar() {
   }
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- client-only value read after mount so the first paint matches the server HTML
     setToday(dhakaToday());
     void load().catch((reason: unknown) => setError(reason instanceof Error ? reason.message : "Error"));
   }, []);
@@ -1097,6 +1100,7 @@ export function PeriodTracker() {
   }
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- client-only value read after mount so the first paint matches the server HTML
     setToday(dhakaToday());
     void load();
   }, []);
@@ -1105,6 +1109,7 @@ export function PeriodTracker() {
     if (!ready) return;
     const open = items.find((item) => !item.period_end);
     if (open) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- resets local form state when the prop or URL it mirrors changes
       setEditing(open);
       setDraftStart(open.period_start);
       setDraftEnd("");

@@ -19,6 +19,7 @@ export function useLocale() {
   const value = useContext(LocaleContext);
   const [ready, setReady] = useState(false);
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- client-only value read after mount so the first paint matches the server HTML
     setReady(true);
   }, []);
   // The server always renders Bangla. A saved English preference is applied
@@ -49,6 +50,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     const storedLocale = localStorage.getItem("herrise-locale");
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- client-only value read after mount so the first paint matches the server HTML
     if (storedLocale === "en" || storedLocale === "bn") setLocaleState(storedLocale);
     const storedTheme = localStorage.getItem("herrise-theme");
     if (storedTheme === "dark" || storedTheme === "light") {

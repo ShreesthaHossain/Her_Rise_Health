@@ -146,6 +146,7 @@ export default function FeaturesPage() {
                   href={`/health-library/${article.slug}`}
                   className="hr-card group flex h-full min-h-[8.5rem] gap-3 overflow-hidden rounded-[1.45rem] p-4 sm:p-5"
                 >
+                  {/* eslint-disable-next-line @next/next/no-img-element -- CSS-sized thumbnail; next/image would need fixed sizes */}
                   <img
                     src={noteThumb(article.slug)}
                     alt=""
