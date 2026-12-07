@@ -148,10 +148,12 @@ function CycleBoard({ items, summary }: { items: CycleItem[]; summary: CycleSumm
   const [localPeriod, setLocalPeriod] = useState<{ start: string; end: string | null } | null>(null);
   useEffect(() => {
     const now = dhakaToday();
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- client-only value read after mount so the first paint matches the server HTML
     setToday(now);
     setCursor(now.slice(0, 7));
   }, []);
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- client-only value read after mount so the first paint matches the server HTML
     setLocalPeriod(readOpenPeriod());
   }, [items]);
   const cells = cursor ? monthCells(Number(cursor.slice(0, 4)), Number(cursor.slice(5, 7)) - 1) : [];
@@ -308,11 +310,11 @@ export function DashboardHome({ view = "home" }: { view?: "home" | "insights" } 
   const [reminders, setReminders] = useState<ReminderItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [reloadKey, setReloadKey] = useState(0);
   const [range, setRange] = useState<RangeKey>("month");
   const [today, setToday] = useState("");
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- client-only value read after mount so the first paint matches the server HTML
     setToday(dhakaToday());
   }, []);
 
@@ -356,7 +358,7 @@ export function DashboardHome({ view = "home" }: { view?: "home" | "insights" } 
     return () => {
       active = false;
     };
-  }, [reloadKey, view]);
+  }, [view]);
 
   if (view === "home") return <TodayDashboard />;
 

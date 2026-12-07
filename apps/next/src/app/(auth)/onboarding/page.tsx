@@ -54,6 +54,7 @@ export default function OnboardingPage() {
       });
       setLocale(language);
       // Full navigation avoids staying on Finish after a successful save.
+      // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- full page load on purpose so the server renders with the new state
       window.location.assign("/dashboard");
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "Onboarding was not saved.");

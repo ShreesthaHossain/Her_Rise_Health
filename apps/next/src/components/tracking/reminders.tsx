@@ -128,6 +128,7 @@ export function RemindersPage() {
   }
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- starts a load when its inputs change
     void load();
   }, []);
 

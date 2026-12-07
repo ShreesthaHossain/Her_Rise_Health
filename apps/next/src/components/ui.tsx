@@ -1,3 +1,4 @@
+import Image from "next/image";
 import type { ReactNode } from "react";
 
 const MARK_SRC = "/brand/herrise-mark.png";
@@ -16,7 +17,7 @@ export function BrandLogo({
   return (
     <span className={`hr-brand is-${size}`}>
       <span className={`hr-brand-mark is-${size}`} aria-hidden={!showWordmark}>
-        <img
+        <Image
           src={MARK_SRC}
           alt={showWordmark ? "" : "HerRise Health"}
           width={markPx}

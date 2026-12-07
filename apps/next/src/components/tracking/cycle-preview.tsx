@@ -54,12 +54,14 @@ export function CyclePreviewCalendar({
 
   useEffect(() => {
     const now = dhakaToday();
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- client-only value read after mount so the first paint matches the server HTML
     setToday(now);
     setCursor(now.slice(0, 7));
   }, []);
 
   useEffect(() => {
     let active = true;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- starts a load when its inputs change
     setLoading(true);
     Promise.all([
       accountFetch<{ items: CycleItem[] }>("/cycles?limit=100"),

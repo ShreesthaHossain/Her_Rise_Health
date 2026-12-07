@@ -68,6 +68,7 @@ export function LibraryBrowser({ detailBase }: { detailBase: string }) {
       };
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- resets local form state when the prop or URL it mirrors changes
     setTopic(params.get("topic") ?? "");
   }, [params]);
 
@@ -78,6 +79,7 @@ export function LibraryBrowser({ detailBase }: { detailBase: string }) {
 
   useEffect(() => {
     let active = true;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- starts a load when its inputs change
     setItems(null);
     const search = new URLSearchParams();
     if (debounced.trim()) search.set("q", debounced.trim());
@@ -206,6 +208,7 @@ export function LibraryBrowser({ detailBase }: { detailBase: string }) {
                   >
                     <div className={`flex h-full gap-4 ${featured ? "flex-col sm:flex-row sm:items-stretch" : "flex-col"}`}>
                       <div className={`relative shrink-0 overflow-hidden rounded-[1.25rem] ${featured ? "aspect-[16/10] w-full sm:aspect-auto sm:w-56 lg:w-64" : "aspect-[16/10] w-full"}`}>
+                        {/* eslint-disable-next-line @next/next/no-img-element -- CSS-sized thumbnail; next/image would need fixed sizes */}
                         <img
                           src={noteThumb(article.slug)}
                           alt=""

@@ -27,6 +27,7 @@ export type ArticleDetail = {
 function goToArticle(slug: string) {
   // Full load so the server always renders the paired note. Soft client
   // navigation was leaving the English body on screen while locale said Bangla.
+  // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- full page load on purpose so the server renders with the new state
   window.location.assign(`/health-library/${slug}`);
 }
 
@@ -99,6 +100,7 @@ export function ArticleReader({ article }: { article: ArticleDetail }) {
       </p>
 
       <div className="mt-5 overflow-hidden rounded-[1.6rem] border border-line">
+        {/* eslint-disable-next-line @next/next/no-img-element -- CSS-sized thumbnail; next/image would need fixed sizes */}
         <img src={image} alt="" className="aspect-[16/9] w-full object-cover" />
       </div>
 
