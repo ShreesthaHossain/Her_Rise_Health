@@ -1,7 +1,19 @@
+import { Suspense } from "react";
 import { ArticleReader, type ArticleDetail } from "@/components/education/article-reader";
 import { publicEducation } from "@/lib/education";
 
-export default async function ArticlePage({ params }: { params: Promise<{ slug: string }> }) {
+type Params = Promise<{ slug: string }>;
+
+// The layout's Suspense does not cover client navigations between articles, so the page needs its own.
+export default function ArticlePage({ params }: { params: Params }) {
+  return (
+    <Suspense fallback={<p className="mx-auto max-w-3xl px-4 py-10 text-sm text-muted">Loading article…</p>}>
+      <Article params={params} />
+    </Suspense>
+  );
+}
+
+async function Article({ params }: { params: Params }) {
   const { slug } = await params;
   const article = await publicEducation<ArticleDetail>(`/education/articles/${slug}`);
   if (!article) {
